@@ -1,0 +1,19 @@
+# App de partidas de vôlei — Chapecó
+
+Rede de jogadores avulsos para completar partidas de vôlei de quadra, vôlei de areia e futevôlei em Chapecó.
+
+## Documentação
+
+1. [Visão do produto](docs/01-visao-do-produto.md): problema, objetivo, público e escopo do MVP
+2. [Regras de negócio](docs/02-regras-de-negocio.md): partida, entrada, lista de espera, desistências e busca
+3. [Decisões e pendências](docs/03-decisoes-e-pendencias.md): login, avisos e o que ainda está em aberto
+4. [Fluxo: Criar partida](docs/04-fluxo-criar-partida.md): passo a passo do organizador, do login ao link enviado no grupo
+5. [Fluxo: Entrar na partida](docs/05-fluxo-entrar-na-partida.md): passo a passo do jogador, do link ou da lista de jogos até o pedido ou a confirmação
+6. [Fluxo: Aprovar e recusar pedidos](docs/06-fluxo-aprovar-pedidos.md): passo a passo do admin, do aviso de novos pedidos até cada pessoa confirmada, na lista de espera ou recusada
+7. [Fluxo: Lista de espera](docs/07-fluxo-lista-de-espera.md): fila, ofertas de vaga, madrugada, reta final e o que o admin acompanha
+8. [Fluxo: Desistir e remover](docs/08-fluxo-desistir-e-remover.md): desistência dentro e fora do prazo, passagem da organização, remoção e cancelamento de convite
+9. [Fluxo: Editar e cancelar](docs/09-fluxo-editar-e-cancelar.md): mudanças na partida, nova confirmação dos jogadores e cancelamento
+10. [Fluxo: Prazo vencido sem o mínimo](docs/10-fluxo-prazo-sem-minimo.md): confirmar mesmo assim, prorrogar ou cancelar, e o que acontece enquanto ninguém decide
+11. [Fluxo: Depois do jogo](docs/11-fluxo-depois-do-jogo.md): se o jogo aconteceu, faltas, justificativas e como fica o histórico
+12. [Fluxo: Minhas partidas e perfil](docs/12-fluxo-minhas-partidas.md): pendências com prazo, próximos jogos, histórico, perfil e exclusão da conta
+13. [Roteiro: conversa com organizadores](docs/13-roteiro-conversa-organizadores.md): perguntas para validar os fluxos com organizadores de outros grupos antes de programar

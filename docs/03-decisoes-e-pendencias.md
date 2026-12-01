@@ -1,0 +1,158 @@
+# Decisões e Pendências
+
+> Última atualização: 01/12/2026
+
+## 1. Decisões tomadas
+
+| # | Decisão | Motivo |
+|---|---|---|
+| D-01 | Site responsivo para celular (web app/PWA), não aplicativo de loja | O fluxo começa num link do WhatsApp, então tem que abrir sem instalar nada |
+| D-02 | Sem recorrência no MVP | Simplicidade. O modelo de dados já prevê séries |
+| D-03 | Preço apenas informativo | O pagamento continua por fora (Pix ao organizador) |
+| D-04 | Sem punição no MVP, só registro de faltas e desistências tardias | Primeiro coletar dados, depois definir a regra |
+| D-05 | Jogador não cadastra disponibilidade | Simplicidade. Ele só consulta a lista |
+| D-06 | Nível só na partida no MVP (um nível, uma faixa ou "Livre") | O nível do jogador fica para o futuro |
+| D-07 | **Custo zero no MVP.** Um gasto só entra com engajamento comprovado e uma forma de receita que o pague | O app não tem receita |
+| D-08 | **Sem API do WhatsApp no MVP.** Avisos por canais gratuitos | Consequência da D-07 |
+| D-09 | Vaga aberta de madrugada (23h às 7h) é oferecida às 7h, ou 2 horas antes do jogo se ele começar até as 9h | Não acorda ninguém e não depende do organizador (RN-44) |
+| D-10 | A menos de 30 minutos do jogo, a vaga vai para toda a lista de espera ao mesmo tempo | Não há tempo para esperar uma pessoa por vez (RN-45) |
+| D-11 | A partida pode ser privada, acessível só pelo link | RN-12 |
+| D-12 | Prazo padrão para desistir: 24 horas antes do jogo | Dá tempo para a lista de espera preencher a vaga |
+| D-13 | Login com conta Google, e-mail como alternativa e telefone obrigatório no perfil | Custo zero e entrada rápida (ver seção 2) |
+| D-14 | **Um único link por partida.** O fixo (já cadastrado e adicionado pelo admin) confirma presença por ele. Qualquer outra pessoa pede para participar | Simplicidade para o grupo (RN-14) |
+| D-15 | **Só maiores de 18 anos** no MVP | LGPD e ECA Digital (ver pendência P-05) |
+| D-16 | O jogador só fica confirmado em **uma partida por horário**. Ao ser confirmado numa, sai das filas das outras no mesmo horário. Partidas em outros horários não são afetadas | Evita que a mesma pessoa ocupe vagas em dois jogos (RN-35 a RN-37) |
+| D-17 | Tempo para aceitar uma vaga: 2 horas se faltar mais de 24 horas para o jogo, e 10 minutos nas últimas 24 horas | Sem WhatsApp, 10 minutos é pouco quando o jogo está longe (RN-39) |
+| D-18 | Mudança de data, horário, duração, local, modalidade ou categoria exige que todos confirmem de novo, exceto a primeira vez que o local é informado (D-21 e D-52) | A pessoa pode não poder no novo horário (RN-20) |
+| D-19 | A falta pode ser marcada até 48 horas depois do jogo. O jogador é avisado e pode escrever uma justificativa | O histórico é visível para outros admins, então precisa ser justo (RN-49 e RN-50) |
+| D-20 | Prazo padrão para fechar: 24 horas antes do jogo | Valor inicial que o organizador pode mudar |
+| D-21 | A partida pode ser criada com **local a definir**. Quando o local é informado pela primeira vez, todos recebem só um aviso | Muitos organizadores veem quantos do grupo topam antes de reservar a quadra. É justamente nessa hora que faltam jogadores e os avulsos podem ajudar (RN-57 e RN-58) |
+| D-22 | O app atende os dois jeitos de começar: primeiro o horário ou primeiro a quadra | Os dois acontecem hoje (ver [Fluxo: Criar partida](04-fluxo-criar-partida.md)) |
+| D-23 | A criação da partida tem 4 passos curtos, e não um formulário longo | A pessoa preenche pelo celular |
+| D-24 | A pergunta do prazo para fechar muda conforme a quadra: com quadra, até quando dá para decidir se mantém a reserva; sem quadra, até quando o organizador precisa saber se o time fecha | Ligar o prazo à quadra deixa claro para que ele serve |
+| D-25 | Partida criada a menos de 24 horas do jogo: os prazos padrão viram 2 horas antes do jogo | Senão os prazos já começariam vencidos (RN-59) |
+| D-26 | Na criação, "Você vai jogar?" vem marcado e a partida vem pública | Quem organiza normalmente joga, e o objetivo é atrair avulsos (RN-60) |
+| D-27 | **Criar de novo** a partir de uma partida existente, no lugar da recorrência | Atende o grupo que joga toda semana com pouco esforço e já traz o grupo como fixos (RN-61) |
+| D-28 | Na primeira partida, o grupo entra por pedido, e o admin pode **aprovar todos** de uma vez. Os avisos de novos pedidos chegam agrupados | O organizador continua decidindo quem entra, sem aprovar um por um (RN-62 e RN-63) |
+| D-29 | Primeiro todos os fluxos são escritos em texto. As telas são desenhadas depois, todas juntas | Para o visual servir ao app inteiro, e não só ao primeiro fluxo |
+| D-30 | Login por e-mail com **código de 6 dígitos**, e não com link | No iPhone, o app da tela inicial não compartilha o login com o Safari. O link abriria no Safari, e a pessoa não ficaria logada no app (RN-03) |
+| D-31 | O login só é pedido na hora de agir, e depois a ação continua sozinha | Menos toques para quem chega pelo link do WhatsApp (RN-02) |
+| D-32 | O pedido pode levar uma mensagem opcional para o organizador | Ajuda a aprovar quem ele não conhece, já que o nível do jogador ficou fora do MVP (RN-66) |
+| D-33 | Antes de pedir, o app avisa o que o organizador vai ver: nome, telefone e histórico | Transparência com os dados da pessoa (RN-04 e RN-52) |
+| D-34 | O telefone dos admins não aparece para os jogadores | Privacidade. As dúvidas sobre o jogo vão nas orientações (RN-64) |
+| D-35 | Sem "+1" no MVP: cada vaga é de uma pessoa com conta própria | Não é comum nos grupos do dono do produto. Quem quer levar alguém manda o link (RN-67 e P-08) |
+| D-36 | Sem código por SMS ou WhatsApp no MVP. O login fica com Google e código por e-mail | Custo zero e sem cartão cadastrado. O SMS volta a ser avaliado se muita gente desistir do login por e-mail (ver seção 2) |
+| D-37 | O histórico mostra os **jogos cumpridos**, além das faltas e desistências tardias | Mais justo: quem jogou muito e faltou uma vez não aparece igual a quem faltou na única vez que jogou (RN-52 e D-19) |
+| D-38 | Recusar pede confirmação. O admin escolhe entre uma mensagem padrão, sem motivo, e um motivo pronto. O aviso de recusa sugere outros jogos com vaga | A recusa não tem volta, e em Chapecó muita gente se conhece. As sugestões mantêm o avulso no app (RN-69) |
+| D-39 | Lembrete aos admins quando um pedido fica muito tempo sem resposta | O jogador não fica sem saber se vai jogar (RN-70) |
+| D-40 | O detalhe do pedido tem o botão "Conversar no WhatsApp", que abre uma conversa comum, sem a API paga | Ajuda o admin a decidir sobre quem ele não conhece, sem custo (D-08) |
+| D-41 | Quem está na lista de espera vê a posição na fila e pode sair a qualquer momento, sem registro | Ajuda a decidir se vale continuar esperando ou procurar outro jogo (RN-72 e RN-73) |
+| D-42 | O prazo da oferta de vaga aparece como horário ("aceite até 8h de amanhã"), e não como contagem regressiva | Com a pausa da madrugada, uma contagem regressiva confundiria (RN-39) |
+| D-43 | Na reta final, não responder não conta como oferta perdida | A vaga foi para todos ao mesmo tempo (RN-74) |
+| D-44 | Vaga aberta com a lista de espera vazia gera um aviso aos admins, com a mensagem pronta | Senão a vaga fica aberta e ninguém do grupo fica sabendo (RN-75) |
+| D-45 | O admin não muda a ordem da lista de espera, só remove alguém | Todos na fila já foram aprovados por ele, e a fila anda sozinha (RN-76) |
+| D-46 | O app guarda o resultado de cada oferta de vaga | É o número que mostra se vale pagar pelo WhatsApp (RN-77) |
+| D-47 | Quando o organizador desiste, a organização passa automaticamente para um co-organizador. Se não houver, passa para o confirmado que entrou primeiro | A partida nunca fica sem um responsável (RN-81) |
+| D-48 | O confirmado vê até quando pode desistir sem registro, e a desistência tardia pode ter justificativa | Ninguém é pego de surpresa, e o histórico continua justo, como pede a D-19 (RN-78 e RN-79) |
+| D-49 | A remoção pede confirmação, gera um aviso neutro e não entra no histórico | Nem sempre a pessoa fez algo errado, e ela não teria como se explicar (RN-84) |
+| D-50 | "Cancelar convite" é diferente de "Remover" | Corrige um convite errado sem bloquear a pessoa (RN-83) |
+| D-51 | Só o organizador remove outro admin, e ninguém remove o organizador | Mantém a regra de que só o organizador mexe em quem é admin (RN-22) |
+| D-52 | Mudar a duração, a modalidade ou a categoria também exige confirmar de novo | A pessoa confirmou para outro jogo. Quem não quiser mais sai sem registro (RN-20) |
+| D-53 | Depois que alguém confirmou, o prazo para desistir só pode ser adiado | Ninguém vira desistência tardia de uma hora para outra (RN-86) |
+| D-54 | A edição é uma página só, com uma prévia do efeito antes de salvar | Normalmente se muda um campo só, e o admin fica sabendo quem será afetado (RN-87) |
+| D-55 | O cancelamento tem motivo opcional em texto livre e não gera registro para ninguém | O aviso explica o que aconteceu, e ninguém fez nada errado (RN-90) |
+| D-56 | A partida confirmada mesmo abaixo do mínimo continua Confirmada, mesmo que mais gente saia | O admin já aceitou jogar com menos gente e pode cancelar quando quiser (RN-92) |
+| D-57 | Prorrogar o prazo volta a partida para Aberta e oferece a mensagem pronta para chamar mais gente | O objetivo é fechar o time (RN-93) |
+| D-58 | Os admins recebem lembretes quando ninguém decide o que fazer com a partida abaixo do mínimo | O jogador não fica sem saber se o jogo acontece (RN-95) |
+| D-59 | Depois do jogo, o app pergunta aos admins se o jogo aconteceu | Sem isso, o histórico conta jogos que não existiram, por exemplo quando choveu e ninguém cancelou no app (RN-97 e RN-99) |
+| D-60 | Sem resposta, a partida confirmada conta como jogo que aconteceu, sem faltas. A que terminou sem decisão conta como jogo que não aconteceu | É o mais provável em cada caso (RN-98) |
+| D-61 | Qualquer admin marca e desmarca faltas dentro das 48 horas, e a pessoa é avisada nos dois casos | Permite corrigir enganos e mantém o histórico justo (RN-100) |
+| D-62 | A justificativa de uma falta pode ser escrita a qualquer momento e editada | O histórico é visível para outros admins, então a pessoa precisa poder se explicar (RN-101) |
+| D-63 | Três abas: Jogos, Minhas partidas e Perfil. O app abre sempre em Jogos, com um aviso quando algo precisa da pessoa | O avulso chega pela lista, e quem tem algo pendente é levado até lá (RN-102) |
+| D-64 | "Precisa de você" reúne tudo o que tem prazo, com o mais próximo primeiro | Ofertas de vaga e novas confirmações têm prazo curto (RN-103) |
+| D-65 | O jogador vê o mesmo resumo do histórico que os organizadores veem | Transparência (RN-104) |
+| D-66 | A data de nascimento não pode ser editada no perfil | Protege a regra dos 18 anos (RN-105) |
+| D-67 | Excluir a conta tira a pessoa das partidas futuras sem registro. A organização passa adiante pela RN-81 ou, se ninguém puder assumir, a partida é cancelada | A pessoa pode sair quando quiser, como pede a LGPD, sem deixar partidas sem responsável (RN-106) |
+| D-68 | Seguir sem as conversas com outros organizadores (P-08). Os fluxos valem como estão, com base na experiência do dono do produto | Não atrasar o projeto. As conversas ficam para o teste com os primeiros grupos |
+
+## 2. Login
+
+**Decidido (D-13): login com Google + telefone obrigatório no perfil.** Custo zero.
+
+| Opção | Custo | Prós | Contras |
+|---|---|---|---|
+| **Google** | Grátis | Um toque. Quase todo Android já tem conta logada | Quem usa iPhone pode não ter conta Google. Não garante o telefone |
+| **Código por e-mail (6 dígitos)** | Grátis ou quase | Alternativa para quem não tem Google. Funciona no iPhone com o app na tela inicial | As pessoas abrem pouco o e-mail. Escolhido para o login por e-mail (D-30) |
+| Link mágico por e-mail | Grátis ou quase | Alternativa para quem não tem Google | No iPhone, o link abre no Safari, e não no app da tela inicial. Descartado (D-30) |
+| Código por SMS | Pago por SMS: cerca de US$ 0,04 no Brasil. O Google dá 10 SMS grátis por dia, mas exige cartão cadastrado e não permite travar o gasto | Confirma o telefone | Gasto contínuo e risco de robôs dispararem SMS para gerar cobrança. Fora do MVP (D-07 e D-36) |
+| Código pelo WhatsApp | Pago por mensagem | Confirma o telefone | Descartado pela D-07 |
+
+O telefone fica sem verificação no MVP.
+
+### Quando reconsiderar o SMS
+
+O app mede quantas pessoas **começam o login por e-mail e desistem** antes de digitar o código. Se forem muitas, o SMS entra como terceira opção, primeiro dentro da cota grátis do Google (D-36). Valores pesquisados em 01/12/2026, ainda a confirmar na página de preços do Google Cloud.
+
+## 3. Avisos — canais gratuitos no MVP
+
+| Aviso | Canal no MVP |
+|---|---|
+| Convite para o fixo confirmar | O admin compartilha o link da partida no grupo, com a **mensagem pronta** gerada pelo app. O fixo confirma ao abrir o link |
+| Pedido aprovado ou recusado | Notificação push do site + e-mail. Na recusa, vai a mensagem padrão ou o motivo escolhido pelo admin, com sugestões de outros jogos (RN-69) |
+| Oferta de vaga da lista de espera | Notificação push do site + e-mail |
+| Vaga aberta com a lista de espera vazia (para o admin) | Notificação push do site + e-mail, com a mensagem pronta para repassar no grupo (RN-75) |
+| Partida confirmada, alterada ou cancelada | Notificação push do site + e-mail. O app gera uma mensagem pronta para o admin repassar no grupo. No cancelamento, vai o motivo, se o admin escrever (RN-90) |
+| Pedido para confirmar de novo depois de uma mudança | Notificação push do site + e-mail |
+| Saída automática de outras partidas (confirmado em outra no mesmo horário) | Notificação push do site + e-mail |
+| Falta marcada | Notificação push do site + e-mail |
+| Falta retirada | Notificação push do site + e-mail (RN-100) |
+| "O jogo aconteceu?" (para os admins) | Notificação push do site + e-mail, no fim do jogo (RN-97) |
+| Desistência (para os admins) | Notificação push do site + e-mail, com o nome de quem recebeu a oferta da vaga (RN-80) |
+| Nova organização (para quem assumiu) | Notificação push do site + e-mail (RN-81) |
+| Remoção (para quem foi removido) | Notificação push do site + e-mail, com sugestões de outros jogos (RN-84) |
+| Convite cancelado (para o fixo) | Notificação push do site + e-mail (RN-83) |
+| Novo pedido para aprovar (para o admin) | Notificação push do site + e-mail, com os pedidos agrupados (RN-63) |
+| Lembrete de pedidos esperando resposta (para o admin) | Notificação push do site + e-mail (RN-70) |
+| Prazo vencido sem o mínimo (para os admins) | Notificação push do site + e-mail, com as três opções (RN-16) |
+| Lembrete de decisão pendente (para os admins) | Notificação push do site + e-mail (RN-95) |
+| Prazo prorrogado (para os confirmados) | Notificação push do site + e-mail. O app gera uma mensagem pronta para o admin repassar no grupo (RN-93) |
+| Lembrete para informar o local (para o admin) | Notificação push do site + e-mail (RN-57) |
+| Local informado pela primeira vez | Notificação push do site + e-mail. O app gera uma mensagem pronta para o admin repassar no grupo (RN-58) |
+
+Só as **ofertas da lista de espera** (RN-44), os **lembretes de pedidos parados** (RN-70) os **lembretes de decisão pendente** (RN-95) e a pergunta **"O jogo aconteceu?"** (RN-97) esperam o fim da madrugada. Os outros avisos chegam a qualquer hora.
+
+### Riscos de engajamento
+
+- **iPhone:** a notificação push do site só funciona se a pessoa **adicionar o site à tela inicial** (iOS 16.4+). O app precisa incentivar isso logo depois do primeiro pedido de participação: "Adicione à tela inicial para ser avisado quando abrir vaga".
+- **Lista de espera:** se o aviso não chega, a pessoa perde o tempo para aceitar e a vaga passa para o próximo. Isso deve ser **medido**: quantas ofertas expiram sem resposta (RN-77). É esse número que vai mostrar se vale pagar pelo WhatsApp.
+
+### Quando reconsiderar o WhatsApp pago
+
+Reavaliar a API oficial do WhatsApp quando **as duas condições** forem verdadeiras:
+
+1. **Engajamento:** existe uso recorrente. Por exemplo, organizadores criando partidas toda semana.
+2. **Problema medido:** muitas ofertas da lista de espera expiram, ou convites ficam sem confirmação, por falta de aviso.
+
+Junto com isso, definir como o gasto se paga. Ideias, todas **a validar**:
+
+| Ideia | Como funciona |
+|---|---|
+| Organizador premium | Avisos automáticos pelo WhatsApp para os jogadores da partida, por uma assinatura mensal baixa |
+| Destaque de partida | Pagar para a partida aparecer no topo da lista |
+| Parceria com quadras | Arenas pagam para divulgar horários livres ou aparecer como local sugerido |
+| Taxa por vaga preenchida | Valor pequeno cobrado do organizador quando um avulso fecha o time dele |
+
+## 4. Pendências — discutir depois
+
+> Não bloqueiam o início do projeto, mas precisam ser discutidas mais adiante.
+
+| # | Pendência | Impacto |
+|---|---|---|
+| P-01 | O que fazer com faltas e desistências tardias (reputação, prioridade, bloqueio) | RN-51 |
+| P-02 | Como será definido o nível do jogador no futuro | RN-08 |
+| P-03 | Modelo de receita, se e quando surgir um custo (seção 3) | D-07 |
+| P-04 | Nome do produto | Marca |
+| P-05 | Permitir menores de 18 anos. Exige análise jurídica (LGPD e ECA Digital, Lei 15.211/2025, em vigor desde 17/03/2026) e mudanças no produto | D-15 |
+| P-06 | Confirmar com um advogado se pedir a data de nascimento basta para manter o app só para adultos | RN-05 |
+| P-07 | Escrever os termos de uso e a política de privacidade antes do lançamento | RN-07 |
+| P-08 | Conversar com organizadores de outros grupos antes de programar: como eles organizam os jogos e se o "+1" (levar um amigo) é comum. Roteiro pronto: [documento 13](13-roteiro-conversa-organizadores.md). **Adiada em 01/12/2026:** o projeto segue com o que o dono do produto conhece. As conversas podem acontecer depois, por exemplo durante o teste com os primeiros grupos | RN-67 |
