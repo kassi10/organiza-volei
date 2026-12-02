@@ -1,6 +1,6 @@
 # Decisões e Pendências
 
-> Última atualização: 01/12/2026
+> Última atualização: 02/12/2026
 
 ## 1. Decisões tomadas
 
@@ -158,3 +158,4 @@ Junto com isso, definir como o gasto se paga. Ideias, todas **a validar**:
 | P-06 | Confirmar com um advogado se pedir a data de nascimento basta para manter o app só para adultos | RN-05 |
 | P-07 | Escrever os termos de uso e a política de privacidade antes do lançamento | RN-07 |
 | P-08 | Conversar com organizadores de outros grupos antes de programar: como eles organizam os jogos e se o "+1" (levar um amigo) é comum. Roteiro pronto: [documento 13](13-roteiro-conversa-organizadores.md). **Adiada em 01/12/2026:** o projeto segue com o que o dono do produto conhece. As conversas podem acontecer depois, por exemplo durante o teste com os primeiros grupos | RN-67 |
+| P-09 | **Perguntas públicas na partida.** Hoje o avulso não tem como tirar uma dúvida antes de entrar: ele não está no grupo do WhatsApp, o telefone dos admins fica escondido (RN-64) e as orientações só aparecem para os confirmados. A mensagem do pedido (RN-66) não resolve, porque o pedido aprovado com vaga já confirma a pessoa (RN-30), antes de ela ter a resposta. **Ideia:** a pessoa logada escreve uma pergunta curta; um admin responde uma vez; a pergunta e a resposta ficam visíveis para todos que abrem a partida, e a mesma resposta serve para o próximo avulso. O admin pode ocultar uma pergunta. Não é um chat, e o telefone de ninguém aparece (D-34). O aviso ao admin vai pelos canais gratuitos, sem custo (D-08). **Cuidados:** é mais uma tarefa para o admin; pergunta sem resposta pesa na lista de jogos; e a resposta é pública, então não deve trazer o que é só para os confirmados, como endereço exato ou forma de pagamento. **Antes de decidir:** ouvir o que os avulsos perguntam (pergunta 11 do [documento 13](13-roteiro-conversa-organizadores.md)). Se forem sempre as mesmas dúvidas, campos novos na criação da partida resolvem sem depender do admin | RN-64 e RN-66 |

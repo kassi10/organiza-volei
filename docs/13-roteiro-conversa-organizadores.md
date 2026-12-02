@@ -1,6 +1,6 @@
 # Roteiro: conversa com organizadores
 
-> Última atualização: 01/12/2026
+> Última atualização: 02/12/2026
 >
 > Atende a pendência P-08 do [documento 03](03-decisoes-e-pendencias.md).
 >
@@ -59,6 +59,7 @@ O objetivo não é saber se as pessoas "gostam da ideia". É entender **como ela
 
 10. ⭐ Me conta da última vez que faltou gente para fechar o time. O que você fez?
 11. Você já chamou alguém de fora do grupo? Como encontrou essa pessoa? Como foi?
+   - O que essa pessoa perguntou antes de ir? Por onde ela perguntou?
 12. ⭐ O que faz você aceitar ou não alguém que não conhece?
 13. Já deu problema com alguém de fora? Por exemplo, nível muito diferente, sumiu ou criou confusão.
 14. Na lista do WhatsApp, é comum alguém colocar "+1" para levar um amigo? Como você lida com isso?
@@ -109,6 +110,7 @@ As respostas desta parte são opiniões sobre algo que ainda não existe. Valem 
 | 8 | Qual deve ser o prazo para fechar padrão (D-20 e D-24) |
 | 9 | Os valores sugeridos de vagas e mínimo |
 | 10 e 11 | **O problema central:** se falta gente com frequência e se o organizador aceita gente de fora (seção 1 do documento 01) |
+| 11 (o que a pessoa perguntou) | Que dúvidas o avulso tem antes de entrar, e se elas pedem perguntas públicas na partida ou só campos novos na criação (P-09) |
 | 12 e 13 | O que o admin precisa ver para aprovar alguém: histórico, mensagem e nível (RN-52, RN-66 e P-02) e os motivos prontos de recusa (RN-69) |
 | 14 | Se o "+1" é comum (RN-67 e P-08) |
 | 15 e 16 | Se a lista de espera automática resolve o problema real (RN-38 a RN-45) |
@@ -154,6 +156,7 @@ Junte as fichas e olhe principalmente para o que **contradiz** os documentos. Es
 | Desistência em cima da hora é rara | A lista de espera pode ser mais simples |
 | Falta gera prejuízo em dinheiro | As punições (P-01) e o modelo de receita (P-03) ganham prioridade |
 | O "+1" é comum | Permitir levar um amigo (RN-67) |
+| Quem vem de fora pergunta coisas antes de ir | As perguntas públicas na partida (P-09). Se as dúvidas forem sempre as mesmas, campos novos na criação da partida podem bastar |
 | Os grupos não repetem o mesmo jogo | O "Criar de novo" perde importância (RN-61) |
 
 Depois, traga as fichas ou um resumo: atualizo os documentos com o que mudar.
