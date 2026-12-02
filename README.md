@@ -1,4 +1,4 @@
-# App de partidas de vôlei — Chapecó
+# Voleka — partidas de vôlei em Chapecó
 
 Rede de jogadores avulsos para completar partidas de vôlei de quadra, vôlei de areia e futevôlei em Chapecó.
 

@@ -170,7 +170,7 @@ Com local a definir, a linha do local muda para:
 ```
 
 - A linha do preço só aparece se ele for informado.
-- O endereço do app depende do nome do produto, que ainda está em aberto (P-04).
+- O endereço do app ainda não foi escolhido. O nome é Voleka (D-69), mas registrar o domínio tem custo e fica para depois (D-07).
 
 ## 6. Local a definir
 

@@ -74,6 +74,8 @@
 | D-66 | A data de nascimento não pode ser editada no perfil | Protege a regra dos 18 anos (RN-105) |
 | D-67 | Excluir a conta tira a pessoa das partidas futuras sem registro. A organização passa adiante pela RN-81 ou, se ninguém puder assumir, a partida é cancelada | A pessoa pode sair quando quiser, como pede a LGPD, sem deixar partidas sem responsável (RN-106) |
 | D-68 | Seguir sem as conversas com outros organizadores (P-08). Os fluxos valem como estão, com base na experiência do dono do produto | Não atrasar o projeto. As conversas ficam para o teste com os primeiros grupos |
+| D-69 | O nome do produto é **Voleka** | Nome inventado, curto, que lembra "peteca". Em 01/12/2026, voleka.com.br, voleka.app.br, voleca.com.br e voleca.app.br estavam livres, e a busca não achou app com esse nome. Falta conferir o Instagram e a marca no INPI antes do lançamento. Registrar o domínio tem custo e fica para depois (D-07) |
+| D-70 | As cores do Voleka são azul **#1D4ED8** (botões, links e aba ativa), azul-noite **#0B1F4D** (cabeçalho) e amarelo **#FACC15** (bola do logo), com fundo #F8FAFC. As cores de situação são fixas: verde para confirmado, âmbar para prazo e lista de espera, vermelho para cancelada e falta. O botão de compartilhar no WhatsApp usa o verde do próprio WhatsApp. O logo usa a fonte Fredoka e o texto usa Inter, por enquanto | Lembra a bola de vôlei. A marca não usa verde para não se confundir com "confirmado" e com o WhatsApp, e porque em Chapecó o verde lembra a Chapecoense. Foi escolhida entre 4 opções em 01/12/2026 |
 
 ## 2. Login
 
@@ -151,7 +153,7 @@ Junto com isso, definir como o gasto se paga. Ideias, todas **a validar**:
 | P-01 | O que fazer com faltas e desistências tardias (reputação, prioridade, bloqueio) | RN-51 |
 | P-02 | Como será definido o nível do jogador no futuro | RN-08 |
 | P-03 | Modelo de receita, se e quando surgir um custo (seção 3) | D-07 |
-| P-04 | Nome do produto | Marca |
+| P-04 | Nome do produto. **Resolvida em 01/12/2026: Voleka (D-69)** | Marca |
 | P-05 | Permitir menores de 18 anos. Exige análise jurídica (LGPD e ECA Digital, Lei 15.211/2025, em vigor desde 17/03/2026) e mudanças no produto | D-15 |
 | P-06 | Confirmar com um advogado se pedir a data de nascimento basta para manter o app só para adultos | RN-05 |
 | P-07 | Escrever os termos de uso e a política de privacidade antes do lançamento | RN-07 |
