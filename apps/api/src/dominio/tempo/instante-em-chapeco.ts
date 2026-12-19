@@ -1,4 +1,5 @@
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
+/** A partir do ano 1000: antes dele, o JavaScript escreve a data de outro jeito. */
+const DATA = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // O formato sueco escreve AAAA-MM-DD HH:MM:SS.

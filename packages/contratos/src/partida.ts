@@ -47,8 +47,8 @@ export interface NovaPartida extends OpcoesDoJogo {
   publica: boolean;
 }
 
-/** A partida como quem pediu pode ver. Os horários vêm em ISO 8601, em UTC. */
-export interface PartidaDaApi extends OpcoesDoJogo {
+/** O que todos veem de uma partida, com ou sem login. Os horários vêm em ISO 8601, em UTC. */
+export interface ResumoDaPartida extends OpcoesDoJogo {
   /** O fim do link: /p/codigo. */
   codigo: string;
   categoria: Categoria;
@@ -67,6 +67,10 @@ export interface PartidaDaApi extends OpcoesDoJogo {
   prazoParaDesistir: string;
   precoCentavos: number | null;
   publica: boolean;
+}
+
+/** A partida como quem pediu pode ver. */
+export interface PartidaDaApi extends ResumoDaPartida {
   souAdmin: boolean;
   souConfirmado: boolean;
   /** null sem login (RN-06). */
@@ -91,4 +95,16 @@ export interface MinhasPartidas {
   proximas: PartidaDaApi[];
   /** Da mais recente para a mais antiga. */
   anteriores: PartidaDaApi[];
+}
+
+export type Periodo = 'manha' | 'tarde' | 'noite';
+
+/** Os filtros da lista de jogos, no endereço de GET /partidas (RN-54). */
+export interface FiltroDaLista {
+  modalidade?: Modalidade;
+  categoria?: Categoria;
+  nivel?: Nivel;
+  /** 'hoje', 'amanha', '7dias' ou uma data AAAA-MM-DD, em Chapecó. */
+  dia?: string;
+  periodo?: Periodo;
 }

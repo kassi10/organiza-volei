@@ -19,7 +19,7 @@ export function lerTextos<Campo extends string>(
 type Corpo = Record<string, unknown>;
 
 /** Nunca repete o valor recebido, porque ele pode ser um dado da pessoa. */
-function valorErrado(campo: string): BadRequestException {
+export function valorErrado(campo: string): BadRequestException {
   return new BadRequestException(`Valor errado em: ${campo}`);
 }
 

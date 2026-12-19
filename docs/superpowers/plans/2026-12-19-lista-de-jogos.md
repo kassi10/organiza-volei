@@ -105,11 +105,11 @@ jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;  
 // rota, sem login: GET /partidas?modalidade&categoria&nivel&dia&periodo → ResumoDaPartida[] (até 100)
 ```
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - Integração: com as mesmas partidas, o Postgres devolve o mesmo que `apareceNaLista`, para cada valor de cada filtro e para combinações. Ordem por início. Respeita o limite.
   - Ponta a ponta: sem login responde 200. A partida privada não aparece. O texto inteiro da resposta não tem nome, posição nem orientação, mesmo com login. Filtro com valor que não existe responde 400, e valor repetido também.
-- [ ] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar.**
-- [ ] **Passo 5: commit.** `Jogos: buscar com filtros`
+- [x] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar.**
+- [x] **Passo 5: commit.** `Jogos: buscar com filtros`
 
 ### Tarefa 3: Site: aba Jogos
 

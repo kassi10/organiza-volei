@@ -3,8 +3,8 @@ import type { NovaPartida } from '@voleka/contratos';
 import { NIVEIS, opcoesCoerentes } from '../../../dominio/partida/opcoes.js';
 import { lerNumero, lerObjeto, lerOpcao, lerSimOuNao, lerTextos, ouNulo } from './ler-corpo.js';
 
-const MODALIDADES = ['quadra', 'areia', 'futevolei'] as const;
-const CATEGORIAS = ['masculino', 'feminino', 'misto'] as const;
+export const MODALIDADES = ['quadra', 'areia', 'futevolei'] as const;
+export const CATEGORIAS = ['masculino', 'feminino', 'misto'] as const;
 const FORMATOS = ['2x2', '4x4', '5x5', '6x6'] as const;
 const JEITOS = ['rodizio', 'levantador', 'posicoes'] as const;
 const POSICOES = [

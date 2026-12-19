@@ -3,6 +3,7 @@ import { PartidasController } from '../adaptadores/entrada/http/partidas.control
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { PartidasPostgres } from '../adaptadores/saida/postgres/partidas-postgres.js';
 import { CriarPartida } from '../aplicacao/partida/criar-partida.js';
+import { ListarJogos } from '../aplicacao/partida/listar-jogos.js';
 import { MinhasPartidas } from '../aplicacao/partida/minhas-partidas.js';
 import { VerPartida } from '../aplicacao/partida/ver-partida.js';
 import { type Partidas, PARTIDAS } from '../aplicacao/portas/partidas.js';
@@ -31,6 +32,12 @@ import { ContaModule } from './conta.module.js';
         pessoas: Pessoas,
         segredos: Segredos,
       ) => new CriarPartida({ relogio, transacao, partidas, pessoas, segredos }),
+    },
+    {
+      provide: ListarJogos,
+      inject: [RELOGIO, PARTIDAS, PESSOAS],
+      useFactory: (relogio: Relogio, partidas: Partidas, pessoas: Pessoas) =>
+        new ListarJogos({ relogio, partidas, pessoas }),
     },
     {
       provide: VerPartida,

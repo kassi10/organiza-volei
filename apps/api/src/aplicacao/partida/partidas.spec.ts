@@ -8,6 +8,7 @@ import { SegredosDoNode } from '../../adaptadores/saida/segredos/segredos-do-nod
 import type { DadosDaPartida } from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import { CriarPartida } from './criar-partida.js';
+import { ListarJogos } from './listar-jogos.js';
 import { MinhasPartidas } from './minhas-partidas.js';
 import { VerPartida } from './ver-partida.js';
 
@@ -95,6 +96,27 @@ describe('Partidas', () => {
 
       relogio.avancarMinutos(24 * 60);
       await expect(criar.executar(ANA, dadosDaPartida(), 'chave-21')).resolves.toBeDefined();
+    });
+  });
+
+  describe('ListarJogos', () => {
+    const FILTRO = { modalidade: null, categoria: null, nivel: null, dia: null, periodo: null };
+
+    it('"hoje" acompanha o relógio, e ninguém recebe nomes (RN-06)', async () => {
+      const listar = new ListarJogos({ relogio, partidas, pessoas });
+      const { partida } = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
+      expect(await listar.executar({ ...FILTRO, dia: 'hoje' })).toEqual([]);
+
+      relogio.definir('2026-12-24T12:00:00Z');
+
+      expect(await listar.executar({ ...FILTRO, dia: 'hoje' })).toMatchObject([
+        {
+          partida: { codigo: partida.codigo },
+          organizador: null,
+          confirmados: null,
+          orientacoes: null,
+        },
+      ]);
     });
   });
 

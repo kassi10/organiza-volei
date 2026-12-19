@@ -1,5 +1,25 @@
-import { and, asc, count, desc, eq, gt, inArray, lte, or, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 import type { Partidas } from '../../../aplicacao/portas/partidas.js';
+import {
+  faixasQueAceitam,
+  type FiltroDeJogos,
+  HORAS_DO_PERIODO,
+} from '../../../dominio/partida/filtro-de-jogos.js';
 import type { Confirmado, Partida } from '../../../dominio/partida/partida.js';
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
@@ -8,6 +28,7 @@ import { partidas } from './esquema/partidas.js';
 type Linha = typeof partidas.$inferSelect;
 
 const FIM = sql`${partidas.inicio} + make_interval(mins => ${partidas.duracaoMin})`;
+const HORA = sql`extract(hour from ${partidas.inicio} at time zone 'America/Sao_Paulo')`;
 
 export class PartidasPostgres implements Partidas {
   constructor(private readonly banco: BancoPostgres) {}
@@ -46,6 +67,28 @@ export class PartidasPostgres implements Partidas {
   anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
     const condicao = and(this.organizaOuJoga(pessoaId), lte(FIM, agora));
     return this.listar(condicao, limite, desc(partidas.inicio));
+  }
+
+  /** A mesma regra de apareceNaLista, em SQL. O teste de integração compara as duas. */
+  jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]> {
+    const { modalidade, categoria, nivel, quando, periodo } = filtro;
+    const faixas = nivel && faixasQueAceitam(nivel);
+    const horas = periodo && HORAS_DO_PERIODO[periodo];
+    const condicao = and(
+      eq(partidas.publica, true),
+      gt(partidas.inicio, agora),
+      modalidade ? eq(partidas.modalidade, modalidade) : undefined,
+      categoria ? eq(partidas.categoria, categoria) : undefined,
+      faixas
+        ? or(
+            isNull(partidas.nivelDe),
+            and(inArray(partidas.nivelDe, faixas.de), inArray(partidas.nivelAte, faixas.ate)),
+          )
+        : undefined,
+      quando ? and(gte(partidas.inicio, quando.de), lt(partidas.inicio, quando.ate)) : undefined,
+      horas ? and(gte(HORA, horas.de), lt(HORA, horas.ate)) : undefined,
+    );
+    return this.listar(condicao, limite);
   }
 
   async quantasCriou(organizadorId: string, desde: Date): Promise<number> {
