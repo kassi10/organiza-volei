@@ -2,4 +2,6 @@
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:3000',
+  // O mesmo do environment.prod.ts. Vazio, o site não mostra o botão do Google.
+  googleClientId: '',
 };

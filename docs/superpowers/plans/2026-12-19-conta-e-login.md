@@ -474,7 +474,7 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 - Consome: `ApiService`, `SessaoService`, `AcaoPendenteService`, e o resultado da Tarefa 1.
 - Produz: `podeUsarGoogle(userAgent: string, standalone: boolean): boolean` e `LoginEmAndamentoService` (`vk.login` no `localStorage`, com e-mail, hora do pedido e token de cadastro, válido por 30 minutos).
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `recarregar a tela do código mantém o e-mail` e o tempo que falta para "Enviar de novo".
 - `o código é enviado sozinho ao completar 6 números`, uma vez só. O campo tem `inputmode="numeric"` e `autocomplete="one-time-code"`.
@@ -488,10 +488,10 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 - `se o script do Google não carrega, a tela continua funcionando com o e-mail`.
 - `quem já está logado e abre /entrar vai para /jogos`.
 
-- [ ] **Passo 2: rodar e ver falhar.**
-- [ ] **Passo 3: implementar** com os textos da seção Telas. A data de nascimento usa três campos numéricos (dia, mês e ano), porque o calendário do celular começa no ano atual. A política provisória diz: o que é coletado, para quê, quem vê o telefone (RN-04), que os servidores ficam nos EUA, que o e-mail passa pelo Brevo, que as cópias duram 30 dias e que, até existir o botão de excluir (funcionalidade 13), a exclusão é pedida pelo e-mail do Voleka.
-- [ ] **Passo 4: rodar e ver passar**, e fazer o caminho inteiro no Chrome, com a API e o Mailpit locais, em 360 px de largura.
-- [ ] **Passo 5: commit.** `Site: telas de entrar, código, cadastro e termos`
+- [x] **Passo 2: rodar e ver falhar.**
+- [x] **Passo 3: implementar** com os textos da seção Telas. A data de nascimento usa três campos numéricos (dia, mês e ano), porque o calendário do celular começa no ano atual. A política provisória diz: o que é coletado, para quê, quem vê o telefone (RN-04), que os servidores ficam nos EUA, que o e-mail passa pelo Brevo, que as cópias duram 30 dias e que, até existir o botão de excluir (funcionalidade 13), a exclusão é pedida pelo e-mail do Voleka.
+- [x] **Passo 4: rodar e ver passar**, e fazer o caminho inteiro no Chrome, com a API e o Mailpit locais, em 360 px de largura.
+- [x] **Passo 5: commit.** `Site: telas de entrar, código, cadastro e termos`
 
 ---
 
@@ -503,7 +503,7 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 **Interfaces:**
 - Consome: `SessaoService`, `ApiService`, `vk-situacao`.
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `mostra nome, telefone, e-mail, nascimento e altura`: `178` → `'1,78 m'`, sem altura → `'Não informada'`, `'+5549999999999'` → `'(49) 99999-9999'` e `'1995-05-10'` → `'10/05/1995'`, sem mudar de dia pelo fuso.
 - `edita só nome, telefone e altura (RN-105)`. E-mail e nascimento não têm campo.
@@ -511,8 +511,8 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 - `o selo root só aparece para o root (RN-119)`.
 - `sair volta para Jogos, e Perfil pede login de novo`.
 
-- [ ] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar.**
-- [ ] **Passo 5: commit.** `Site: perfil com edição e saída`
+- [x] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar.**
+- [x] **Passo 5: commit.** `Site: perfil com edição e saída`
 
 ---
 

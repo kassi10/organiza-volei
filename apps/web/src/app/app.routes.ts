@@ -1,4 +1,9 @@
 import type { Route, Routes } from '@angular/router';
+import {
+  comCadastroPendente,
+  comPedidoDeCodigo,
+  semLogin,
+} from './funcionalidades/entrar/login-em-andamento.service';
 import { AbasPage } from './nucleo/abas/abas.page';
 import { exigeLogin } from './nucleo/sessao/exige-login.guard';
 
@@ -11,7 +16,28 @@ const COM_LOGIN: Pick<Route, 'canActivate' | 'runGuardsAndResolvers'> = {
 export const routes: Routes = [
   {
     path: 'entrar',
+    canActivate: [semLogin],
     loadComponent: () => import('./funcionalidades/entrar/entrar.page').then((m) => m.EntrarPage),
+  },
+  {
+    path: 'entrar/codigo',
+    canActivate: [semLogin, comPedidoDeCodigo],
+    loadComponent: () => import('./funcionalidades/entrar/codigo.page').then((m) => m.CodigoPage),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [semLogin, comCadastroPendente],
+    loadComponent: () =>
+      import('./funcionalidades/entrar/cadastro.page').then((m) => m.CadastroPage),
+  },
+  {
+    path: 'termos',
+    loadComponent: () => import('./funcionalidades/termos/termos.page').then((m) => m.TermosPage),
+  },
+  {
+    path: 'privacidade',
+    loadComponent: () =>
+      import('./funcionalidades/termos/privacidade.page').then((m) => m.PrivacidadePage),
   },
   {
     path: '',
