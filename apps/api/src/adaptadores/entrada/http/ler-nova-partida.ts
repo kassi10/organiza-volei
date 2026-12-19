@@ -2,20 +2,12 @@ import { BadRequestException } from '@nestjs/common';
 import type { NovaPartida } from '@voleka/contratos';
 import { NIVEIS, opcoesCoerentes } from '../../../dominio/partida/opcoes.js';
 import { lerNumero, lerObjeto, lerOpcao, lerSimOuNao, lerTextos, ouNulo } from './ler-corpo.js';
+import { lerPosicoes } from './ler-posicoes.js';
 
 export const MODALIDADES = ['quadra', 'areia', 'futevolei'] as const;
 export const CATEGORIAS = ['masculino', 'feminino', 'misto'] as const;
 const FORMATOS = ['2x2', '4x4', '5x5', '6x6'] as const;
 const JEITOS = ['rodizio', 'levantador', 'posicoes'] as const;
-const POSICOES = [
-  'levantador',
-  'resto',
-  'ponteiro',
-  'central',
-  'oposto',
-  'libero',
-  'qualquer',
-] as const;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
@@ -75,13 +67,6 @@ function lerNivel(corpo: Record<string, unknown>, campo: string): NovaPartida['n
     throw new BadRequestException('A faixa de nível está ao contrário');
   }
   return { de, ate };
-}
-
-function lerPosicoes(valor: unknown): NovaPartida['posicoes'] {
-  if (!Array.isArray(valor)) {
-    throw new BadRequestException('As posições precisam ser uma lista');
-  }
-  return valor.map((posicao: unknown) => lerOpcao({ posicoes: posicao }, 'posicoes', POSICOES));
 }
 
 function lerPrazo(corpo: Record<string, unknown>, campo: string): NovaPartida['prazoParaFechar'] {

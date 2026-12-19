@@ -37,5 +37,10 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
     organizador: vista.organizador,
     confirmados: vista.confirmados,
     orientacoes: vista.orientacoes,
+    minha: vista.minha && {
+      ...vista.minha,
+      pedidoEm: vista.minha.pedidoEm?.toISOString() ?? null,
+    },
+    pedidosPendentes: vista.pedidosPendentes,
   };
 }

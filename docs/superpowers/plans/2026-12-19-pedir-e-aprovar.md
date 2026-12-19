@@ -164,14 +164,14 @@ minha: { situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado'; posicoes: 
 pedidosPendentes: number | null;
 ```
 
-- [ ] **Passo 1: testes** (unidade com fakes, integração com Postgres e e2e):
+- [x] **Passo 1: testes** (unidade com fakes, integração com Postgres e e2e):
   - Pedir guarda e devolve `minha.situacao = 'pendente'`. Pedir duas vezes guarda uma participação e agenda um aviso só. RN-122: o 21º pedido em 24 horas dá `MUITOS_PEDIDOS`.
   - Partida privada aceita pedido pelo link. Código que não existe dá 404. Sem login dá 401.
   - RN-72: `lugarNaEspera` conta pela hora do pedido. RN-31: depois do início, `minha` de um pendente é `null`.
   - **Minhas partidas:** próximas incluem `pendente`, `confirmado` e `espera`. `recusado` e `cancelado` somem. Anteriores, só confirmado ou organizador.
   - A migração mantém as participações já gravadas. Todas as tabelas seguem com RLS.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5: commit** `Participação: pedir pela API`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5: commit** `Participação: pedir pela API`
 
 ### Tarefa 4: Caso de uso: ver e responder os pedidos
 

@@ -6,9 +6,14 @@ export interface Partidas {
   criar(partida: Partida, chave: string): Promise<void>;
   porChave(organizadorId: string, chave: string): Promise<Partida | null>;
   porCodigo(codigo: string): Promise<Partida | null>;
-  /** As que a pessoa organiza ou joga e ainda não terminaram, da mais perto para a mais longe. */
+  /** Até o fim da transação, as ações nesta partida acontecem uma de cada vez. */
+  travar(codigo: string): Promise<Partida | null>;
+  /**
+   * As que ainda não terminaram e que a pessoa organiza ou joga, mais as que não começaram e em que
+   * ela espera resposta ou vaga. Da mais perto para a mais longe.
+   */
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]>;
-  /** As que já terminaram, da mais recente para a mais antiga. */
+  /** As que já terminaram e que a pessoa organizou ou jogou, da mais recente para a mais antiga. */
   anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]>;
   /** As que aparecem na lista de jogos (filtro-de-jogos.ts), da mais perto para a mais longe. */
   jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;

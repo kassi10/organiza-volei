@@ -1,0 +1,90 @@
+import { ErroDeRegra } from '../../dominio/comum/erro-de-regra.js';
+import type { Participacao } from '../../dominio/participacao/participacao.js';
+import { type DadosDoPedido, mudarPosicao, pedir, sair } from '../../dominio/participacao/pedir.js';
+import type { Partida } from '../../dominio/partida/partida.js';
+import type { Posicao } from '../../dominio/partida/posicao.js';
+import { acharPartida } from '../partida/achar-partida.js';
+import { mostrarPartidas, type PartidaVista } from '../partida/partida-vista.js';
+import type { Participacoes } from '../portas/participacoes.js';
+import type { Partidas } from '../portas/partidas.js';
+import type { Pessoas } from '../portas/pessoas.js';
+import type { Relogio } from '../portas/relogio.js';
+import type { Transacao } from '../portas/transacao.js';
+
+// RN-122
+const LIMITE = 20;
+const JANELA_MS = 24 * 60 * 60_000;
+
+interface Dependencias {
+  relogio: Relogio;
+  transacao: Transacao;
+  partidas: Partidas;
+  participacoes: Participacoes;
+  pessoas: Pessoas;
+}
+
+/** O que a pessoa faz com o próprio lugar numa partida. */
+export class MinhaParticipacao {
+  constructor(private readonly deps: Dependencias) {}
+
+  pedir(pessoaId: string, codigo: string, dados: DadosDoPedido): Promise<PartidaVista> {
+    return this.mudar(pessoaId, codigo, async (partida, atual, agora) => {
+      const pedido = pedir(partida, atual, pessoaId, dados, agora);
+      if (pedido !== atual) {
+        await this.conferirLimite(pessoaId, agora);
+      }
+      return pedido;
+    });
+  }
+
+  /** Cancela o pedido ou sai da lista de espera. */
+  sair(pessoaId: string, codigo: string): Promise<PartidaVista> {
+    return this.mudar(pessoaId, codigo, (partida, atual, agora) => sair(partida, atual, agora));
+  }
+
+  mudarPosicao(
+    pessoaId: string,
+    codigo: string,
+    posicoes: readonly Posicao[],
+  ): Promise<PartidaVista> {
+    return this.mudar(pessoaId, codigo, (partida, atual, agora) =>
+      mudarPosicao(partida, atual, posicoes, agora),
+    );
+  }
+
+  private async mudar(
+    pessoaId: string,
+    codigo: string,
+    regra: (
+      partida: Partida,
+      atual: Participacao | null,
+      agora: Date,
+    ) => Participacao | Promise<Participacao>,
+  ): Promise<PartidaVista> {
+    const { relogio, transacao, partidas, participacoes, pessoas } = this.deps;
+    const agora = relogio.agora();
+
+    const partida = await transacao.executar(async () => {
+      // Sempre nesta ordem, primeiro a pessoa e depois a partida (documento 14, seção 5.8).
+      await pessoas.travar(pessoaId);
+      const travada = await acharPartida(codigo, (valido) => partidas.travar(valido));
+      const atual = await participacoes.da(travada.id, pessoaId);
+      const nova = await regra(travada, atual, agora);
+      if (nova === atual) {
+        return travada;
+      }
+      await participacoes.salvar([nova]);
+      return acharPartida(codigo, (valido) => partidas.porCodigo(valido));
+    });
+
+    const [vista] = await mostrarPartidas([partida], pessoaId, this.deps, agora);
+    return vista;
+  }
+
+  private async conferirLimite(pessoaId: string, agora: Date): Promise<void> {
+    const desde = new Date(agora.getTime() - JANELA_MS);
+    if ((await this.deps.participacoes.quantasPediu(pessoaId, desde)) >= LIMITE) {
+      throw new ErroDeRegra('MUITOS_PEDIDOS');
+    }
+  }
+}

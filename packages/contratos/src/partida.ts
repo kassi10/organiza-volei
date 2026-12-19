@@ -69,6 +69,21 @@ export interface ResumoDaPartida extends OpcoesDoJogo {
   publica: boolean;
 }
 
+/** O lugar de quem está vendo a partida. */
+export interface MeuLugar {
+  situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado';
+  posicoes: Posicao[];
+  pedidoEm: string | null;
+  /** 1 é o primeiro da fila. null para quem não está na lista de espera. */
+  lugarNaEspera: number | null;
+}
+
+/** O que a pessoa manda ao pedir para participar. A mensagem opcional vai vazia. */
+export interface NovoPedido {
+  posicoes: Posicao[];
+  mensagem: string;
+}
+
 /** A partida como quem pediu pode ver. */
 export interface PartidaDaApi extends ResumoDaPartida {
   souAdmin: boolean;
@@ -79,6 +94,10 @@ export interface PartidaDaApi extends ResumoDaPartida {
   confirmados: { nome: string; posicoes: Posicao[] }[] | null;
   /** null se não há, ou se quem pediu não é confirmado nem admin. */
   orientacoes: string | null;
+  /** null sem login, ou se quem pediu não está na partida. */
+  minha: MeuLugar | null;
+  /** Quantos esperam resposta. null para quem não é admin. */
+  pedidosPendentes: number | null;
 }
 
 /** A resposta de quem cria uma partida. */

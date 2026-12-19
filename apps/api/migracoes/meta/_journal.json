@@ -29,6 +29,13 @@
       "when": 1797703576133,
       "tag": "0003_partidas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797714473843,
+      "tag": "0004_pedidos",
+      "breakpoints": true
     }
   ]
 }

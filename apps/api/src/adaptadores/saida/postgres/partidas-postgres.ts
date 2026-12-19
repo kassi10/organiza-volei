@@ -15,6 +15,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import type { Partidas } from '../../../aplicacao/portas/partidas.js';
+import type { SituacaoDaParticipacao } from '../../../dominio/participacao/participacao.js';
 import {
   faixasQueAceitam,
   type FiltroDeJogos,
@@ -59,8 +60,21 @@ export class PartidasPostgres implements Partidas {
     return this.achar(eq(partidas.codigo, codigo));
   }
 
+  async travar(codigo: string): Promise<Partida | null> {
+    const doCodigo = eq(partidas.codigo, codigo);
+    await this.banco
+      .atual()
+      .select({ id: partidas.id })
+      .from(partidas)
+      .where(doCodigo)
+      .for('update');
+    // Só depois da trava: quem a tinha antes pode ter mudado os confirmados.
+    return this.achar(doCodigo);
+  }
+
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    const condicao = and(this.organizaOuJoga(pessoaId), gt(FIM, agora));
+    const espera = and(this.esta(pessoaId, 'pendente', 'espera'), gt(partidas.inicio, agora));
+    const condicao = and(or(this.organizaOuJoga(pessoaId), espera), gt(FIM, agora));
     return this.listar(condicao, limite, asc(partidas.inicio));
   }
 
@@ -101,12 +115,16 @@ export class PartidasPostgres implements Partidas {
   }
 
   private organizaOuJoga(pessoaId: string): SQL | undefined {
-    const emQueJoga = this.banco
+    return or(eq(partidas.organizadorId, pessoaId), this.esta(pessoaId, 'confirmado'));
+  }
+
+  private esta(pessoaId: string, ...situacoes: SituacaoDaParticipacao[]): SQL {
+    const asDaPessoa = this.banco
       .atual()
       .select({ id: participacoes.partidaId })
       .from(participacoes)
-      .where(eq(participacoes.pessoaId, pessoaId));
-    return or(eq(partidas.organizadorId, pessoaId), inArray(partidas.id, emQueJoga));
+      .where(and(eq(participacoes.pessoaId, pessoaId), inArray(participacoes.situacao, situacoes)));
+    return inArray(partidas.id, asDaPessoa);
   }
 
   private async achar(condicao: SQL | undefined): Promise<Partida | null> {
@@ -143,7 +161,7 @@ export class PartidasPostgres implements Partidas {
       .orderBy(asc(participacoes.desde), asc(participacoes.pessoaId));
     for (const { partidaId, pessoaId, posicoes, desde } of linhas) {
       const lista = porPartida.get(partidaId) ?? [];
-      lista.push({ pessoaId, posicoes, desde });
+      lista.push({ pessoaId, posicoes, desde: desde! }); // O banco exige a data do confirmado.
       porPartida.set(partidaId, lista);
     }
     return porPartida;

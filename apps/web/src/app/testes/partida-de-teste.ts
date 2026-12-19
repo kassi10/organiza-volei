@@ -30,6 +30,13 @@ export function partidaDeTeste(dados: Partial<PartidaDaApi> = {}): PartidaDaApi 
     organizador: 'Ana Souza',
     confirmados: [{ nome: 'Ana Souza', posicoes: ['ponteiro', 'oposto'] }],
     orientacoes: 'Levar água',
+    minha: {
+      situacao: 'confirmado',
+      posicoes: ['ponteiro', 'oposto'],
+      pedidoEm: null,
+      lugarNaEspera: null,
+    },
+    pedidosPendentes: 0,
     ...dados,
   };
 }

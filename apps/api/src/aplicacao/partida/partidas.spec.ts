@@ -1,4 +1,5 @@
 import { dadosDaPartida, partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
+import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
@@ -33,9 +34,11 @@ describe('Partidas', () => {
     await pessoas.criar(pessoaDeTeste({ email: 'caio@exemplo.com', nome: 'Caio Reis' }));
     const segredos = new SegredosDoNode('s'.repeat(32));
     const transacao = new TransacaoFalsa();
-    criar = new CriarPartida({ relogio, transacao, partidas, pessoas, segredos });
-    ver = new VerPartida({ relogio, partidas, pessoas });
-    minhas = new MinhasPartidas({ relogio, partidas, pessoas });
+    const participacoes = new ParticipacoesEmMemoria(partidas);
+    const deps = { relogio, partidas, participacoes, pessoas };
+    criar = new CriarPartida({ ...deps, transacao, segredos });
+    ver = new VerPartida(deps);
+    minhas = new MinhasPartidas(deps);
   });
 
   const erro = (codigo: string) => expect.objectContaining({ codigo });
@@ -53,7 +56,7 @@ describe('Partidas', () => {
         partida: { codigo: expect.stringMatching(/^[a-z2-9]{10}$/) },
       });
       expect(outra.partida.codigo).not.toBe(criada.partida.codigo);
-      expect(partidas.todas.map(({ partida }) => partida.organizadorId)).toEqual([ANA, ANA]);
+      expect(partidas.todas.map(({ organizadorId }) => organizadorId)).toEqual([ANA, ANA]);
     });
 
     it('a mesma chave devolve a mesma partida, mesmo com o horário já passado', async () => {
@@ -103,7 +106,12 @@ describe('Partidas', () => {
     const FILTRO = { modalidade: null, categoria: null, nivel: null, dia: null, periodo: null };
 
     it('"hoje" acompanha o relógio, e ninguém recebe nomes (RN-06)', async () => {
-      const listar = new ListarJogos({ relogio, partidas, pessoas });
+      const listar = new ListarJogos({
+        relogio,
+        partidas,
+        pessoas,
+        participacoes: new ParticipacoesEmMemoria(partidas),
+      });
       const { partida } = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
       expect(await listar.executar({ ...FILTRO, dia: 'hoje' })).toEqual([]);
 
