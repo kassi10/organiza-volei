@@ -5,6 +5,7 @@ const obrigatorias = {
   RELOGIO_SEGREDO: 's'.repeat(32),
   ORIGEM_DO_SITE: 'https://voleka.pages.dev',
   LOGIN_SEGREDO: 'l'.repeat(32),
+  MAILPIT_URL: 'http://localhost:8025',
 };
 
 describe('carregarConfiguracao', () => {
@@ -24,6 +25,7 @@ describe('carregarConfiguracao', () => {
       origemDoSite: 'https://voleka.pages.dev',
       segredoDoLogin: 'l'.repeat(32),
       emailsRoot: ['dono@exemplo.com'],
+      email: { servico: 'mailpit', endereco: 'http://localhost:8025' },
     });
   });
 
@@ -57,5 +59,35 @@ describe('carregarConfiguracao', () => {
 
   it('sem EMAILS_ROOT, não há root', () => {
     expect(carregarConfiguracao(obrigatorias).emailsRoot).toEqual([]);
+  });
+
+  describe('envio de e-mail', () => {
+    const semMailpit = { ...obrigatorias, MAILPIT_URL: undefined };
+
+    it('com a chave, usa o Brevo, mesmo que o Mailpit também esteja configurado', () => {
+      const { email } = carregarConfiguracao({
+        ...obrigatorias,
+        BREVO_CHAVE: 'chave',
+        EMAIL_REMETENTE: 'voleka@exemplo.com',
+      });
+
+      expect(email).toEqual({
+        servico: 'brevo',
+        chave: 'chave',
+        remetente: 'voleka@exemplo.com',
+      });
+    });
+
+    it('recusa o Brevo sem remetente', () => {
+      expect(() => carregarConfiguracao({ ...semMailpit, BREVO_CHAVE: 'chave' })).toThrow(
+        'Configuração inválida: EMAIL_REMETENTE ausente',
+      );
+    });
+
+    it('recusa ficar sem nenhum dos dois', () => {
+      expect(() => carregarConfiguracao(semMailpit)).toThrow(
+        'Configuração inválida: BREVO_CHAVE ausente',
+      );
+    });
   });
 });

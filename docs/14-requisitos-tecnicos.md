@@ -185,6 +185,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 - **[ESCOLHA DO CLAUDE]** **Caixa de saída no banco.** O aviso é gravado na mesma transação da mudança que o gerou e enviado logo depois. Se o envio falhar, o relógio tenta de novo. Assim, ninguém é avisado de algo que não foi salvo, e nenhum aviso se perde num reinício do servidor.
 - **Notificação do site:** padrão Web Push, com chaves VAPID, sem serviço pago. Cada aparelho da pessoa tem a sua inscrição. Inscrições que o navegador diz que não valem mais são apagadas.
 - **E-mail:** pelo Brevo, com até 300 por dia.
+  - **[ESCOLHA DO CLAUDE]** O envio é **só por HTTP**, pela API do Brevo. O Render grátis bloqueia as portas de SMTP (25, 465 e 587).
   - **[ESCOLHA DO CLAUDE]** O app conta os e-mails do dia. Perto do limite, a prioridade é: código de login, oferta de vaga e depois o resto. O criador recebe um alerta ao passar de 80% da cota.
   - O código de login é enviado na hora, sem esperar o relógio.
   - Antes do domínio, o e-mail sai com um remetente verificado no Brevo. Depois da D-73, sai de @voleka.com.br, com o domínio autenticado (SPF, DKIM e DMARC).
@@ -197,7 +198,8 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 - **Código por e-mail** **[ESCOLHA DO CLAUDE]**:
   - vale por 10 minutos e aceita até 5 tentativas;
   - é guardado só em forma de hash;
-  - tem limite de pedidos por e-mail e por endereço IP, e um teto diário, para ninguém usar o app para disparar e-mails e esgotar a cota.
+  - tem limite de pedidos, para ninguém usar o app para disparar e-mails e esgotar a cota: 1 por minuto e 5 por hora para o mesmo e-mail, 30 por hora para o mesmo endereço IP e 200 em 24 horas no total. O limite por IP é alto porque as operadoras de celular põem muita gente no mesmo endereço;
+  - depois de 24 horas, o e-mail e os hashes são apagados. Ficam só as datas, para medir quem pede o código e não entra (D-36).
 - **Sessão** **[ESCOLHA DO CLAUDE]**:
   - um token aleatório, guardado em hash no banco, enviado no cabeçalho de cada chamada, e não em cookie. Antes do domínio, o site e a API ficam em endereços diferentes, e o Safari bloqueia cookies entre eles;
   - dura 90 dias e renova a cada uso, porque muita gente usa o app de vez em quando;

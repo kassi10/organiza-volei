@@ -5,11 +5,12 @@ import { SaudeController } from '../adaptadores/entrada/http/saude.controller.js
 import { BancoModule } from './banco.module.js';
 import { ConfiguracaoModule } from './configuracao.module.js';
 import { ContaModule } from './conta.module.js';
+import { LoginModule } from './login.module.js';
 import { RelogioModule } from './relogio.module.js';
 import { TempoModule } from './tempo.module.js';
 
 @Module({
-  imports: [ConfiguracaoModule, TempoModule, BancoModule, RelogioModule, ContaModule],
+  imports: [ConfiguracaoModule, TempoModule, BancoModule, RelogioModule, ContaModule, LoginModule],
   controllers: [SaudeController],
   providers: [{ provide: APP_FILTER, useClass: FiltroDeErros }],
 })

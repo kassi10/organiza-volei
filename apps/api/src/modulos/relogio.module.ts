@@ -3,6 +3,7 @@ import { RelogioController } from '../adaptadores/entrada/relogio/relogio.contro
 import { MonitorHealthchecks } from '../adaptadores/saida/monitor/monitor-healthchecks.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { FilaPostgres } from '../adaptadores/saida/postgres/fila-postgres.js';
+import { EsquecerCodigo } from '../aplicacao/login/esquecer-codigo.js';
 import {
   type ExecutorDeTarefa,
   EXECUTORES_DE_TAREFA,
@@ -16,8 +17,10 @@ import { type Relogio, RELOGIO } from '../aplicacao/portas/relogio.js';
 import { type Transacao, TRANSACAO } from '../aplicacao/portas/transacao.js';
 import { ProcessarRelogio } from '../aplicacao/relogio/processar-relogio.js';
 import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
+import { LoginModule } from './login.module.js';
 
 @Module({
+  imports: [LoginModule],
   controllers: [RelogioController],
   providers: [
     {
@@ -34,7 +37,8 @@ import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
     {
       // Cada funcionalidade acrescenta aqui os executores das suas tarefas agendadas.
       provide: EXECUTORES_DE_TAREFA,
-      useFactory: (): ExecutorDeTarefa[] => [],
+      inject: [EsquecerCodigo],
+      useFactory: (...executores: ExecutorDeTarefa[]) => executores,
     },
     {
       provide: ProcessarRelogio,

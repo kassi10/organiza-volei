@@ -307,7 +307,7 @@ type RespostaDeLogin =
 - Rotas: `POST /login/codigo` `{ email }` → 202; `POST /login/codigo/conferir` `{ email, codigo }` → 200 `RespostaDeLogin`. Corpo com campo ausente ou que não é texto → 400.
 - Configuração nova: `BREVO_CHAVE` com `EMAIL_REMETENTE`, ou `MAILPIT_URL`. Sem nenhum dos dois, a API não sobe.
 
-- [ ] **Passo 1: escrever os testes unitários que falham**
+- [x] **Passo 1: escrever os testes unitários que falham**
 
 - `envia um código de 6 dígitos`: assunto `'123456 é o seu código do Voleka'`. O texto tem o código, "vale por 10 minutos" e "Se não foi você, ignore este e-mail".
 - `código certo de quem tem conta entra`, `código certo de quem não tem conta vai para o cadastro`, e `aceita o código com espaços` (`'123 456'`).
@@ -319,7 +319,7 @@ type RespostaDeLogin =
 - `o e-mail sai depois de salvar`: o envio acontece fora da transação.
 - `24 horas depois, o código é esquecido`: a tarefa `esquecer-codigo` vence em agora + 24h e limpa e-mail, hash e IP. As datas ficam para medir quem pede o código e não entra (D-36).
 
-- [ ] **Passo 2: escrever os testes de integração e ponta a ponta que falham**
+- [x] **Passo 2: escrever os testes de integração e ponta a ponta que falham**
 
 - `cinco erros gastam o código no banco de verdade`.
 - `dez pedidos ao mesmo tempo para o mesmo e-mail enviam um código só`.
@@ -327,11 +327,11 @@ type RespostaDeLogin =
 - `EmailBrevo`, contra um servidor HTTP local: `POST` com cabeçalho `api-key` e corpo `{ sender, to: [{ email }], subject, htmlContent, textContent }`. Resposta 400 → erro sem o e-mail do destinatário na mensagem.
 - `ipDoPedido`: usa `CF-Connecting-IP` e ignora `X-Forwarded-For`, que qualquer um pode inventar. Sem o primeiro, usa o IP da conexão.
 
-- [ ] **Passo 3: rodar e ver falhar.**
-- [ ] **Passo 4: implementar.** `EntrarComCodigo` **devolve** o erro de dentro da transação e só o lança depois que ela é confirmada, para a tentativa ficar contada. O envio tem limite de 10 segundos. O Mailpit recebe por `POST /api/v1/send`.
-- [ ] **Passo 5: rodar e ver passar**, e conferir no computador: pedir um código e ler em http://localhost:8025.
-- [ ] **Passo 6: documentos.** No documento 14, seção 5.6: e-mail só por HTTP, por causa do bloqueio de SMTP do Render. Na 5.7: os limites escolhidos.
-- [ ] **Passo 7: commit.** `Login: código de 6 dígitos por e-mail (D-30)`
+- [x] **Passo 3: rodar e ver falhar.**
+- [x] **Passo 4: implementar.** `EntrarComCodigo` **devolve** o erro de dentro da transação e só o lança depois que ela é confirmada, para a tentativa ficar contada. O envio tem limite de 10 segundos. O Mailpit recebe por `POST /api/v1/send`.
+- [x] **Passo 5: rodar e ver passar**, e conferir no computador: pedir um código e ler em http://localhost:8025.
+- [x] **Passo 6: documentos.** No documento 14, seção 5.6: e-mail só por HTTP, por causa do bloqueio de SMTP do Render. Na 5.7: os limites escolhidos.
+- [x] **Passo 7: commit.** `Login: código de 6 dígitos por e-mail (D-30)`
 
 ---
 

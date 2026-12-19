@@ -1,3 +1,7 @@
+/** Em produção, o Brevo. No computador de quem desenvolve, o Mailpit. */
+export type ConfiguracaoDeEmail =
+  { servico: 'brevo'; chave: string; remetente: string } | { servico: 'mailpit'; endereco: string };
+
 export interface Configuracao {
   urlDoBanco: string;
   segredoDoRelogio: string;
@@ -6,6 +10,7 @@ export interface Configuracao {
   origemDoSite: string;
   segredoDoLogin: string;
   emailsRoot: string[];
+  email: ConfiguracaoDeEmail;
 }
 
 export const CONFIGURACAO = Symbol('Configuracao');
@@ -22,6 +27,18 @@ export function carregarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
     origemDoSite: obrigatoria(env, 'ORIGEM_DO_SITE'),
     segredoDoLogin: segredo(env, 'LOGIN_SEGREDO'),
     emailsRoot: listaDeEmails(env.EMAILS_ROOT ?? ''),
+    email: servicoDeEmail(env),
+  };
+}
+
+function servicoDeEmail(env: NodeJS.ProcessEnv): ConfiguracaoDeEmail {
+  if (!env.BREVO_CHAVE && env.MAILPIT_URL) {
+    return { servico: 'mailpit', endereco: env.MAILPIT_URL };
+  }
+  return {
+    servico: 'brevo',
+    chave: obrigatoria(env, 'BREVO_CHAVE'),
+    remetente: obrigatoria(env, 'EMAIL_REMETENTE'),
   };
 }
 
