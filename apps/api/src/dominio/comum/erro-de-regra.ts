@@ -17,6 +17,20 @@ const MENSAGENS = {
   MUITOS_CODIGOS_HOJE: 'Muitos pedidos de código hoje. Tente de novo amanhã.',
   EMAIL_LOTADO: 'O login por e-mail chegou ao limite de hoje. Tente de novo amanhã.',
   EMAIL_NAO_ENVIADO: 'Não conseguimos enviar o código. Tente de novo.',
+  HORARIO_INVALIDO: 'Confira a data e a hora do jogo.',
+  HORARIO_PASSADO: 'Esse horário já passou. Escolha outro.',
+  DATA_LONGE: 'Escolha uma data em até 1 ano.',
+  DURACAO_INVALIDA: 'A duração vai de 30 minutos a 8 horas.',
+  QUADRA_INVALIDA: 'Escreva o nome da quadra.',
+  VAGAS_INVALIDAS: 'O total de vagas vai de 2 a 40.',
+  MINIMO_INVALIDO: 'O mínimo vai de 2 até o total de vagas.',
+  POSICAO_INVALIDA: 'Marque sua posição, ou só "Jogo em qualquer".',
+  PRAZO_PARA_FECHAR_INVALIDO: 'Esse prazo precisa ficar entre agora e o início do jogo.',
+  PRAZO_PARA_DESISTIR_INVALIDO: 'Esse prazo precisa ficar entre agora e o início do jogo.',
+  PRECO_INVALIDO: 'Confira o preço, como 20 ou 20,50.',
+  TEXTO_LONGO: 'Um dos textos ficou longo demais.',
+  MUITAS_PARTIDAS: 'Você já criou muitas partidas hoje. Tente de novo amanhã.',
+  PARTIDA_NAO_ENCONTRADA: 'Não achamos essa partida. Confira o link.',
 } as const;
 
 export type CodigoDeErro = keyof typeof MENSAGENS;
