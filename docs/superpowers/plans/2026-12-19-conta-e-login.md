@@ -437,7 +437,7 @@ const exigeLogin: CanActivateFn;                        // guarda a rota e manda
 function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou 'Sem conexão. Tente de novo.'
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `quem não está logado e abre Perfil vai para /entrar, e depois volta para Perfil (RN-02)`. O mesmo para Minhas partidas. Jogos abre sem login.
 - `a ação continua sozinha (D-31)`: com `{ rota: '/partida/1', acao: 'pedir' }`, `continuar()` navega para `/partida/1?acao=pedir` e limpa o que guardou.
@@ -446,8 +446,8 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 - `resposta 401 encerra a sessão` e `falha de rede não encerra a sessão`.
 - `com o armazenamento do navegador bloqueado, o app abre sem login`, em vez de quebrar.
 
-- [ ] **Passo 2: rodar e ver falhar.** `npm run test:ci -w @voleka/web`
-- [ ] **Passo 3: implementar.** Token e ação ficam no `localStorage` (`vk.token` e `vk.acao`). Como o token fica ao alcance de scripts, o `_headers` trava de onde eles podem vir:
+- [x] **Passo 2: rodar e ver falhar.** `npm run test:ci -w @voleka/web`
+- [x] **Passo 3: implementar.** Token e ação ficam no `localStorage` (`vk.token` e `vk.acao`). Como o token fica ao alcance de scripts, o `_headers` trava de onde eles podem vir:
 
 ```
 /*
@@ -459,8 +459,8 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 
   No `angular.json`, `optimization.styles.inlineCritical: false`, porque o CSS embutido usa um `onload` que essa política bloqueia.
 
-- [ ] **Passo 4: rodar e ver passar**, com `npm run build -w @voleka/web` e `apps/web/www/_headers` existindo.
-- [ ] **Passo 5: commit.** `Site: sessão, rotas com login e ação que continua sozinha (D-31)`
+- [x] **Passo 4: rodar e ver passar**, com `npm run build -w @voleka/web` e `apps/web/www/_headers` existindo.
+- [x] **Passo 5: commit.** `Site: sessão, rotas com login e ação que continua sozinha (D-31)`
 
 ---
 

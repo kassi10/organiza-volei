@@ -1,7 +1,18 @@
-import type { Routes } from '@angular/router';
+import type { Route, Routes } from '@angular/router';
 import { AbasPage } from './nucleo/abas/abas.page';
+import { exigeLogin } from './nucleo/sessao/exige-login.guard';
+
+/** Passa pelo guard de novo quando a sessão acaba com a tela aberta. */
+const COM_LOGIN: Pick<Route, 'canActivate' | 'runGuardsAndResolvers'> = {
+  canActivate: [exigeLogin],
+  runGuardsAndResolvers: 'always',
+};
 
 export const routes: Routes = [
+  {
+    path: 'entrar',
+    loadComponent: () => import('./funcionalidades/entrar/entrar.page').then((m) => m.EntrarPage),
+  },
   {
     path: '',
     component: AbasPage,
@@ -14,6 +25,7 @@ export const routes: Routes = [
       },
       {
         path: 'minhas-partidas',
+        ...COM_LOGIN,
         loadComponent: () =>
           import('./funcionalidades/minhas-partidas/minhas-partidas.page').then(
             (m) => m.MinhasPartidasPage,
@@ -21,6 +33,7 @@ export const routes: Routes = [
       },
       {
         path: 'perfil',
+        ...COM_LOGIN,
         loadComponent: () =>
           import('./funcionalidades/perfil/perfil.page').then((m) => m.PerfilPage),
       },

@@ -1,0 +1,63 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import type { PessoaLogada, RespostaDeLogin } from '@voleka/contratos';
+import { ApiService } from '../api/api.service';
+import { ArmazenamentoService } from '../armazenamento/armazenamento.service';
+
+const CHAVE = 'vk.token';
+
+/** Quem está logado neste aparelho. */
+@Injectable({ providedIn: 'root' })
+export class SessaoService {
+  private readonly api = inject(ApiService);
+  private readonly armazenamento = inject(ArmazenamentoService);
+
+  private readonly tokenAtual = signal(this.armazenamento.ler<string>(CHAVE));
+  private readonly pessoaAtual = signal<PessoaLogada | null>(null);
+  private busca: Promise<void> | null = null;
+
+  readonly token = this.tokenAtual.asReadonly();
+  readonly pessoa = this.pessoaAtual.asReadonly();
+  /** Tem token, mesmo antes de a API dizer de quem é. */
+  readonly logada = computed(() => this.tokenAtual() !== null);
+
+  /** Busca os dados de quem está logado. Falha se a API não responder, sem encerrar a sessão. */
+  iniciar(): Promise<void> {
+    this.busca ??= this.buscarPessoa().finally(() => (this.busca = null));
+    return this.busca;
+  }
+
+  entrar({ token, pessoa }: Extract<RespostaDeLogin, { situacao: 'dentro' }>): void {
+    this.armazenamento.gravar(CHAVE, token);
+    this.tokenAtual.set(token);
+    this.pessoaAtual.set(pessoa);
+  }
+
+  atualizar(pessoa: PessoaLogada): void {
+    this.pessoaAtual.set(pessoa);
+  }
+
+  /** Sai deste aparelho na hora. A API é avisada, mas a saída não depende dela. */
+  async sair(): Promise<void> {
+    const aviso = this.api.sair().catch(() => undefined);
+    this.esquecer();
+    await aviso;
+  }
+
+  /** Apaga a sessão deste aparelho, sem avisar a API. */
+  esquecer(): void {
+    this.armazenamento.apagar(CHAVE);
+    this.tokenAtual.set(null);
+    this.pessoaAtual.set(null);
+  }
+
+  private async buscarPessoa(): Promise<void> {
+    const token = this.tokenAtual();
+    if (token === null) {
+      return;
+    }
+    const pessoa = await this.api.eu();
+    if (this.tokenAtual() === token) {
+      this.pessoaAtual.set(pessoa);
+    }
+  }
+}
