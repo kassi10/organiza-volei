@@ -1,4 +1,4 @@
-import type { Opcao } from '../../compartilhado/escolha/escolha.component';
+import type { Opcao } from './escolha.component';
 
 /** As opções na ordem em que os nomes foram escritos. */
 export function opcoesDe<T extends string>(nomes: Record<T, string>): Opcao<T>[] {

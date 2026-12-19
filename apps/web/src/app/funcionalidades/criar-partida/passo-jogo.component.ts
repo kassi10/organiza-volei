@@ -8,8 +8,13 @@ import {
   SIM_OU_NAO,
 } from '../../compartilhado/escolha/escolha.component';
 import type { Formulario } from '../../compartilhado/formulario/formulario';
-import { NOME_DA_CATEGORIA, NOME_DO_JEITO, NOME_DO_NIVEL } from '../../compartilhado/partida/nomes';
-import { opcoesDe } from './opcoes-de';
+import {
+  NOME_CURTO_DA_MODALIDADE,
+  NOME_DA_CATEGORIA,
+  NOME_DO_JEITO,
+  NOME_DO_NIVEL,
+} from '../../compartilhado/partida/nomes';
+import { opcoesDe } from '../../compartilhado/escolha/opcoes-de';
 import { trocaDeModalidade } from './rascunho';
 import { RascunhoService } from './rascunho.service';
 import { alternarNivel, FORMATOS, type OpcaoDeNivel, temJeitoDeJogar } from './sugestoes';
@@ -111,11 +116,7 @@ export class PassoJogoComponent {
     return modalidade !== null && formato !== null && temJeitoDeJogar(modalidade, formato);
   });
 
-  protected readonly modalidades = opcoesDe({
-    quadra: 'Quadra',
-    areia: 'Areia',
-    futevolei: 'Futevôlei',
-  });
+  protected readonly modalidades = opcoesDe(NOME_CURTO_DA_MODALIDADE);
   protected readonly categorias = opcoesDe(NOME_DA_CATEGORIA);
   protected readonly niveis = opcoesDe<OpcaoDeNivel>({ livre: 'Livre', ...NOME_DO_NIVEL });
   protected readonly jeitos = opcoesDe(NOME_DO_JEITO);

@@ -16,6 +16,13 @@ export const NOME_DA_MODALIDADE: Record<Modalidade, string> = {
   futevolei: 'Futevôlei',
 };
 
+/** Quando o resto da tela já fala de vôlei. */
+export const NOME_CURTO_DA_MODALIDADE: Record<Modalidade, string> = {
+  quadra: 'Quadra',
+  areia: 'Areia',
+  futevolei: 'Futevôlei',
+};
+
 export const NOME_DA_CATEGORIA: Record<Categoria, string> = {
   masculino: 'Masculino',
   feminino: 'Feminino',
@@ -50,6 +57,11 @@ export const SITUACAO: Record<SituacaoDaPartida, { nome: string; tom: Tom }> = {
   aguardando: { nome: 'Aguardando decisão', tom: 'atencao' },
   encerrada: { nome: 'Encerrada', tom: 'neutro' },
 };
+
+/** O jeito de jogar só interessa antes de abrir a partida quando pede posição (RN-107). */
+export function jeitoQuePedePosicao(jeito: JeitoDeJogar | null): string | null {
+  return jeito && jeito !== 'rodizio' ? NOME_DO_JEITO[jeito] : null;
+}
 
 /** 'Ponteiro, oposto' */
 export function nomeDasPosicoes(posicoes: readonly Posicao[]): string {

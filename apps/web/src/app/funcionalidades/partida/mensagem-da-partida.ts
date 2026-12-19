@@ -4,7 +4,7 @@ import { formatarMomentoPorExtenso } from '../../compartilhado/partida/horario';
 import {
   NOME_DA_CATEGORIA,
   NOME_DA_MODALIDADE,
-  NOME_DO_JEITO,
+  jeitoQuePedePosicao,
   nomeDaFaixa,
   regrasDoJogo,
   textoDasVagas,
@@ -14,7 +14,7 @@ import {
 /** O texto pronto para o grupo do WhatsApp (documento 04, seção 5.3). */
 export function mensagemDaPartida(partida: PartidaDaApi, link: string): string {
   const { jeitoDeJogar, precoCentavos, local } = partida;
-  const jeito = jeitoDeJogar && jeitoDeJogar !== 'rodizio' ? NOME_DO_JEITO[jeitoDeJogar] : null;
+  const jeito = jeitoQuePedePosicao(jeitoDeJogar);
   const regras = [...regrasDoJogo({ ...partida, jeitoDeJogar: null }), partida.outrasRegras]
     .filter(Boolean)
     .join(' · ');

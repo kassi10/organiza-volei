@@ -53,7 +53,8 @@ export function diaEmChapeco(instante: Date): string {
  */
 export function instanteDe(data: string, hora: string): Date | null {
   const instante = new Date(`${data}T${hora}:00-03:00`);
-  return Number.isNaN(instante.getTime()) ? null : instante;
+  // O JavaScript transforma 30 de fevereiro em 2 de março, em vez de recusar.
+  return Number.isNaN(instante.getTime()) || diaEmChapeco(instante) !== data ? null : instante;
 }
 
 function formatarHora(iso: string): string {

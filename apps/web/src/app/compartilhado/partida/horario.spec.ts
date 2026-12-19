@@ -37,6 +37,7 @@ describe('horário de Chapecó, em qualquer fuso do celular', () => {
     expect(instanteDe('2026-12-24', '20:00')).toEqual(new Date('2026-12-24T23:00:00Z'));
     expect(instanteDe('', '20:00')).toBeNull();
     expect(instanteDe('2026-12-24', '')).toBeNull();
+    expect(instanteDe('2026-02-30', '20:00')).toBeNull();
   });
 
   it('o dia de hoje é o de Chapecó', () => {

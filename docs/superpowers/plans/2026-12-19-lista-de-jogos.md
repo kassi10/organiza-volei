@@ -115,7 +115,7 @@ jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;  
 
 **Arquivos:** criar `funcionalidades/jogos/{filtros.component,filtros}.ts` e os testes. Modificar `jogos.page.ts`, `cartao-da-partida.component.ts` (jeito de jogar quando pede posição), `api.service.ts`, `compartilhado/carregamento/carregamento.ts` (a resposta atrasada não vale).
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - Mostra os cartões da API, na ordem, sem login. Lotada diz "Lotada". Com posições, o cartão diz o jeito de jogar.
   - Escolher Areia muda o endereço para `?modalidade=areia` e busca com o filtro. Tocar de novo limpa. O botão conta os filtros, e o "×" tira um.
   - Escolher data mostra o campo de data e busca com `dia=AAAA-MM-DD`.
@@ -123,8 +123,8 @@ jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;  
   - A resposta atrasada do filtro anterior não troca a lista.
   - Sem resultado com filtros: "Nenhum jogo com vaga para esses filtros", **Limpar filtros** e o convite. Sem nenhum jogo e sem filtro: "Ainda não há jogos marcados." e o convite.
   - Sem conexão: **Tentar de novo**.
-- [ ] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar**, e fazer o caminho no Chrome em 360 px.
-- [ ] **Passo 5: commit.** `Site: lista de jogos com filtros`
+- [x] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar**, e fazer o caminho no Chrome em 360 px.
+- [x] **Passo 5: commit.** `Site: lista de jogos com filtros`
 
 ### Tarefa 4: Revisão e publicação
 
