@@ -2,7 +2,7 @@
 
 > Onde fica cada peça do Voleka em produção. **Nenhum valor secreto entra neste arquivo**: senhas e chaves ficam no gerenciador de senhas do criador e nas configurações de cada serviço.
 >
-> Situação: os itens marcados com ⏳ ainda não foram criados. Ao criar cada um, troque o ⏳ pelo valor (nome, endereço ou data).
+> Situação: tudo publicado em 19/12/2026, a partir da `main`. A `main` só recebe pull request com o check `verificar` passando. A cópia do banco desse dia foi restaurada com sucesso.
 
 ## Serviços
 
@@ -12,7 +12,7 @@
 | API | Render | `https://organiza-volei.onrender.com` (no ar desde 19/12/2026) | Virginia (US East) | Free |
 | Site | Cloudflare Pages | `https://voleka.pages.dev` (projeto `voleka`, no ar desde 19/12/2026) | — | Free |
 | Alerta do relógio | healthchecks.io | check `voleka-relogio` (verde desde 19/12/2026) | — | Free |
-| Cópia do banco | GitHub Actions | workflow `copia-do-banco.yml`, ⏳ segredos | — | Free |
+| Cópia do banco | GitHub Actions | workflow `copia-do-banco.yml`, todo dia às 3h | — | Free |
 
 Nenhum deles pede cartão. Se algum pedir, pare: o caso volta para o dono do produto (D-07).
 
