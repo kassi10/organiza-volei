@@ -10,6 +10,8 @@ export interface Configuracao {
   origemDoSite: string;
   segredoDoLogin: string;
   emailsRoot: string[];
+  /** O mesmo Client ID do site. Não é segredo. */
+  clienteDoGoogle: string;
   email: ConfiguracaoDeEmail;
 }
 
@@ -27,6 +29,7 @@ export function carregarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
     origemDoSite: obrigatoria(env, 'ORIGEM_DO_SITE'),
     segredoDoLogin: segredo(env, 'LOGIN_SEGREDO'),
     emailsRoot: listaDeEmails(env.EMAILS_ROOT ?? ''),
+    clienteDoGoogle: obrigatoria(env, 'GOOGLE_CLIENT_ID'),
     email: servicoDeEmail(env),
   };
 }

@@ -3,6 +3,7 @@ import type { RespostaDeLogin } from '@voleka/contratos';
 import type { Request } from 'express';
 import type { ResultadoDoLogin } from '../../../aplicacao/login/concluir-login.js';
 import { EntrarComCodigo } from '../../../aplicacao/login/entrar-com-codigo.js';
+import { EntrarComGoogle } from '../../../aplicacao/login/entrar-com-google.js';
 import { PedirCodigo } from '../../../aplicacao/login/pedir-codigo.js';
 import { type Configuracao, CONFIGURACAO } from '../../../configuracao.js';
 import { ipDoPedido } from './ip-do-pedido.js';
@@ -14,6 +15,7 @@ export class LoginController {
   constructor(
     private readonly pedirCodigo: PedirCodigo,
     private readonly entrarComCodigo: EntrarComCodigo,
+    private readonly entrarComGoogle: EntrarComGoogle,
     @Inject(CONFIGURACAO) private readonly configuracao: Configuracao,
   ) {}
 
@@ -29,6 +31,13 @@ export class LoginController {
   async conferir(@Body() corpo: unknown): Promise<RespostaDeLogin> {
     const dados = lerTextos(corpo, 'email', 'codigo');
     return this.responder(await this.entrarComCodigo.executar(dados));
+  }
+
+  @Post('google')
+  @HttpCode(200)
+  async google(@Body() corpo: unknown): Promise<RespostaDeLogin> {
+    const { credencial } = lerTextos(corpo, 'credencial');
+    return this.responder(await this.entrarComGoogle.executar(credencial));
   }
 
   private responder(resultado: ResultadoDoLogin): RespostaDeLogin {

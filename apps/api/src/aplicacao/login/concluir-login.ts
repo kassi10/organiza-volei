@@ -25,7 +25,7 @@ export class ConcluirLogin {
   constructor(private readonly deps: Dependencias) {}
 
   async executar(identidade: Identidade): Promise<ResultadoDoLogin> {
-    const pessoa = await this.deps.pessoas.porEmail(identidade.email);
+    const pessoa = await this.achar(identidade);
     if (!pessoa) {
       return this.mandarParaCadastro(identidade);
     }
@@ -34,6 +34,24 @@ export class ConcluirLogin {
       token: await this.deps.abrirSessao.executar(pessoa.id),
       pessoa,
     };
+  }
+
+  /** Primeiro pela conta Google, que continua a mesma quando a pessoa troca de e-mail. */
+  private async achar({ email, googleSub }: Identidade): Promise<Pessoa | null> {
+    const { pessoas } = this.deps;
+    if (googleSub === null) {
+      return pessoas.porEmail(email);
+    }
+    const doGoogle = await pessoas.porGoogleSub(googleSub);
+    if (doGoogle) {
+      return doGoogle;
+    }
+    const doEmail = await pessoas.porEmail(email);
+    if (!doEmail) {
+      return null;
+    }
+    await pessoas.ligarGoogle(doEmail.id, googleSub);
+    return { ...doEmail, googleSub };
   }
 
   private mandarParaCadastro(identidade: Identidade): ResultadoDoLogin {

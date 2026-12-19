@@ -6,9 +6,11 @@ import { App } from 'supertest/types.js';
 import { pessoas } from '../../src/adaptadores/saida/postgres/esquema/pessoas.js';
 import { tarefasAgendadas } from '../../src/adaptadores/saida/postgres/esquema/tarefas-agendadas.js';
 import { ENVIO_DE_EMAIL } from '../../src/aplicacao/portas/envio-de-email.js';
+import { LOGIN_GOOGLE } from '../../src/aplicacao/portas/login-google.js';
 import { RELOGIO } from '../../src/aplicacao/portas/relogio.js';
 import { AppModule } from '../../src/modulos/app.module.js';
 import { EmailFalso } from '../fakes/email-falso.js';
+import { GoogleFalso } from '../fakes/google-falso.js';
 import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
 import { RelogioFalso } from '../fakes/relogio-falso.js';
 import { type BancoDeTeste, iniciarBancoDeTeste } from '../integracao/banco-de-teste.js';
@@ -17,6 +19,7 @@ describe('Login', () => {
   let teste: BancoDeTeste;
   let app: INestApplication<App>;
   const email = new EmailFalso();
+  const google = new GoogleFalso();
   const relogio = new RelogioFalso('2026-12-19T12:00:00Z');
 
   beforeAll(async () => {
@@ -26,6 +29,8 @@ describe('Login', () => {
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ENVIO_DE_EMAIL)
       .useValue(email)
+      .overrideProvider(LOGIN_GOOGLE)
+      .useValue(google)
       .overrideProvider(RELOGIO)
       .useValue(relogio)
       .compile();
@@ -129,6 +134,27 @@ describe('Login', () => {
       expect(resposta.body).toEqual({ processadas: 1, falhas: 0 });
       const tarefas = await teste.banco.atual().select().from(tarefasAgendadas);
       expect(tarefas.map(({ situacao }) => situacao)).toEqual(['feita']);
+    });
+  });
+
+  describe('com o Google', () => {
+    it('quem tem conta entra', async () => {
+      google.aceitar('credencial', { email: 'ana@exemplo.com' });
+
+      const resposta = await postar('/login/google', { credencial: 'credencial' });
+
+      expect(resposta.status).toBe(200);
+      expect(resposta.body).toMatchObject({ situacao: 'dentro', pessoa: { nome: 'Ana Souza' } });
+      const [ana] = await teste.banco.atual().select().from(pessoas);
+      expect(ana.googleSub).toBe('google-ana');
+    });
+
+    it('credencial recusada responde 422, e sem credencial, 400', async () => {
+      const recusada = await postar('/login/google', { credencial: 'inventada' });
+      expect(recusada.status).toBe(422);
+      expect(recusada.body).toMatchObject({ codigo: 'GOOGLE_RECUSADO' });
+
+      expect((await postar('/login/google', {})).status).toBe(400);
     });
   });
 });

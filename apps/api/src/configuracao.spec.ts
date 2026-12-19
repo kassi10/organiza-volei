@@ -5,6 +5,7 @@ const obrigatorias = {
   RELOGIO_SEGREDO: 's'.repeat(32),
   ORIGEM_DO_SITE: 'https://voleka.pages.dev',
   LOGIN_SEGREDO: 'l'.repeat(32),
+  GOOGLE_CLIENT_ID: 'voleka.apps.googleusercontent.com',
   MAILPIT_URL: 'http://localhost:8025',
 };
 
@@ -25,6 +26,7 @@ describe('carregarConfiguracao', () => {
       origemDoSite: 'https://voleka.pages.dev',
       segredoDoLogin: 'l'.repeat(32),
       emailsRoot: ['dono@exemplo.com'],
+      clienteDoGoogle: 'voleka.apps.googleusercontent.com',
       email: { servico: 'mailpit', endereco: 'http://localhost:8025' },
     });
   });
@@ -36,9 +38,9 @@ describe('carregarConfiguracao', () => {
     expect(configuracao.urlDoMonitor).toBeNull();
   });
 
-  it('recusa sem DATABASE_URL', () => {
-    expect(() => carregarConfiguracao({ ...obrigatorias, DATABASE_URL: undefined })).toThrow(
-      'Configuração inválida: DATABASE_URL ausente',
+  it.each(['DATABASE_URL', 'GOOGLE_CLIENT_ID'])('recusa sem %s', (nome) => {
+    expect(() => carregarConfiguracao({ ...obrigatorias, [nome]: undefined })).toThrow(
+      `Configuração inválida: ${nome} ausente`,
     );
   });
 

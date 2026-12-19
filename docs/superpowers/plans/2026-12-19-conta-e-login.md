@@ -355,7 +355,7 @@ class GoogleJwt implements LoginGoogle { constructor(clientId: string, chaves: J
 - Rota: `POST /login/google` `{ credencial }` → 200 `RespostaDeLogin`.
 - `emailGarantido`: `email_verified` e (termina em `@gmail.com` ou tem `hd`).
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `GoogleJwt`, com um par de chaves criado no teste: aceita um token válido. Devolve `null` com outro `aud`, outro `iss`, vencido, assinado por outra chave ou com texto qualquer. `emailGarantido` é `true` para `ana@gmail.com` e para `ana@empresa.com` com `hd`, e `false` para `ana@empresa.com` sem `hd`.
 - `EntrarComGoogle`:
@@ -365,10 +365,10 @@ class GoogleJwt implements LoginGoogle { constructor(clientId: string, chaves: J
   - `primeiro acesso vai para o cadastro com o nome preenchido`.
   - `credencial recusada` → `GOOGLE_RECUSADO`.
 
-- [ ] **Passo 2: rodar e ver falhar.**
-- [ ] **Passo 3: implementar** com `jose`: `jwtVerify` e `createRemoteJWKSet` de `https://www.googleapis.com/oauth2/v3/certs`, com `iss` `accounts.google.com` ou `https://accounts.google.com`.
-- [ ] **Passo 4: rodar e ver passar.**
-- [ ] **Passo 5: documentos (D-88) e commit.** `Login: entrar com o Google (D-13 e D-88)`
+- [x] **Passo 2: rodar e ver falhar.**
+- [x] **Passo 3: implementar** com `jose`: `jwtVerify` e `createRemoteJWKSet` de `https://www.googleapis.com/oauth2/v3/certs`, com `iss` `accounts.google.com` ou `https://accounts.google.com`.
+- [x] **Passo 4: rodar e ver passar.**
+- [x] **Passo 5: documentos (D-88) e commit.** `Login: entrar com o Google (D-13 e D-88)`
 
 ---
 
