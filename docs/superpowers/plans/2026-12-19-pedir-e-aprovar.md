@@ -123,7 +123,7 @@ proximoLembrete(pedidos: Date[], ultimoLembrete: Date | null, inicio: Date): Dat
 foraDaMadrugada(instante: Date): Date
 ```
 
-- [ ] **Passo 1: testes.**
+- [x] **Passo 1: testes.**
   - RN-62 e RN-30: com 2 vagas e 3 pedidos passados fora de ordem, os 2 mais antigos ficam `confirmado` (com `desde`, `respondidoPor` e `respondidoEm`) e o terceiro vai para `espera`, mantendo `pedidoEm`. Empate de hora se resolve pelo id.
   - Quem não está `pendente` não entra no resultado de `aprovar` e não ocupa vaga.
   - Quem não é admin: `SO_QUEM_ORGANIZA`. Jogo começado: `PARTIDA_JA_COMECOU`. `recusar` quem já foi respondido devolve o mesmo objeto.
@@ -131,8 +131,8 @@ foraDaMadrugada(instante: Date): Date
   - RN-63: sem aviso antes, é agora; 5 minutos depois do último, é último + 15 minutos; 20 minutos depois, é agora.
   - RN-70: um pedido das 8h com jogo em 5 dias lembra às 20h; com lembrete às 20h, o próximo é às 20h do dia seguinte; pedido feito 10 horas antes do jogo lembra 2 horas depois; pedido antigo lembra ao entrar nas últimas 24 horas; pedido das 14h lembraria às 2h e sai às 7h; o que cairia depois do início é `null`; depois de lembrado nas últimas 24 horas, só um pedido novo lembra de novo.
   - Madrugada: 22h59 fica, 23h vai para as 7h do dia seguinte, 6h59 vai para as 7h do mesmo dia, 7h fica. Horário de Chapecó.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5: commit** `Participação: aprovar, recusar e lembrar`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5: commit** `Participação: aprovar, recusar e lembrar`
 
 ### Tarefa 3: Banco e caso de uso: pedir
 
