@@ -20,7 +20,7 @@ Depois de criada, a partida pode mudar: a quadra só estava livre em outro horá
 ADMIN — editar
   Editar partida: uma página com os blocos
     O jogo · Quando e onde · Vagas e prazos · Detalhes
-    No bloco O jogo, o jeito de jogar só aparece no vôlei de quadra
+    No bloco O jogo, o formato, o jeito de jogar e as regras combinadas seguem a modalidade
   [Salvar]
    → "Mudar o horário vai pedir que 9 confirmados confirmem
       de novo até qua 03/12 às 20h."  [Salvar mudança] [Voltar]
@@ -63,8 +63,10 @@ Uma página só, com os mesmos blocos da criação: **O jogo**, **Quando e onde*
 |---|---|
 | Data, horário ou duração | Todos os confirmados **confirmam de novo** (RN-20). A duração conta porque muda a hora de término, e o jogo pode passar a coincidir com outra partida da pessoa |
 | Local | Todos os confirmados **confirmam de novo** (RN-20). Exceção: a primeira vez que o local é informado numa partida com local a definir gera só um aviso (RN-58) |
-| Modalidade ou categoria | Todos os confirmados **confirmam de novo** (RN-20). A pessoa confirmou para outro tipo de jogo. Se a modalidade passa a ser vôlei de quadra, o admin informa o jeito de jogar, e quem confirma de novo marca a posição se a partida pedir (RN-113) |
+| Modalidade ou categoria | Todos os confirmados **confirmam de novo** (RN-20). A pessoa confirmou para outro tipo de jogo. Se a partida passa a pedir posição, o admin informa o jeito de jogar, e quem confirma de novo marca a posição (RN-113) |
 | Jeito de jogar | Só um aviso para os participantes (RN-85 e RN-112). Ninguém confirma de novo só por isso. Se a partida passou a pedir posição, cada confirmado, cada pessoa da lista de espera e cada pedido pendente informa depois, sem perder o lugar. Quem ainda não informou aparece como "posição a informar" |
+| Formato | Só um aviso (RN-118). O total de vagas não muda sozinho. Se a areia passa a 5x5 ou 6x6, o admin informa o jeito de jogar, e quem passou a precisar de posição informa depois (RN-113) |
+| Bloqueio, líbero ou outras regras | Só um aviso para os participantes (RN-116 e RN-118). Se a partida deixa de usar líbero, o líbero some das posições |
 | Nível | Só um aviso para os participantes (RN-85) |
 | Preço | Só um aviso para os participantes (RN-20) |
 | Orientações | Aviso só para os confirmados, que são os únicos que as veem (RN-85) |
@@ -225,4 +227,4 @@ Motivo: a quadra fechou por causa da chuva.      ← só se o admin escrever
 
 ## 9. Regras relacionadas
 
-RN-15, RN-16, RN-18 a RN-20, RN-22, RN-35 a RN-37, RN-39, RN-42, RN-58, RN-61, RN-85 a RN-90 e RN-107 a RN-113.
+RN-15, RN-16, RN-18 a RN-20, RN-22, RN-35 a RN-37, RN-39, RN-42, RN-58, RN-61, RN-85 a RN-90 e RN-107 a RN-118.

@@ -112,7 +112,7 @@ Celular
 
 - **[DECIDIDO]** Ionic + Angular, como PWA: manifest e service worker do Angular. Nada que impeça o Capacitor depois (D-71).
 - **[ESCOLHA DO CLAUDE]** Hospedado no Cloudflare Pages. O endereço é voleka.pages.dev até a compra do domínio (D-73).
-- A página da partida e a lista de jogos abrem sem login (RN-02). Sem login, aparece só a quantidade de confirmados (RN-06). O jeito de jogar aparece para todos (RN-107). A posição de cada confirmado segue a mesma regra do nome: só para quem está logado (RN-111).
+- A página da partida e a lista de jogos abrem sem login (RN-02). Sem login, aparece só a quantidade de confirmados (RN-06). O formato, o jeito de jogar e as regras combinadas aparecem para todos (RN-107, RN-115 e RN-116). A posição de cada confirmado segue a mesma regra do nome: só para quem está logado (RN-111).
 - Quando o login é pedido no meio de uma ação, o site guarda a ação antes de sair para o login e a continua sozinho depois (RN-02 e D-31). Isso precisa funcionar também quando o login com Google volta para a página.
 - Depois do primeiro pedido de participação, quem usa iPhone recebe o convite "Adicione à tela inicial para ser avisado quando abrir vaga" (documento 03, seção 3).
 - As mensagens prontas para o grupo abrem o compartilhamento do WhatsApp com o texto já preenchido, por um link comum do WhatsApp, sem a API paga (D-08).

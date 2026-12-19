@@ -56,6 +56,8 @@ O objetivo não é saber se as pessoas "gostam da ideia". É entender **como ela
 9. Quantas pessoas você precisa, no mínimo, para o jogo valer a pena? E no máximo?
 9a. Como vocês jogam: rodízio completo, com levantador definido, ou cada um numa posição? Já deu discussão de regra com alguém de fora?
 9b. ⭐ O que falta mais: gente, ou alguém numa posição, como levantador?
+9c. Qual formato vocês jogam: 6x6, 5x5, 4x4 ou 2x2? Na areia, vocês jogam como na quadra?
+9d. O bloqueio conta toque? Vocês usam líbero? Que outras regras o grupo combina?
 
 ### 4.4 Quando falta gente (5 minutos)
 
@@ -110,8 +112,9 @@ As respostas desta parte são opiniões sobre algo que ainda não existe. Valem 
 | 5 | Se manter o app só para maiores de 18 anos afasta grupos (P-05) |
 | 6 e 7 | Se os dois jeitos de começar, horário primeiro ou quadra primeiro, são comuns (D-22 e RN-57) |
 | 8 | Qual deve ser o prazo para fechar padrão (D-20 e D-24) |
-| 9 | Os valores sugeridos de vagas e mínimo |
+| 9 | Os valores sugeridos de vagas e mínimo (RN-115 e RN-117) |
 | 9a e 9b | Se o jeito de jogar e a posição ajudam a fechar o time, ou se a posição um dia precisa reservar vaga (RN-107, RN-110 e P-10) |
+| 9c e 9d | Se o formato e as regras combinadas bastam para o avulso saber como o grupo joga (RN-115 e RN-116) |
 | 10 e 11 | **O problema central:** se falta gente com frequência e se o organizador aceita gente de fora (seção 1 do documento 01) |
 | 11 (o que a pessoa perguntou) | Que dúvidas o avulso tem antes de entrar, e se elas pedem perguntas públicas na partida ou só campos novos na criação (P-09) |
 | 12 e 13 | O que o admin precisa ver para aprovar alguém: histórico, mensagem e nível (RN-52, RN-66 e P-02) e os motivos prontos de recusa (RN-69) |

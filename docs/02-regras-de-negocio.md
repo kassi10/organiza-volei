@@ -24,8 +24,10 @@
 | **Lista de espera** | Fila de pessoas aprovadas que aguardam uma vaga |
 | **Oferta de vaga** | Aviso enviado a alguém da lista de espera, com um tempo limite para aceitar a vaga |
 | **Madrugada** | Das 23h às 7h |
-| **Jeito de jogar** | No vôlei de quadra: rodízio completo, levantador definido ou posições definidas (RN-107) |
+| **Jeito de jogar** | No vôlei de quadra, e na areia 5x5 ou 6x6: rodízio completo, levantador definido ou posições definidas (RN-107 e RN-113) |
 | **Posição na partida** | A função que a pessoa informa nesta partida, quando o jeito de jogar pede. Não é uma vaga reservada (RN-110) |
+| **Formato** | Quantos jogam de cada lado: 6x6, 5x5, 4x4 ou 2x2, conforme a modalidade (RN-115) |
+| **Regras combinadas** | O que o grupo combinou para aquele jogo: se o bloqueio conta toque, se usa líbero e um texto livre (RN-116) |
 
 ## 2. Usuários e acesso
 
@@ -66,14 +68,18 @@
 | Modalidade | Sim | Vôlei de quadra, vôlei de areia ou futevôlei |
 | Categoria | Sim | Masculino, feminino ou misto |
 | Nível esperado | Sim | Um nível ou uma faixa (ex.: intermediário a avançado). A opção "Livre" aceita todos os níveis |
-| Jeito de jogar | Sim, no vôlei de quadra | Rodízio completo, levantador definido ou posições definidas (RN-107). Não aparece no vôlei de areia nem no futevôlei (RN-113) |
+| Formato | Sim | Conforme a modalidade (RN-115) |
+| Jeito de jogar | Sim, quando a partida pede | Rodízio completo, levantador definido ou posições definidas (RN-107). Vale no vôlei de quadra e na areia 5x5 ou 6x6 (RN-113) |
+| Bloqueio conta toque | Sim, no vôlei de quadra e na areia | Sim ou não (RN-116). Não aparece no futevôlei |
+| Usa líbero | Sim, quando a partida pede posição | Sim ou não (RN-116) |
+| Outras regras | Não | Texto livre, visível para todos (RN-116) |
 | Local | Não | Nome da quadra e endereço. Pode ficar "a definir" (RN-57) |
 | Cidade | Sim | No MVP, fixa em Chapecó |
 | Data e hora de início | Sim | Precisa ser no futuro |
 | Duração | Sim | Em minutos. **[DEFINIDO]** Padrão de 2 horas. Serve para saber se duas partidas acontecem no mesmo horário (RN-37) |
 | Preço médio por pessoa | Não | Só informativo. O app não cobra nada |
-| Total de vagas | Sim | Número máximo de jogadores |
-| Mínimo de jogadores | Sim | Menor ou igual ao total de vagas |
+| Total de vagas | Sim | Número máximo de jogadores. Na criação, vem preenchido pelo formato (RN-115) |
+| Mínimo de jogadores | Sim | Menor ou igual ao total de vagas. Na criação, vem sugerido (RN-117) |
 | Prazo para fechar | Sim | Antes do início da partida. Padrão de 24 horas antes do jogo. O organizador pode mudar. Partida criada em cima da hora: RN-59 |
 | Prazo para desistir | Sim | Padrão de 24 horas antes do jogo. O organizador pode mudar. Partida criada em cima da hora: RN-59 |
 | Orientações | Não | Texto livre: o que levar, onde estacionar, como pagar etc. Só os confirmados veem |
@@ -142,7 +148,8 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
   - **mínimo:** sem aviso, e a situação da partida é recalculada pelas RN-18 e RN-19;
   - **prazo para fechar:** sem aviso para os jogadores, e não pode ir para o passado;
   - **visibilidade:** sem aviso;
-  - **jeito de jogar:** os participantes recebem só um aviso. Quem passou a precisar de posição informa depois, sem perder a vaga (RN-112).
+  - **jeito de jogar:** os participantes recebem só um aviso. Quem passou a precisar de posição informa depois, sem perder a vaga (RN-112);
+  - **formato, bloqueio, líbero ou outras regras:** só um aviso. Mudar o formato não altera o total de vagas sozinho (RN-118).
   - **[DEFINIDO]** Ao diminuir o total de vagas, as vagas em oferta para a lista de espera também contam no limite da RN-15.
 - **RN-86 [DEFINIDO]** Depois que alguém confirmou, o **prazo para desistir só pode ser adiado**, nunca antecipado. Senão, alguém poderia virar desistência tardia de uma hora para outra.
 - **RN-87 [DEFINIDO]** Antes de salvar uma mudança que afeta alguém, o app mostra o efeito, por exemplo: "Mudar o horário vai pedir que 9 confirmados confirmem de novo até qua 03/12 às 20h". Depois de salvar, oferece a mensagem pronta para o grupo.
@@ -335,17 +342,17 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 
 ## 8. Jeito de jogar e posições
 
-- **RN-107 [DEFINIDO]** No **vôlei de quadra**, a partida tem um **jeito de jogar**:
+- **RN-107 [DEFINIDO]** Quando a partida pede posição (RN-113), ela tem um **jeito de jogar**:
   - **Rodízio completo:** ninguém tem função fixa. Ninguém informa posição;
   - **Levantador definido:** há levantador. As opções são levantador, o resto e jogo em qualquer;
-  - **Posições definidas:** as opções são levantador, ponteiro, central, oposto, líbero e jogo em qualquer.
+  - **Posições definidas:** as opções são levantador, ponteiro, central, oposto e jogo em qualquer. O líbero entra só se a partida usa líbero (RN-116).
   - O jeito de jogar aparece na página da partida e na mensagem pronta, para todos, inclusive sem login.
 - **RN-108 [DEFINIDO]** Quando a partida pede posição, a pessoa marca **uma ou mais** das opções do jeito de jogar, ou só **"jogo em qualquer"**. "Jogo em qualquer" não se combina com outra opção.
 - **RN-109 [DEFINIDO]** A posição é pedida no momento em que a pessoa entra:
   - o avulso informa ao pedir para participar;
   - o fixo informa ao confirmar a presença;
   - o organizador que vai jogar informa na criação (RN-60).
-  - Sem a posição, o pedido ou a confirmação não segue. No rodízio completo, no vôlei de areia e no futevôlei, a posição não é pedida.
+  - Sem a posição, o pedido ou a confirmação não segue. No rodízio completo, na areia 2x2 ou 4x4 e no futevôlei, a posição não é pedida.
 - **RN-110 [DEFINIDO]** A posição **não reserva vaga**. O total de vagas, o mínimo, a aprovação, a lista de espera e as ofertas continuam iguais, sem olhar a posição. O admin usa a posição para decidir quem entra.
   - **[DEFINIDO]** Enquanto está na partida, a pessoa pode mudar as posições que marcou. A mudança não pede aprovação de novo.
 - **RN-111 [DEFINIDO]** Quem está logado vê a posição de cada confirmado, junto do nome (RN-06). Os admins também veem a posição de quem pediu, de quem está na lista de espera e do fixo que já confirmou. Sem login, aparece só a quantidade de confirmados.
@@ -353,7 +360,24 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
   - Se a partida passou a pedir posição, cada confirmado, cada pessoa da lista de espera e cada pedido pendente informa a posição na página da partida. Até informar, a pessoa **mantém a vaga**, a fila ou o pedido. Na lista de confirmados, quem ainda não informou aparece como "posição a informar".
   - Se a partida passou para rodízio completo, as posições deixam de ser pedidas e de aparecer.
   - Fixo com convite pendente informa a posição ao confirmar, já no jeito de jogar novo.
-- **RN-113 [DEFINIDO]** No MVP, jeito de jogar e posição valem **só no vôlei de quadra**. Vôlei de areia e futevôlei não pedem posição.
-  - **[DEFINIDO]** Se a modalidade muda para vôlei de quadra, o admin informa o jeito de jogar. A mudança de modalidade já pede que todos confirmem de novo (RN-20): quem confirma de novo informa a posição nesse momento, se a partida pedir.
-  - **[DEFINIDO]** Se a modalidade deixa de ser vôlei de quadra, o jeito de jogar e as posições deixam de aparecer.
-- **RN-114 [DEFINIDO]** O **Criar de novo** copia o jeito de jogar da partida anterior (RN-61). Cada fixo informa a posição de novo ao confirmar.
+- **RN-113 [DEFINIDO]** No MVP, jeito de jogar e posição valem no **vôlei de quadra** e no **vôlei de areia 5x5 ou 6x6**. Areia 2x2 ou 4x4 e futevôlei não pedem posição.
+  - **[DEFINIDO]** Se a modalidade ou o formato passam a pedir posição, o admin informa o jeito de jogar. A mudança de modalidade já pede que todos confirmem de novo (RN-20): quem confirma de novo informa a posição nesse momento, se a partida pedir. A mudança só de formato gera aviso (RN-118): quem passou a precisar de posição informa depois, sem perder a vaga (RN-112).
+  - **[DEFINIDO]** Se a partida deixa de pedir posição, o jeito de jogar e as posições deixam de aparecer.
+- **RN-114 [DEFINIDO]** O **Criar de novo** copia o jeito de jogar, o formato e as regras combinadas da partida anterior (RN-61). Cada fixo informa a posição de novo ao confirmar.
+
+## 9. Formato e regras combinadas
+
+- **RN-115 [DEFINIDO]** A partida tem um **formato**, conforme a modalidade:
+  - vôlei de quadra: 6x6 ou 4x4;
+  - vôlei de areia: 2x2, 4x4, 5x5 ou 6x6;
+  - futevôlei: 2x2 ou 4x4.
+  - Na criação, o total de vagas vem preenchido com o dobro do formato: 12 no 6x6, 10 no 5x5, 8 no 4x4 e 4 no 2x2. O organizador pode mudar.
+  - O padrão é 6x6 no vôlei de quadra e 2x2 na areia e no futevôlei.
+  - O formato aparece na página da partida, no cartão e na mensagem pronta, para todos, inclusive sem login. Não é filtro da lista de jogos.
+- **RN-116 [DEFINIDO]** A partida mostra as **regras combinadas**, visíveis para todos antes do pedido, inclusive sem login:
+  - **bloqueio conta toque:** obrigatório no vôlei de quadra e na areia. Padrão: não no vôlei de quadra, sim na areia. Não aparece no futevôlei;
+  - **usa líbero:** obrigatório quando a partida pede posição. Padrão: não. Se a resposta for não, o líbero não aparece entre as posições;
+  - **outras regras:** texto livre e opcional, para o que o grupo combinou além disso.
+  - No futevôlei, só o texto livre aparece.
+- **RN-117 [DEFINIDO]** Na criação, o mínimo vem sugerido: **4 no 2x2**, e **o total de vagas menos 2** nos outros formatos. O organizador pode mudar. O mínimo continua menor ou igual ao total de vagas.
+- **RN-118 [DEFINIDO]** Mudar o formato, o bloqueio, o líbero ou as outras regras gera **só um aviso** para os participantes. Ninguém confirma de novo só por isso. Mudar o formato **não altera** o total de vagas sozinho: o admin muda as vagas à parte, se quiser.

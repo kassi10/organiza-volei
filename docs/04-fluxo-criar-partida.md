@@ -30,7 +30,10 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
    Google ou e-mail → nome, telefone, nascimento, termos
 
 1. O jogo
-   Modalidade · Categoria · Nível · Jeito de jogar (só no vôlei de quadra)
+   Modalidade · Categoria · Nível · Formato
+   Jeito de jogar (quadra, ou areia 5x5 ou 6x6)
+   Bloqueio conta toque (quadra e areia) · Usa líbero (quando pede posição)
+   Outras regras (texto livre, opcional)
 
 2. Quando e onde
    Data · Hora · Duração (2h)
@@ -73,9 +76,16 @@ Só aparece para quem não está logado (RN-02).
 | Modalidade | Vôlei de quadra, vôlei de areia ou futevôlei | Nenhum |
 | Categoria | Masculino, feminino ou misto | Nenhum |
 | Nível esperado | Um nível, uma faixa (ex.: intermediário a avançado) ou "Livre" (RN-09) | Nenhum |
-| Jeito de jogar | Só aparece no vôlei de quadra: rodízio completo, levantador definido ou posições definidas (RN-107 e RN-113) | Nenhum |
+| Formato | Conforme a modalidade: 6x6 ou 4x4 na quadra; 2x2, 4x4, 5x5 ou 6x6 na areia; 2x2 ou 4x4 no futevôlei (RN-115) | 6x6 na quadra, 2x2 na areia e no futevôlei |
+| Jeito de jogar | Aparece no vôlei de quadra e na areia 5x5 ou 6x6: rodízio completo, levantador definido ou posições definidas (RN-107 e RN-113) | Nenhum |
+| Bloqueio conta toque | Sim ou não. Só no vôlei de quadra e na areia (RN-116) | Não na quadra, sim na areia |
+| Usa líbero | Sim ou não. Só quando a partida pede posição (RN-116) | Não |
+| Outras regras | Texto livre, visível para todos (RN-116) | Vazio |
 
+- O formato, o jeito de jogar, o bloqueio e o líbero só aparecem depois da modalidade, e mudam se a modalidade ou o formato mudar.
 - No rodízio completo, ninguém informa posição. No levantador definido e nas posições definidas, quem entra informa a posição (RN-109).
+- Se "Usa líbero" for não, o líbero não aparece entre as posições (RN-116).
+- No futevôlei, só o texto de outras regras aparece.
 
 ### Passo 2 — Quando e onde
 
@@ -97,8 +107,8 @@ Só aparece para quem não está logado (RN-02).
 
 | Campo | Como preencher | Padrão |
 |---|---|---|
-| Total de vagas | Número | **[DEFINIDO]** Conforme a modalidade: 12 no vôlei de quadra, 4 no vôlei de areia e no futevôlei |
-| Mínimo de jogadores | Número, no máximo igual ao total de vagas | Nenhum |
+| Total de vagas | Número | **[DEFINIDO]** Pelo formato: 12 no 6x6, 10 no 5x5, 8 no 4x4 e 4 no 2x2 (RN-115) |
+| Mínimo de jogadores | Número, no máximo igual ao total de vagas | **[DEFINIDO]** 4 no 2x2; nos outros formatos, o total de vagas menos 2 (RN-117) |
 | Você vai jogar? | Sim ou Não | Sim (RN-60) |
 | Prazo para fechar | A pergunta muda conforme a quadra (tabela abaixo) | 24 horas antes do jogo |
 | Prazo para desistir | "Até quando os jogadores podem desistir sem ficar registrados como desistência tardia?" | 24 horas antes do jogo |
@@ -110,6 +120,7 @@ Só aparece para quem não está logado (RN-02).
 | Com quadra | "Até quando você precisa decidir se mantém a quadra?" | "Escolha um horário antes do limite para cancelar a quadra sem pagar." |
 | Sem quadra | "Até quando você precisa saber se o time fecha?" | "Deixe tempo para reservar a quadra depois que o time fechar." |
 
+- Se o organizador volta ao passo 1 e muda o formato, as vagas e o mínimo sugeridos acompanham o formato novo (RN-115 e RN-117).
 - **[DEFINIDO]** Os dois prazos são escolhidos por opções rápidas, em horas antes do jogo (2h, 6h, 12h, 24h, 48h), ou com data e hora exatas. As opções que já passaram ficam desativadas.
 - **Partida criada em cima da hora (RN-59):** se faltam menos de 24 horas para o jogo, os dois prazos vêm como 2 horas antes do jogo. **[DEFINIDO]** Se faltam menos de 2 horas, os prazos vêm vazios e o organizador escolhe um horário entre agora e o início do jogo.
 - **Você vai jogar? (RN-60):** se a resposta for "Sim", o organizador fica Confirmado, ocupa uma vaga e conta para o mínimo.
@@ -159,12 +170,13 @@ Adicionar co-organizador
 Exemplo com quadra:
 
 ```
-🏐 Vôlei de quadra · Misto · Intermediário a avançado
+🏐 Vôlei de quadra · 6x6 · Misto · Intermediário a avançado
 🎯 Posições definidas
+📋 Bloqueio não conta toque · Sem líbero
 📅 Quinta, 04/12, às 20h
 📍 Arena Exemplo, Rua Exemplo, 123
 💰 R$ 20 por pessoa (média)
-👥 12 vagas · faltam 11 para o mínimo
+👥 12 vagas · faltam 9 para o mínimo
 Confirme pelo link: https://<endereço-do-app>/p/abc123
 ```
 
@@ -175,7 +187,9 @@ Com local a definir, a linha do local muda para:
 ```
 
 - A linha do preço só aparece se ele for informado.
-- A linha do jeito de jogar só aparece no vôlei de quadra (RN-107).
+- A linha do formato aparece sempre (RN-115).
+- A linha do jeito de jogar só aparece quando a partida pede posição (RN-107 e RN-113).
+- A linha das regras combinadas mostra o bloqueio e o líbero quando esses campos existem. O texto de outras regras entra se o organizador escreveu (RN-116).
 - O endereço do app ainda não foi escolhido. O nome é Voleka (D-69), mas registrar o domínio tem custo e fica para depois (D-07).
 
 ## 6. Local a definir
@@ -196,7 +210,7 @@ Atende o jeito A da seção 1 (RN-57 e RN-58).
 Atende o grupo que joga toda semana sem precisar de partidas recorrentes, que ficaram fora do MVP (RN-11 e RN-61).
 
 1. Numa partida em que a pessoa é admin, ela toca em **Criar de novo**.
-2. O fluxo abre nos mesmos passos, já preenchido com tudo da partida anterior, **menos a data**. O jeito de jogar também é copiado (RN-114).
+2. O fluxo abre nos mesmos passos, já preenchido com tudo da partida anterior, **menos a data**. O jeito de jogar, o formato e as regras combinadas também são copiados (RN-114).
    - **[DEFINIDO]** A data sugerida é a próxima com o mesmo dia da semana da partida anterior, a partir de hoje.
    - **[DEFINIDO]** Os prazos são copiados como "horas antes do jogo". Por exemplo, um prazo de 24 horas antes continua sendo 24 horas antes na nova data.
 3. No passo 3, aparece a lista **Convidar como fixos**, com quem estava confirmado na partida anterior. Todos vêm marcados, e o organizador desmarca quem não quiser convidar. A lista respeita o total de vagas (RN-25).
@@ -244,4 +258,4 @@ Estes fluxos serão descritos em documentos próprios:
 
 ## 10. Regras relacionadas
 
-RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52, RN-57 a RN-63, RN-107 a RN-109, RN-113 e RN-114.
+RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52, RN-57 a RN-63, RN-107 a RN-109 e RN-113 a RN-118.

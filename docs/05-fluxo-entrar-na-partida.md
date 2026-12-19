@@ -31,7 +31,7 @@ Entrada
   Lista de jogos ───┴→ Página da partida (não precisa de login)
 
 Página da partida
-  Modalidade · Categoria · Nível · Jeito de jogar · Dia e hora · Local · Preço
+  Modalidade · Formato · Categoria · Nível · Jeito de jogar · Regras · Dia e hora · Local · Preço
   Vagas restantes · faltam X para o mínimo
   [botão principal, que muda conforme quem abre]
 
@@ -62,7 +62,7 @@ Qualquer pessoa pode ver a lista, sem login (RN-02).
 
 ```
 Qui, 04/12 · 20h às 22h
-Vôlei de quadra · Misto · Intermediário a avançado · Posições definidas
+Vôlei de quadra · 6x6 · Misto · Intermediário a avançado · Posições definidas
 📍 Arena Exemplo
 3 vagas · faltam 2 para o mínimo
 ```
@@ -70,7 +70,7 @@ Vôlei de quadra · Misto · Intermediário a avançado · Posições definidas
 - Se o local ainda não foi informado, o cartão mostra "📍 Local a definir" (RN-57).
 - Partida lotada aparece como "Lotada — entrar na lista de espera" (RN-55).
 - **Filtros** por modalidade, categoria, nível e data/horário (RN-54). Uma partida com faixa de nível aparece no filtro de qualquer nível dentro da faixa (RN-09).
-- No vôlei de quadra, o cartão mostra o jeito de jogar. O jeito de jogar não é filtro (RN-54 e RN-107).
+- O cartão mostra o formato (RN-115). Quando a partida pede posição, mostra também o jeito de jogar. Formato e jeito de jogar não são filtro (RN-54, RN-107 e RN-115).
   - **[DEFINIDO]** Data: "Hoje", "Amanhã", "Próximos 7 dias" ou uma data escolhida. Horário: "Manhã" (até 12h), "Tarde" (das 12h às 18h) e "Noite" (depois das 18h).
 - **[DEFINIDO]** Se nenhuma partida aparecer, a tela mostra "Nenhum jogo com vaga para esses filtros", um botão **Limpar filtros** e um convite para quem organiza: "Organiza um jogo? **Criar partida**".
 - Tocar num cartão abre a página da partida.
@@ -81,8 +81,9 @@ Vôlei de quadra · Misto · Intermediário a avançado · Posições definidas
 
 | Informação | Sem login | Logado | Confirmado |
 |---|---|---|---|
-| Modalidade, categoria e nível | Sim | Sim | Sim |
-| Jeito de jogar, no vôlei de quadra (RN-107) | Sim | Sim | Sim |
+| Modalidade, formato, categoria e nível | Sim | Sim | Sim |
+| Jeito de jogar, quando a partida pede posição (RN-107 e RN-113) | Sim | Sim | Sim |
+| Regras combinadas: bloqueio, líbero e outras regras (RN-116) | Sim | Sim | Sim |
 | Posição de cada confirmado, quando a partida pede (RN-111) | Não | Sim | Sim |
 | Dia, hora e duração | Sim | Sim | Sim |
 | Local, com link "Abrir no mapa", ou "Local a definir" | Sim | Sim | Sim |
@@ -126,7 +127,7 @@ histórico de faltas e desistências tardias.
 Em que posição você joga nesta partida?
 [ ] Levantador  [ ] Ponteiro  [ ] Central
 [ ] Oposto  [ ] Líbero  [ ] Jogo em qualquer
-(só se a partida pede posição)
+(só se a partida pede posição; o líbero só aparece se a partida usa líbero)
 
 Quer dizer algo ao organizador? (opcional)
 [ Ex.: sou amigo do Bruno ]
@@ -135,7 +136,7 @@ Quer dizer algo ao organizador? (opcional)
 ```
 
 1. O app avisa o que os admins vão ver: nome, telefone e histórico de faltas e desistências tardias (RN-04 e RN-52).
-2. Se a partida pede posição, a pessoa marca uma ou mais opções, ou só "jogo em qualquer" (RN-108 e RN-109). Sem isso, o pedido não é enviado. No rodízio completo, no vôlei de areia e no futevôlei, esse campo não aparece.
+2. Se a partida pede posição, a pessoa marca uma ou mais opções, ou só "jogo em qualquer" (RN-108 e RN-109). Sem isso, o pedido não é enviado. No rodízio completo, na areia 2x2 ou 4x4 e no futevôlei, esse campo não aparece. Se a partida não usa líbero, essa opção não aparece (RN-116).
 3. A pessoa pode escrever uma mensagem curta e opcional para os admins (RN-66). Ela ajuda a aprovar quem o organizador não conhece, já que o nível do jogador ficou fora do MVP.
 4. Ao tocar em **Enviar pedido**, a situação passa a ser **Pedido pendente** e os admins são avisados. Vários pedidos são agrupados num aviso só (RN-63).
 5. Enquanto o pedido não for respondido, a pessoa pode cancelá-lo (RN-32). Se o jogo começar antes da resposta, o pedido é cancelado automaticamente (RN-31).
@@ -228,4 +229,4 @@ Estes fluxos serão descritos em documentos próprios:
 
 ## 11. Regras relacionadas
 
-RN-02 a RN-07, RN-09, RN-12, RN-13, RN-18, RN-24, RN-26 a RN-28, RN-30 a RN-37, RN-47, RN-52, RN-54 a RN-57, RN-63 a RN-68 e RN-107 a RN-113.
+RN-02 a RN-07, RN-09, RN-12, RN-13, RN-18, RN-24, RN-26 a RN-28, RN-30 a RN-37, RN-47, RN-52, RN-54 a RN-57, RN-63 a RN-68 e RN-107 a RN-118.
