@@ -37,6 +37,18 @@ describe('Carregamento', () => {
     expect(carregamento.dados()).toBe('nova');
   });
 
+  it('o que chegou de uma ação vale mais que uma busca em andamento', async () => {
+    const { carregamento, respostas, primeiro, segundo } = doisPedidos();
+    carregamento.receber('da ação');
+    expect(carregamento.carregando()).toBe(false);
+
+    respostas[0].resolve('antiga');
+    respostas[1].reject(new Error('sem conexão'));
+    await Promise.all([primeiro, segundo]);
+    expect(carregamento.dados()).toBe('da ação');
+    expect(carregamento.falha()).toBeNull();
+  });
+
   it('a falha tira os dados de antes', async () => {
     let resposta = Promise.resolve('antes');
     const carregamento = new Carregamento(() => resposta);

@@ -244,7 +244,7 @@ interface PedidosDaPartida {
 
 **Arquivos:** criar `funcionalidades/partida/{acao-da-partida.component,pedir.page}.ts`, `funcionalidades/pedidos/{pedidos.page,pedido.page}.ts`, `compartilhado/partida/posicoes.component.ts` (sai do passo de criar partida); modificar `partida.page`, `cartao-da-partida.component.ts`, `minhas-partidas.page.ts`, `app.routes.ts`, `api.service.ts`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Cada linha da tabela 5.2 do documento 05 que vale nesta etapa, com o botão e o destino.
   - Sem login, **Quero jogar** passa pelo login e cai na tela do pedido (D-31). Quem já pediu e abre `/pedir` volta para a partida.
   - A posição só aparece quando a partida pede. Enviar sem posição mostra o erro no campo. Tocar duas vezes manda um pedido só.
@@ -253,9 +253,9 @@ interface PedidosDaPartida {
   - Recusar mostra o aviso, os motivos com "Sem motivo" marcado, e **Voltar** não manda nada.
   - O link do WhatsApp abre `https://wa.me/55` com o número. Quem não é admin e abre `/pedidos` vê a mensagem da API e o caminho de volta.
   - Minhas partidas: etiquetas Organizador, Confirmado, Pedido pendente e Lista de espera (2º).
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
-- [ ] **Passo 5:** percorrer no Chrome em 360 px: pedir, aprovar vários, recusar, lista de espera.
-- [ ] **Passo 6: commit** `Site: pedir para participar e responder pedidos`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
+- [x] **Passo 5:** percorrer no Chrome em 360 px: pedir, aprovar vários, recusar, lista de espera.
+- [x] **Passo 6: commit** `Site: pedir para participar e responder pedidos`
 
 ### Tarefa 8: Site: permitir notificações
 

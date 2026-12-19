@@ -4,6 +4,7 @@ import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { Carregamento } from '../../compartilhado/carregamento/carregamento';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { CartaoDaPartidaComponent } from '../../compartilhado/partida/cartao-da-partida.component';
+import { etiquetasDe } from '../../compartilhado/partida/nomes';
 import { ApiService } from '../../nucleo/api/api.service';
 
 @Component({
@@ -17,13 +18,13 @@ import { ApiService } from '../../nucleo/api/api.service';
       @if (partidas.proximas.length > 0) {
         <h2>Próximas</h2>
         @for (partida of partidas.proximas; track partida.codigo) {
-          <vk-cartao-da-partida [partida]="partida" />
+          <vk-cartao-da-partida [partida]="partida" [etiquetas]="etiquetasDe(partida)" />
         }
       }
       @if (partidas.anteriores.length > 0) {
         <h2>Anteriores</h2>
         @for (partida of partidas.anteriores; track partida.codigo) {
-          <vk-cartao-da-partida [partida]="partida" />
+          <vk-cartao-da-partida [partida]="partida" [etiquetas]="etiquetasDe(partida)" />
         }
       }
       @if (partidas.proximas.length + partidas.anteriores.length === 0) {
@@ -61,6 +62,7 @@ import { ApiService } from '../../nucleo/api/api.service';
 export class MinhasPartidasPage {
   private readonly api = inject(ApiService);
 
+  protected readonly etiquetasDe = etiquetasDe;
   protected readonly busca = new Carregamento(() => this.api.minhasPartidas());
 
   constructor() {

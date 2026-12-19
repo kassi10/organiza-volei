@@ -8,12 +8,12 @@ import type {
   Prazo,
 } from '@voleka/contratos';
 import { instanteDe } from '../../compartilhado/partida/horario';
+import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import {
   FORMATOS,
   minimoSugerido,
   type OpcaoDeNivel,
   pedePosicao,
-  posicoesPossiveis,
   prazoSugerido,
   temJeitoDeJogar,
   vagasSugeridas,
@@ -99,7 +99,7 @@ export function comSugestoes(rascunho: Rascunho, agora: Date): Rascunho {
   const formato = rascunho.formato ?? FORMATOS[modalidade][0];
   const jeitoDeJogar = temJeitoDeJogar(modalidade, formato) ? rascunho.jeitoDeJogar : null;
   const usaLibero = pedePosicao(jeitoDeJogar) ? (rascunho.usaLibero ?? false) : null;
-  const possiveis = posicoesPossiveis(jeitoDeJogar, usaLibero ?? false);
+  const possiveis = posicoesPossiveis({ jeitoDeJogar, usaLibero });
   const vagas = rascunho.vagas ?? vagasSugeridas(formato);
   const inicio = instanteDe(rascunho.data, rascunho.hora);
   const prazo = inicio && prazoSugerido(inicio, agora);

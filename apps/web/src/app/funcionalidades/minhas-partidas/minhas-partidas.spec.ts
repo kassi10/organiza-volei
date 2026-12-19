@@ -1,4 +1,4 @@
-import type { MinhasPartidas } from '@voleka/contratos';
+import type { MeuLugar, MinhasPartidas } from '@voleka/contratos';
 import { abrir } from '../../testes/abrir';
 import { partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
@@ -30,7 +30,7 @@ describe('Minhas partidas', () => {
       '/p/antiga2345',
     ]);
     expect(textos[0]).toBe(
-      'qui, 24/12, 20h às 22h Aberta Vôlei de quadra, 6x6, posições definidas Misto, intermediário a avançado ' +
+      'qui, 24/12, 20h às 22h Aberta Organizador Confirmado Vôlei de quadra, 6x6, posições definidas Misto, intermediário a avançado ' +
         'Arena Exemplo 11 vagas, faltam 9 para o mínimo',
     );
     expect(textos[1]).toContain('Local a definir Lotada');
@@ -38,6 +38,38 @@ describe('Minhas partidas', () => {
     expect([...tela.elemento.querySelectorAll('h2')].map((h2) => h2.textContent)).toEqual([
       'Próximas',
       'Anteriores',
+    ]);
+  });
+
+  it('cada cartão diz o lugar da pessoa (documento 12, seção 5)', async () => {
+    const tela = await abrir('/minhas-partidas');
+    const comLugar = (situacao: MeuLugar['situacao'], lugarNaEspera: number | null = null) =>
+      partidaDeTeste({
+        codigo: `${situacao}${lugarNaEspera ?? ''}`,
+        souAdmin: false,
+        minha: { situacao, posicoes: [], pedidoEm: null, lugarNaEspera },
+      });
+    tela.chamada('/minhas-partidas').flush({
+      proximas: [
+        partidaDeTeste({ codigo: 'joga' }),
+        partidaDeTeste({ codigo: 'organiza', minha: null }),
+        comLugar('confirmado'),
+        comLugar('pendente'),
+        comLugar('espera', 2),
+      ],
+      anteriores: [],
+    } satisfies MinhasPartidas);
+    await tela.pronta();
+
+    const etiquetas = [...tela.elemento.querySelectorAll('vk-cartao-da-partida')].map((cartao) =>
+      [...cartao.querySelectorAll('.etiqueta')].map(textoDe),
+    );
+    expect(etiquetas).toEqual([
+      ['Organizador', 'Confirmado'],
+      ['Organizador'],
+      ['Confirmado'],
+      ['Pedido pendente'],
+      ['Lista de espera (2º)'],
     ]);
   });
 

@@ -1,7 +1,6 @@
 import type { Nivel } from '@voleka/contratos';
 import {
   alternarNivel,
-  alternarPosicao,
   minimoSugerido,
   type OpcaoDeNivel,
   prazoSugerido,
@@ -53,12 +52,5 @@ describe('sugestões', () => {
       expect(marcar('iniciante', 'livre')).toEqual(['livre']);
       expect(marcar('livre', 'avancado')).toEqual(['avancado']);
     });
-  });
-
-  it('RN-108: jogo em qualquer não se combina com outra posição', () => {
-    expect(alternarPosicao(['ponteiro'], 'oposto')).toEqual(['ponteiro', 'oposto']);
-    expect(alternarPosicao(['ponteiro', 'oposto'], 'ponteiro')).toEqual(['oposto']);
-    expect(alternarPosicao(['ponteiro', 'oposto'], 'qualquer')).toEqual(['qualquer']);
-    expect(alternarPosicao(['qualquer'], 'central')).toEqual(['central']);
   });
 });

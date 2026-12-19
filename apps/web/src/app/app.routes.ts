@@ -51,6 +51,17 @@ export const routes: Routes = [
       import('./funcionalidades/partida/partida.page').then((m) => m.PartidaPage),
   },
   {
+    path: 'p/:codigo/pedir',
+    ...COM_LOGIN,
+    loadComponent: () => import('./funcionalidades/partida/pedir.page').then((m) => m.PedirPage),
+  },
+  {
+    path: 'p/:codigo/pedidos',
+    ...COM_LOGIN,
+    loadComponent: () =>
+      import('./funcionalidades/pedidos/pedidos.page').then((m) => m.PedidosPage),
+  },
+  {
     path: '',
     component: AbasPage,
     children: [
