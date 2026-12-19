@@ -7,6 +7,7 @@ const DIA = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: '2-digit',
 });
+const SEMANA = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'long' });
 const HORA = new Intl.DateTimeFormat('pt-BR', {
   timeZone: FUSO,
   hour: 'numeric',
@@ -31,6 +32,13 @@ export function formatarHorario(inicio: string, duracaoMin: number): string {
 /** 'qui, 24/12, às 20h' */
 export function formatarMomento(iso: string): string {
   return `${formatarDia(iso)}, ${comArtigo(iso)}`;
+}
+
+/** 'Quinta, 24/12, às 20h' */
+export function formatarMomentoPorExtenso(iso: string): string {
+  const semana = SEMANA.format(new Date(iso)).replace('-feira', '');
+  const [, data] = formatarDia(iso).split(', ');
+  return `${semana[0].toUpperCase()}${semana.slice(1)}, ${data}, ${comArtigo(iso)}`;
 }
 
 /** O dia em Chapecó, como os campos de data usam: AAAA-MM-DD. */

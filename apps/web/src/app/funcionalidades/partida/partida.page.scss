@@ -1,0 +1,156 @@
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.titulo {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin-top: 0.5rem;
+}
+
+.leve {
+  color: var(--vk-neutro);
+}
+
+.forte {
+  font-weight: 500;
+}
+
+// O texto que a pessoa escreveu, com as quebras de linha dela
+.livre {
+  white-space: pre-line;
+}
+
+header,
+section,
+.dados {
+  overflow-wrap: anywhere;
+}
+
+.criada {
+  border-bottom: 1px solid var(--vk-linha);
+  padding-bottom: 1.25rem;
+
+  vk-compartilhar {
+    margin-top: 0.75rem;
+  }
+}
+
+.vagas {
+  align-items: center;
+  background: var(--vk-azul-noite);
+  border-radius: 0.875rem;
+  color: #fff;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.875rem 1rem;
+
+  strong {
+    font-size: 2.125rem;
+    line-height: 1;
+  }
+
+  p {
+    font-size: 0.875rem;
+  }
+}
+
+// 6 por linha: no 6x6, cada time vira uma linha
+.bolas {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 6.875rem;
+
+  span {
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+    height: 0.9375rem;
+    width: 0.9375rem;
+  }
+
+  .cheia {
+    background: var(--vk-amarelo);
+    border-color: var(--vk-amarelo);
+  }
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dados {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  svg {
+    fill: none;
+    flex: none;
+    height: 1.5rem;
+    stroke: var(--vk-azul);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    width: 1.375rem;
+  }
+
+  .forte {
+    display: block;
+  }
+
+  p {
+    font-size: 0.9375rem;
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.5rem 0;
+  }
+}
+
+.confirmados li {
+  border-bottom: 1px solid var(--vk-linha);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.5625rem 0;
+
+  .leve {
+    text-align: right;
+  }
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: var(--vk-azul);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  min-height: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+}

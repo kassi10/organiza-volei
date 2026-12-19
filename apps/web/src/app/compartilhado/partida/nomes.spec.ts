@@ -1,4 +1,4 @@
-import { nomeDoJogo, publicoDoJogo, regrasDoJogo } from './nomes';
+import { nomeDasPosicoes, nomeDoJogo, publicoDoJogo, regrasDoJogo, textoDoMinimo } from './nomes';
 
 describe('nomes da partida', () => {
   it('o jogo e para quem ele é', () => {
@@ -11,6 +11,17 @@ describe('nomes da partida', () => {
       publicoDoJogo({ categoria: 'feminino', nivel: { de: 'iniciante', ate: 'iniciante' } }),
     ).toBe('Feminino, iniciante');
     expect(publicoDoJogo({ categoria: 'masculino', nivel: null })).toBe('Masculino, nível livre');
+  });
+
+  it('as posições de uma pessoa', () => {
+    expect(nomeDasPosicoes(['ponteiro', 'oposto'])).toBe('Ponteiro, oposto');
+    expect(nomeDasPosicoes([])).toBe('');
+  });
+
+  it('quanto falta para o mínimo', () => {
+    expect(textoDoMinimo(9)).toBe('faltam 9 para o mínimo');
+    expect(textoDoMinimo(1)).toBe('falta 1 para o mínimo');
+    expect(textoDoMinimo(0)).toBe('time fechado');
   });
 
   it('as regras combinadas, só as que existem no jogo (RN-116)', () => {

@@ -331,7 +331,7 @@ function formatarHorario(iso: string, duracaoMin: number): string;              
 function enderecoDoMapa(local: { quadra: string; endereco: string | null }): string;
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `mensagemDaPartida` igual aos dois exemplos do documento 04, com e sem local. Sem preço, a linha some. Rodízio completo e areia 2x2 não têm a linha 🎯. Futevôlei sem outras regras não tem a linha 📋. Faltando 0 para o mínimo, a linha diz "12 vagas · time fechado".
 - `o horário é o de Chapecó em qualquer fuso`: os testes rodam com `TZ=Asia/Tokyo`, e `2026-12-24T23:00:00Z` vira `'qui, 24/12'` e `'20h às 22h'`. Jogo que passa da meia-noite mostra `'23h à 1h'`.
@@ -342,8 +342,8 @@ function enderecoDoMapa(local: { quadra: string; endereco: string | null }): str
 - Partida que não existe mostra a mensagem e um botão para Jogos. Sem conexão mostra **Tentar de novo**.
 - `Minhas partidas` mostra próximas e anteriores com cartões, e, sem nenhuma, um convite para criar.
 
-- [ ] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, e fazer o caminho inteiro no Chrome em 360 px, com e sem login.
-- [ ] **Passo 5: commit.** `Site: página da partida e mensagem para o grupo`
+- [x] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, e fazer o caminho inteiro no Chrome em 360 px, com e sem login.
+- [x] **Passo 5: commit.** `Site: página da partida e mensagem para o grupo`
 
 ---
 

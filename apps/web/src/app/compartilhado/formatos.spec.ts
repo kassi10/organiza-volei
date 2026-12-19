@@ -1,4 +1,4 @@
-import { formatarAltura, formatarData, formatarTelefone } from './formatos';
+import { formatarAltura, formatarData, formatarPreco, formatarTelefone } from './formatos';
 
 describe('formatos', () => {
   it('telefone', () => {
@@ -13,5 +13,11 @@ describe('formatos', () => {
   it('altura em metros', () => {
     expect(formatarAltura(178)).toBe('1,78');
     expect(formatarAltura(200)).toBe('2,00');
+  });
+
+  it('preço, com centavos só quando existem', () => {
+    expect(formatarPreco(2000)).toBe('R$ 20');
+    expect(formatarPreco(2050)).toBe('R$ 20,50');
+    expect(formatarPreco(100000)).toBe('R$ 1.000');
   });
 });

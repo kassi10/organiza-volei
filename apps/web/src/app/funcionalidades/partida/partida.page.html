@@ -1,0 +1,139 @@
+<vk-tela [fecha]="veioDoApp" [voltarPara]="veioDoApp ? undefined : '/jogos'">
+  <article>
+    @if (partida(); as partida) { @if (recemCriada) {
+    <section class="criada">
+      <h1>Partida criada!</h1>
+      <p class="leve">Agora chame o pessoal.</p>
+      <vk-compartilhar [partida]="partida" />
+    </section>
+    }
+
+    <header>
+      <vk-situacao [tom]="SITUACAO[partida.situacao].tom">
+        {{ SITUACAO[partida.situacao].nome }}
+      </vk-situacao>
+      @if (recemCriada) {
+      <h2 class="titulo">{{ nomeDoJogo(partida) }}</h2>
+      } @else {
+      <h1 class="titulo">{{ nomeDoJogo(partida) }}</h1>
+      }
+      <p class="leve">{{ publicoDoJogo(partida) }}</p>
+      @if (partida.organizador) {
+      <p class="leve">Organizada por {{ partida.organizador }}</p>
+      } @if (!partida.publica) {
+      <p class="leve">Só quem tem o link encontra esta partida.</p>
+      }
+    </header>
+
+    @if (partida.situacao !== 'encerrada') {
+    <div class="vagas">
+      <div>
+        @if (partida.vagasRestantes === 0) {
+        <strong>Lotada</strong>
+        } @else {
+        <strong>{{ partida.vagasRestantes }}</strong>
+        {{ partida.vagasRestantes === 1 ? 'vaga' : 'vagas' }} }
+        <p>{{ textoDoMinimo(partida.faltamParaOMinimo) }}</p>
+      </div>
+      <div class="bolas" aria-hidden="true">
+        @for (cheia of bolas(); track $index) {
+        <span [class.cheia]="cheia"></span>
+        }
+      </div>
+    </div>
+    } @if (partida.souAdmin && !recemCriada && partida.situacao !== 'encerrada') {
+    <vk-compartilhar [partida]="partida" />
+    }
+
+    <ul class="dados">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="2" />
+          <path d="M4 10h16M8 3v4M16 3v4" />
+        </svg>
+        <span class="forte">{{ quando() }}</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+        @if (partida.local; as local) {
+        <div>
+          <span class="forte">{{ local.quadra }}</span>
+          @if (local.endereco) {
+          <p class="leve">{{ local.endereco }}</p>
+          }
+          <a target="_blank" rel="noopener" [href]="mapa()">Abrir no mapa</a>
+        </div>
+        } @else {
+        <span class="forte">Local a definir</span>
+        }
+      </li>
+      @if (partida.precoCentavos) {
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path
+            d="M14.5 9c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2 0 3 5 1.5 5 4.5 0 1.2-1 2-2.5 2-1.2 0-2.2-.6-2.6-1.6M12 6v1.5M12 16v1.5"
+          />
+        </svg>
+        <div>
+          <span class="forte">{{ formatarPreco(partida.precoCentavos) }} por pessoa, em média</span>
+          <p class="leve">O pagamento é combinado fora do app.</p>
+        </div>
+      </li>
+      }
+    </ul>
+
+    @if (regras() || partida.outrasRegras) {
+    <section>
+      <h2>Como vai ser o jogo</h2>
+      @if (regras()) {
+      <p>{{ regras() }}</p>
+      } @if (partida.outrasRegras) {
+      <p class="livre">{{ partida.outrasRegras }}</p>
+      }
+    </section>
+    } @if (partida.orientacoes) {
+    <section>
+      <h2>Orientações</h2>
+      <p class="livre">{{ partida.orientacoes }}</p>
+    </section>
+    }
+
+    <section>
+      @if (partida.confirmados; as confirmados) {
+      <h2>Confirmados ({{ partida.quantosConfirmados }})</h2>
+      <ul class="confirmados">
+        @for (confirmado of confirmados; track $index) {
+        <li>
+          <span>{{ confirmado.nome }}</span>
+          <span class="leve">{{ nomeDasPosicoes(confirmado.posicoes) }}</span>
+        </li>
+        } @empty {
+        <li>Ninguém confirmou ainda.</li>
+        }
+      </ul>
+      } @else {
+      <h2>Confirmados</h2>
+      <p>
+        {{ partida.quantosConfirmados }} {{ partida.quantosConfirmados === 1 ? 'pessoa confirmada' :
+        'pessoas confirmadas' }}
+      </p>
+      <button class="link" type="button" (click)="entrar()">Entre para ver os nomes</button>
+      }
+    </section>
+    } @else if (busca.falha(); as falha) {
+    <h1>Partida</h1>
+    <vk-erro>{{ falha.mensagem }}</vk-erro>
+    @if (falha.codigo === 'PARTIDA_NAO_ENCONTRADA') {
+    <a vkBotao routerLink="/jogos">Ver os jogos</a>
+    } @else {
+    <button vkBotao secundario type="button" (click)="busca.carregar()">Tentar de novo</button>
+    } } @else {
+    <h1>Partida</h1>
+    <p class="leve" role="status">Carregando</p>
+    }
+  </article>
+</vk-tela>

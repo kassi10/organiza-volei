@@ -6,7 +6,9 @@ import type {
   Nivel,
   OpcoesDoJogo,
   Posicao,
+  SituacaoDaPartida,
 } from '@voleka/contratos';
+import type { Tom } from '../situacao/situacao.component';
 
 export const NOME_DA_MODALIDADE: Record<Modalidade, string> = {
   quadra: 'Vôlei de quadra',
@@ -41,6 +43,35 @@ export const NOME_DA_POSICAO: Record<Posicao, string> = {
   libero: 'Líbero',
   qualquer: 'Jogo em qualquer',
 };
+
+export const SITUACAO: Record<SituacaoDaPartida, { nome: string; tom: Tom }> = {
+  aberta: { nome: 'Aberta', tom: 'neutro' },
+  confirmada: { nome: 'Confirmada', tom: 'sucesso' },
+  aguardando: { nome: 'Aguardando decisão', tom: 'atencao' },
+  encerrada: { nome: 'Encerrada', tom: 'neutro' },
+};
+
+/** 'Ponteiro, oposto' */
+export function nomeDasPosicoes(posicoes: readonly Posicao[]): string {
+  return posicoes
+    .map((posicao, i) =>
+      i === 0 ? NOME_DA_POSICAO[posicao] : NOME_DA_POSICAO[posicao].toLowerCase(),
+    )
+    .join(', ');
+}
+
+/** '1 vaga' ou '11 vagas' */
+export function textoDasVagas(vagas: number): string {
+  return `${vagas} ${vagas === 1 ? 'vaga' : 'vagas'}`;
+}
+
+/** 'faltam 9 para o mínimo' ou 'time fechado' (RN-56) */
+export function textoDoMinimo(faltam: number): string {
+  if (faltam === 0) {
+    return 'time fechado';
+  }
+  return `${faltam === 1 ? 'falta' : 'faltam'} ${faltam} para o mínimo`;
+}
 
 /** 'Vôlei de quadra, 6x6' */
 export function nomeDoJogo({

@@ -1,4 +1,11 @@
-import { diaEmChapeco, formatarDia, formatarHorario, formatarMomento, instanteDe } from './horario';
+import {
+  diaEmChapeco,
+  formatarDia,
+  formatarHorario,
+  formatarMomento,
+  formatarMomentoPorExtenso,
+  instanteDe,
+} from './horario';
 
 describe('horário de Chapecó, em qualquer fuso do celular', () => {
   it('os testes rodam com o celular em outro fuso', () => {
@@ -19,6 +26,11 @@ describe('horário de Chapecó, em qualquer fuso do celular', () => {
     ['2026-12-24T12:05:00Z', 60, '9h05 às 10h05'],
   ])('%s por %d minutos é %s', (inicio, duracao, esperado) => {
     expect(formatarHorario(inicio, duracao)).toBe(esperado);
+  });
+
+  it('por extenso, para a mensagem do grupo', () => {
+    expect(formatarMomentoPorExtenso('2026-12-24T23:00:00Z')).toBe('Quinta, 24/12, às 20h');
+    expect(formatarMomentoPorExtenso('2026-12-26T12:00:00Z')).toBe('Sábado, 26/12, às 9h');
   });
 
   it('instanteDe lê o que a pessoa escolheu, ou devolve null', () => {

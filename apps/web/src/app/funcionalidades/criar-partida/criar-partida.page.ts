@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import type { PartidaDaApi } from '@voleka/contratos';
 import { filter, firstValueFrom, race, timer } from 'rxjs';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
@@ -171,8 +172,7 @@ export class CriarPartidaPage {
 
   private async criar(): Promise<void> {
     try {
-      const { codigo } = await this.api.criarPartida(this.rascunho.paraEnviar());
-      await this.abrirPartida(codigo);
+      await this.abrirPartida(await this.api.criarPartida(this.rascunho.paraEnviar()));
     } catch (erro) {
       const passo = PASSO_DO_CAMPO[campoDoErro(erro) ?? ''];
       if (passo) {
@@ -183,7 +183,7 @@ export class CriarPartidaPage {
   }
 
   /** Volta até antes do primeiro "Continuar", para o botão voltar não passar pelo formulário. */
-  private async abrirPartida(codigo: string): Promise<void> {
+  private async abrirPartida(criada: PartidaDaApi): Promise<void> {
     this.saindo.set(true);
     const passos = this.passosAtras();
     if (passos > 0) {
@@ -193,7 +193,7 @@ export class CriarPartidaPage {
       await espera;
     }
     this.rascunho.apagar();
-    await this.router.navigateByUrl(`/p/${codigo}`, { replaceUrl: true, state: { criada: true } });
+    await this.router.navigateByUrl(`/p/${criada.codigo}`, { replaceUrl: true, state: { criada } });
   }
 
   /** Quantos passos desta tela estão no caminho do botão voltar. */

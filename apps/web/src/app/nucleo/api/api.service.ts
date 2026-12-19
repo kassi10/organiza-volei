@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   EdicaoDoPerfil,
+  MinhasPartidas,
   NovaPartida,
   PartidaDaApi,
   PedidoDeCadastro,
@@ -20,7 +21,7 @@ export class ApiService {
   private readonly http = inject(HttpClient);
 
   eu(): Promise<PessoaLogada> {
-    return esperar(this.http.get<PessoaLogada>(endereco('/eu')));
+    return this.buscar('/eu');
   }
 
   editarPerfil(dados: EdicaoDoPerfil): Promise<PessoaLogada> {
@@ -49,6 +50,19 @@ export class ApiService {
 
   criarPartida(nova: NovaPartida): Promise<PartidaDaApi> {
     return this.postar('/partidas', nova);
+  }
+
+  /** Funciona com e sem login. A API só manda o que a pessoa pode ver. */
+  verPartida(codigo: string): Promise<PartidaDaApi> {
+    return this.buscar(`/partidas/${encodeURIComponent(codigo)}`);
+  }
+
+  minhasPartidas(): Promise<MinhasPartidas> {
+    return this.buscar('/minhas-partidas');
+  }
+
+  private buscar<T>(rota: string): Promise<T> {
+    return esperar(this.http.get<T>(endereco(rota)));
   }
 
   private postar<T>(rota: string, corpo: object = {}): Promise<T> {
