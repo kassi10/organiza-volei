@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { createRemoteJWKSet } from 'jose';
 import { LoginController } from '../adaptadores/entrada/http/login.controller.js';
-import { EmailBrevo } from '../adaptadores/saida/email/email-brevo.js';
-import { EmailMailpit } from '../adaptadores/saida/email/email-mailpit.js';
 import { CHAVES_DO_GOOGLE, GoogleJwt } from '../adaptadores/saida/google/google-jwt.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { CodigosPostgres } from '../adaptadores/saida/postgres/codigos-postgres.js';
@@ -21,21 +19,16 @@ import { type Segredos, SEGREDOS } from '../aplicacao/portas/segredos.js';
 import { type Transacao, TRANSACAO } from '../aplicacao/portas/transacao.js';
 import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
 import { ContaModule } from './conta.module.js';
+import { EmailModule } from './email.module.js';
 
 @Module({
-  imports: [ContaModule],
+  imports: [ContaModule, EmailModule],
   controllers: [LoginController],
   providers: [
     {
       provide: CODIGOS,
       inject: [BancoPostgres],
       useFactory: (banco: BancoPostgres) => new CodigosPostgres(banco),
-    },
-    {
-      provide: ENVIO_DE_EMAIL,
-      inject: [CONFIGURACAO],
-      useFactory: ({ email }: Configuracao): EnvioDeEmail =>
-        email.servico === 'brevo' ? new EmailBrevo(email) : new EmailMailpit(email.endereco),
     },
     {
       provide: PedirCodigo,

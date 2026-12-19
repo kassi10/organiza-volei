@@ -14,7 +14,7 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm';
-import type { Partidas } from '../../../aplicacao/portas/partidas.js';
+import type { AvisosFeitos, Partidas } from '../../../aplicacao/portas/partidas.js';
 import type { SituacaoDaParticipacao } from '../../../dominio/participacao/participacao.js';
 import {
   faixasQueAceitam,
@@ -113,6 +113,29 @@ export class PartidasPostgres implements Partidas {
     return total;
   }
 
+  async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
+    const [feitos] = await this.banco
+      .atual()
+      .select({
+        avisadosEm: partidas.pedidosAvisadosEm,
+        lembradosEm: partidas.pedidosLembradosEm,
+      })
+      .from(partidas)
+      .where(eq(partidas.id, partidaId));
+    return feitos ?? { avisadosEm: null, lembradosEm: null };
+  }
+
+  async marcarAvisosDosPedidos(
+    partidaId: string,
+    { avisadosEm, lembradosEm }: Partial<AvisosFeitos>,
+  ): Promise<void> {
+    await this.banco
+      .atual()
+      .update(partidas)
+      .set({ pedidosAvisadosEm: avisadosEm, pedidosLembradosEm: lembradosEm })
+      .where(eq(partidas.id, partidaId));
+  }
+
   private organizaOuJoga(pessoaId: string): SQL | undefined {
     return or(eq(partidas.organizadorId, pessoaId), this.esta(pessoaId, 'confirmado'));
   }
@@ -167,7 +190,7 @@ export class PartidasPostgres implements Partidas {
   }
 }
 
-function paraLinha(partida: Partida, chave: string): Linha {
+function paraLinha(partida: Partida, chave: string): typeof partidas.$inferInsert {
   const { confirmados: _, nivel, local, ...resto } = partida;
   return {
     ...resto,
@@ -180,7 +203,16 @@ function paraLinha(partida: Partida, chave: string): Linha {
 }
 
 function paraPartida(linha: Linha, confirmados: Confirmado[]): Partida {
-  const { chave: _, nivelDe, nivelAte, quadra, endereco, ...resto } = linha;
+  const {
+    chave: _chave,
+    pedidosAvisadosEm: _avisados,
+    pedidosLembradosEm: _lembrados,
+    nivelDe,
+    nivelAte,
+    quadra,
+    endereco,
+    ...resto
+  } = linha;
   return {
     ...resto,
     nivel: nivelDe && nivelAte ? { de: nivelDe, ate: nivelAte } : null,

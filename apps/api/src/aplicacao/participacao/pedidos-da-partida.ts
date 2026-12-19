@@ -1,12 +1,8 @@
 import type { MotivoDaRecusa, Participacao } from '../../dominio/participacao/participacao.js';
-import {
-  aprovar,
-  esperaResposta,
-  exigirAdmin,
-  recusar,
-} from '../../dominio/participacao/responder.js';
-import type { Partida } from '../../dominio/partida/partida.js';
+import { aprovar, exigirAdmin, recusar } from '../../dominio/participacao/responder.js';
+import { faltamParaOMinimo, type Partida } from '../../dominio/partida/partida.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
+import type { Avisos } from '../avisos/avisos.js';
 import { acharPartida } from '../partida/achar-partida.js';
 import { mostrarPartidas, type PartidaVista } from '../partida/partida-vista.js';
 import type { Participacoes } from '../portas/participacoes.js';
@@ -14,6 +10,7 @@ import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
 import type { Relogio } from '../portas/relogio.js';
 import type { Transacao } from '../portas/transacao.js';
+import { quemEspera } from './quem-espera.js';
 
 interface Dependencias {
   relogio: Relogio;
@@ -21,6 +18,7 @@ interface Dependencias {
   partidas: Partidas;
   participacoes: Participacoes;
   pessoas: Pessoas;
+  avisos: Avisos;
 }
 
 /** O que o admin vê para decidir. O telefone só aparece aqui (RN-04). */
@@ -102,10 +100,12 @@ export class PedidosDaPartida {
       const escolhidas = todas.filter(({ pessoaId }) => pessoaIds.includes(pessoaId));
       const mudaram = regra(travada, escolhidas, agora);
       await participacoes.salvar(mudaram);
+      const atual = await acharPartida(codigo, (valido) => partidas.porCodigo(valido));
+      await this.avisar(travada, atual, mudaram, admin, agora);
 
       const depois = new Map(mudaram.map((uma) => [uma.pessoaId, uma]));
       return {
-        partida: await acharPartida(codigo, (valido) => partidas.porCodigo(valido)),
+        partida: atual,
         respostas: escolhidas.map((antes) => ({
           participacao: depois.get(antes.pessoaId) ?? antes,
           agora: depois.has(antes.pessoaId),
@@ -115,6 +115,28 @@ export class PedidosDaPartida {
     return this.mostrar(partida, admin, respostas, agora);
   }
 
+  private async avisar(
+    antes: Partida,
+    depois: Partida,
+    mudaram: readonly Participacao[],
+    admin: string,
+    agora: Date,
+  ): Promise<void> {
+    const { avisos } = this.deps;
+    const { codigo } = depois;
+    for (const { pessoaId, situacao } of mudaram) {
+      if (situacao === 'confirmado' || situacao === 'espera' || situacao === 'recusado') {
+        await avisos.avisar([pessoaId], { tipo: situacao, codigo }, agora);
+      }
+    }
+    // RN-18. Quem acabou de entrar recebe só o próprio aviso, e quem aprovou viu na tela.
+    if (faltamParaOMinimo(antes) > 0 && faltamParaOMinimo(depois) === 0) {
+      const jaEstavam = antes.confirmados.map(({ pessoaId }) => pessoaId);
+      const avisados = jaEstavam.filter((pessoaId) => pessoaId !== admin);
+      await avisos.avisar(avisados, { tipo: 'partida-confirmada', codigo }, agora);
+    }
+  }
+
   private async mostrar(
     partida: Partida,
     admin: string,
@@ -122,9 +144,7 @@ export class PedidosDaPartida {
     agora: Date,
   ): Promise<PedidosVistos> {
     const { participacoes, pessoas } = this.deps;
-    const pedidos = (await participacoes.nasPartidas([partida.id], ['pendente'])).filter((pedido) =>
-      esperaResposta(pedido, partida, agora),
-    );
+    const pedidos = await quemEspera(participacoes, partida, agora);
     const quemPediu = pedidos.map(({ pessoaId }) => pessoaId);
     const envolvidos = respostas.flatMap(({ participacao }) => [
       participacao.pessoaId,

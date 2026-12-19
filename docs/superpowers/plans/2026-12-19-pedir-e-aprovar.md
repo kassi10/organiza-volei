@@ -213,7 +213,7 @@ interface PedidosDaPartida {
 | recusado | "Seu pedido não foi aceito: …", com o motivo, se houver, e até 3 jogos do mesmo dia |
 | partida-confirmada | "Jogo confirmado: …" |
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - RN-63: dois pedidos antes do relógio passar dão um aviso com "2 pedidos". Um terceiro, 5 minutos depois, sai aos 15 minutos com o total de pendentes. Sem pendentes na hora, não sai nada.
   - RN-70: o lembrete confere o estado na hora, reagenda o próximo e some quando todos foram respondidos.
   - RN-69: as sugestões são públicas, com vaga, no mesmo dia, sem as partidas que a pessoa organiza ou em que já tem participação. Sem nenhuma, só "Ver jogos".
@@ -221,8 +221,8 @@ interface PedidosDaPartida {
   - O aviso confere antes de enviar: quem foi aprovado e já não está confirmado não recebe. Repetir a tarefa depois de um erro envia de novo só aquele e-mail.
   - D-100: no 101º em 24 horas, a tarefa é reagendada para uma hora depois, e some se o jogo já começou.
   - Nome com `<b>` aparece como texto no HTML. `tarefas_agendadas.dados` só tem ids.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, e ver os e-mails no Mailpit.
-- [ ] **Passo 5: commit** `Avisos: e-mail para quem pede e para quem organiza`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, e ver os e-mails no Mailpit.
+- [x] **Passo 5: commit** `Avisos: e-mail para quem pede e para quem organiza`
 
 ### Tarefa 6: Notificação do site, na API
 

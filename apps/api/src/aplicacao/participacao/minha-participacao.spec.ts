@@ -1,3 +1,4 @@
+import { AgendaFalsa } from '../../../test/fakes/agenda-falsa.js';
 import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
@@ -6,6 +7,7 @@ import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
+import { AvisosDosPedidos } from '../avisos/avisos-dos-pedidos.js';
 import { MinhasPartidas } from '../partida/minhas-partidas.js';
 import { VerPartida } from '../partida/ver-partida.js';
 import { MinhaParticipacao } from './minha-participacao.js';
@@ -34,7 +36,11 @@ describe('MinhaParticipacao', () => {
     await pessoas.criar(pessoaDeTeste({ email: 'caio@exemplo.com', nome: 'Caio Reis' }));
     await partidas.criar(partidaDeTeste(), 'chave-1');
     const deps = { relogio, partidas, participacoes, pessoas };
-    minha = new MinhaParticipacao({ ...deps, transacao: new TransacaoFalsa() });
+    minha = new MinhaParticipacao({
+      ...deps,
+      transacao: new TransacaoFalsa(),
+      avisosDosPedidos: new AvisosDosPedidos({ agenda: new AgendaFalsa(), partidas }),
+    });
     ver = new VerPartida(deps);
     minhas = new MinhasPartidas(deps);
   });

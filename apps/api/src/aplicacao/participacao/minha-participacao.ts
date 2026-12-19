@@ -3,6 +3,7 @@ import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { type DadosDoPedido, mudarPosicao, pedir, sair } from '../../dominio/participacao/pedir.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
+import type { AvisosDosPedidos } from '../avisos/avisos-dos-pedidos.js';
 import { acharPartida } from '../partida/achar-partida.js';
 import { mostrarPartidas, type PartidaVista } from '../partida/partida-vista.js';
 import type { Participacoes } from '../portas/participacoes.js';
@@ -21,6 +22,7 @@ interface Dependencias {
   partidas: Partidas;
   participacoes: Participacoes;
   pessoas: Pessoas;
+  avisosDosPedidos: AvisosDosPedidos;
 }
 
 /** O que a pessoa faz com o próprio lugar numa partida. */
@@ -32,6 +34,7 @@ export class MinhaParticipacao {
       const pedido = pedir(partida, atual, pessoaId, dados, agora);
       if (pedido !== atual) {
         await this.conferirLimite(pessoaId, agora);
+        await this.deps.avisosDosPedidos.aoPedir(partida, agora);
       }
       return pedido;
     });

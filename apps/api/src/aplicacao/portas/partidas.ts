@@ -1,6 +1,12 @@
 import type { FiltroDeJogos } from '../../dominio/partida/filtro-de-jogos.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 
+/** Quando os admins foram avisados (RN-63) e lembrados (RN-70) dos pedidos pela última vez. */
+export interface AvisosFeitos {
+  avisadosEm: Date | null;
+  lembradosEm: Date | null;
+}
+
 export interface Partidas {
   /** A chave vem do celular de quem cria, e cada pessoa usa a sua uma vez só. */
   criar(partida: Partida, chave: string): Promise<void>;
@@ -18,6 +24,8 @@ export interface Partidas {
   /** As que aparecem na lista de jogos (filtro-de-jogos.ts), da mais perto para a mais longe. */
   jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;
   quantasCriou(organizadorId: string, desde: Date): Promise<number>;
+  avisosDosPedidos(partidaId: string): Promise<AvisosFeitos>;
+  marcarAvisosDosPedidos(partidaId: string, feitos: Partial<AvisosFeitos>): Promise<void>;
 }
 
 export const PARTIDAS = Symbol('Partidas');

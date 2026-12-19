@@ -1,10 +1,11 @@
-import type { Partidas } from '../../src/aplicacao/portas/partidas.js';
+import type { AvisosFeitos, Partidas } from '../../src/aplicacao/portas/partidas.js';
 import type { Participacao } from '../../src/dominio/participacao/participacao.js';
 import { apareceNaLista, type FiltroDeJogos } from '../../src/dominio/partida/filtro-de-jogos.js';
 import { fimDa, type Partida } from '../../src/dominio/partida/partida.js';
 
 export class PartidasEmMemoria implements Partidas {
   private readonly guardadas: { partida: Partida; chave: string }[] = [];
+  private readonly avisos = new Map<string, AvisosFeitos>();
   /** Quem mexe nelas é ParticipacoesEmMemoria. */
   participacoes: Participacao[] = [];
 
@@ -79,6 +80,14 @@ export class PartidasEmMemoria implements Partidas {
     return this.todas.filter(
       (partida) => partida.organizadorId === organizadorId && partida.criadaEm > desde,
     ).length;
+  }
+
+  async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
+    return this.avisos.get(partidaId) ?? { avisadosEm: null, lembradosEm: null };
+  }
+
+  async marcarAvisosDosPedidos(partidaId: string, feitos: Partial<AvisosFeitos>): Promise<void> {
+    this.avisos.set(partidaId, { ...(await this.avisosDosPedidos(partidaId)), ...feitos });
   }
 
   private organizaOuJoga(partida: Partida, pessoaId: string): boolean {

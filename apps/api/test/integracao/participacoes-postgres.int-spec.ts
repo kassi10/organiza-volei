@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { EmailsDeAvisoPostgres } from '../../src/adaptadores/saida/postgres/emails-de-aviso-postgres.js';
 import { ParticipacoesPostgres } from '../../src/adaptadores/saida/postgres/participacoes-postgres.js';
 import { PartidasPostgres } from '../../src/adaptadores/saida/postgres/partidas-postgres.js';
 import { PessoasPostgres } from '../../src/adaptadores/saida/postgres/pessoas-postgres.js';
@@ -11,6 +12,7 @@ import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
 import { type BancoDeTeste, iniciarBancoDeTeste } from './banco-de-teste.js';
 
 const AGORA = new Date('2026-12-19T15:00:00Z');
+const DEPOIS = new Date('2026-12-19T16:00:00Z');
 
 describe('Participações com o Postgres', () => {
   const segredos = new SegredosDoNode('s'.repeat(32));
@@ -222,6 +224,27 @@ describe('Participações com o Postgres', () => {
 
     expect(await participacoes.jogosCumpridos([bia, caio], AGORA)).toEqual(new Map([[bia, 2]]));
     expect(await participacoes.jogosCumpridos([], AGORA)).toEqual(new Map());
+  });
+
+  it('guarda quando os admins foram avisados e lembrados, um sem mexer no outro', async () => {
+    const { id, codigo } = await nova();
+    expect(await partidas.avisosDosPedidos(id)).toEqual({ avisadosEm: null, lembradosEm: null });
+
+    await partidas.marcarAvisosDosPedidos(id, { avisadosEm: AGORA });
+    await partidas.marcarAvisosDosPedidos(id, { lembradosEm: DEPOIS });
+
+    expect(await partidas.avisosDosPedidos(id)).toEqual({ avisadosEm: AGORA, lembradosEm: DEPOIS });
+    expect(Object.keys((await partidas.porCodigo(codigo))!)).not.toContain('pedidosAvisadosEm');
+  });
+
+  it('conta os e-mails de aviso, e esquece os de dias atrás (D-100)', async () => {
+    const emails = new EmailsDeAvisoPostgres(teste.banco);
+    const horasAtras = (horas: number) => new Date(AGORA.getTime() - horas * 60 * 60_000);
+    for (const horas of [72, 24, 23, 0]) {
+      await emails.registrar(horasAtras(horas));
+    }
+    expect(await emails.quantosDesde(horasAtras(24))).toBe(2);
+    expect(await emails.quantosDesde(horasAtras(1000))).toBe(3);
   });
 
   it('o banco recusa uma situação que não existe, e um confirmado sem data', async () => {

@@ -19,6 +19,7 @@ describe('Participação', () => {
   beforeEach(async () => {
     await api.teste.limpar();
     api.relogio.definir('2026-12-19T12:00:00Z');
+    api.emails.enviados.length = 0;
     ana = await api.entrar('Ana Souza');
     bia = await api.entrar('Bia Lima');
   });
@@ -192,6 +193,59 @@ describe('Participação', () => {
     ])('corpo torto em %s: 400 (%#)', async (acao, corpo) => {
       const { codigo } = await criada();
       await api.chamar('post', `/partidas/${codigo}/pedidos/${acao}`, ana).send(corpo).expect(400);
+    });
+  });
+
+  describe('avisos por e-mail', () => {
+    const recebidos = () => api.emails.enviados.map(({ para, assunto }) => [para, assunto]);
+
+    it('quem organiza sabe do pedido, e quem pediu sabe da resposta', async () => {
+      const { codigo } = await criada();
+      await api.chamar('post', `/partidas/${codigo}/pedido`, bia).send(PEDIDO).expect(200);
+      await api.passarRelogio();
+      expect(recebidos()).toEqual([
+        ['ana@exemplo.com', '1 pedido esperando resposta em Vôlei de quadra, qui 24/12'],
+      ]);
+
+      await api
+        .chamar('post', `/partidas/${codigo}/pedidos/aprovar`, ana)
+        .send({ pessoas: [bia.id] })
+        .expect(200);
+      await api.passarRelogio();
+      await api.passarRelogio();
+      expect(recebidos().slice(1)).toEqual([
+        ['bia@exemplo.com', 'Sua vaga está confirmada: Vôlei de quadra, qui 24/12 às 20h'],
+      ]);
+    });
+
+    it('a regra impedida não deixa aviso para trás', async () => {
+      const { codigo } = await criada();
+      const semPosicao = { ...PEDIDO, posicoes: [] };
+      await api.chamar('post', `/partidas/${codigo}/pedido`, bia).send(semPosicao).expect(422);
+      expect(await api.passarRelogio()).toEqual({ processadas: 0, falhas: 0 });
+    });
+
+    it('pedidos e relógio ao mesmo tempo não travam um ao outro', async () => {
+      const { codigo } = await criada();
+      const nomes = ['Caio', 'Duda', 'Eva', 'Fabi', 'Gabi', 'Hugo'];
+      const pessoas: PessoaDoTeste[] = [];
+      for (const nome of nomes) {
+        pessoas.push(await api.entrar(nome));
+      }
+      const passagens: { falhas: number }[] = [];
+      const pedidos = await Promise.all(
+        pessoas.map(async (pessoa) => {
+          const pediu = api.chamar('post', `/partidas/${codigo}/pedido`, pessoa).send(PEDIDO);
+          const [{ status }, passagem] = await Promise.all([pediu, api.passarRelogio()]);
+          passagens.push(passagem);
+          return status;
+        }),
+      );
+      await api.passarRelogio();
+
+      expect(pedidos).toEqual(nomes.map(() => 200));
+      expect(passagens.every(({ falhas }) => falhas === 0)).toBe(true);
+      expect(recebidos().length).toBeGreaterThan(0);
     });
   });
 

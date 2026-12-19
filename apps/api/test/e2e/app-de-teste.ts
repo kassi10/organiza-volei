@@ -4,8 +4,14 @@ import request, { type Test as Chamada } from 'supertest';
 import { App } from 'supertest/types.js';
 import { pessoas } from '../../src/adaptadores/saida/postgres/esquema/pessoas.js';
 import { AbrirSessao } from '../../src/aplicacao/login/abrir-sessao.js';
+import { ENVIO_DE_EMAIL } from '../../src/aplicacao/portas/envio-de-email.js';
 import { RELOGIO } from '../../src/aplicacao/portas/relogio.js';
+import {
+  ProcessarRelogio,
+  type ResultadoDoRelogio,
+} from '../../src/aplicacao/relogio/processar-relogio.js';
 import { AppModule } from '../../src/modulos/app.module.js';
+import { EmailFalso } from '../fakes/email-falso.js';
 import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
 import { RelogioFalso } from '../fakes/relogio-falso.js';
 import { type BancoDeTeste, iniciarBancoDeTeste } from '../integracao/banco-de-teste.js';
@@ -19,6 +25,9 @@ export interface AppDeTeste {
   app: INestApplication<App>;
   teste: BancoDeTeste;
   relogio: RelogioFalso;
+  emails: EmailFalso;
+  /** Roda o que venceu, como o banco manda a cada minuto. */
+  passarRelogio(): Promise<ResultadoDoRelogio>;
   /** Cria a pessoa e abre a sessão dela. */
   entrar(nome: string): Promise<PessoaDoTeste>;
   /** Uma chamada à API, com o login da pessoa, ou sem login. */
@@ -29,11 +38,14 @@ export interface AppDeTeste {
 /** A API inteira, com um Postgres só para o teste e o relógio parado. */
 export async function iniciarAppDeTeste(): Promise<AppDeTeste> {
   const relogio = new RelogioFalso('2026-12-19T12:00:00Z');
+  const emails = new EmailFalso();
   const teste = await iniciarBancoDeTeste();
   process.env.DATABASE_URL = teste.url;
   const modulo = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(RELOGIO)
     .useValue(relogio)
+    .overrideProvider(ENVIO_DE_EMAIL)
+    .useValue(emails)
     .compile();
   const app: INestApplication<App> = modulo.createNestApplication();
   await app.init();
@@ -42,6 +54,8 @@ export async function iniciarAppDeTeste(): Promise<AppDeTeste> {
     app,
     teste,
     relogio,
+    emails,
+    passarRelogio: () => app.get(ProcessarRelogio).executar(),
     async entrar(nome) {
       const email = `${nome.split(' ')[0].toLowerCase()}@exemplo.com`;
       const [{ id }] = await teste.banco

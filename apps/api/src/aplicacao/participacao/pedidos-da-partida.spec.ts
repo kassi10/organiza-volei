@@ -1,3 +1,4 @@
+import { AgendaFalsa } from '../../../test/fakes/agenda-falsa.js';
 import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
@@ -7,6 +8,7 @@ import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
+import { Avisos } from '../avisos/avisos.js';
 import { PedidosDaPartida } from './pedidos-da-partida.js';
 
 const ANA = 'pessoa-1';
@@ -42,6 +44,7 @@ describe('PedidosDaPartida', () => {
       participacoes,
       pessoas,
       transacao: new TransacaoFalsa(),
+      avisos: new Avisos(new AgendaFalsa()),
     });
   });
 
