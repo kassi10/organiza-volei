@@ -24,7 +24,7 @@ Quatro coisas tornam o Voleka difícil do ponto de vista técnico:
 - Todos os fluxos do MVP (documentos 04 a 12) funcionando no celular, a partir de um link do WhatsApp, sem instalar nada (D-01).
 - Prazos e avisos com atraso máximo de cerca de 1 minuto, com ou sem gente usando o app.
 - Custo zero até o teste com os primeiros grupos. Depois, só o domínio (D-73).
-- Código que o criador entende e conserta sozinho: TypeScript, Ionic, Angular, NestJS e Postgres.
+- Código que o criador entende e conserta sozinho: TypeScript, Angular, NestJS e Postgres.
 - Trocar de hospedagem sem reescrever o app.
 
 ### 2.2 Fora desta versão
@@ -72,7 +72,7 @@ Quatro coisas tornam o Voleka difícil do ponto de vista técnico:
 | Notificação no iPhone | Só com o site na tela inicial | Funciona sempre |
 | Custo | Zero | Google Play: US$ 25, pago uma vez. Apple: US$ 99 por ano |
 
-**Escolhido:** site primeiro, feito em Ionic + Angular e pronto para virar app com o Capacitor, usando o mesmo código. As versões de loja só saem quando houver uso recorrente e as medições mostrarem que os avisos não chegam (seção 5.10).
+**Escolhido:** site primeiro, feito em Angular, sem Ionic (D-85), e que pode virar app com o Capacitor, usando o mesmo código. As versões de loja só saem quando houver uso recorrente e as medições mostrarem que os avisos não chegam (seção 5.10).
 
 ### 4.2 Onde fica o servidor [DECIDIDO, D-72]
 
@@ -90,7 +90,7 @@ Quatro coisas tornam o Voleka difícil do ponto de vista técnico:
 
 ```
 Celular
-  Site Ionic + Angular (PWA) ......... Cloudflare Pages (grátis)
+  Site Angular (PWA) ................. Cloudflare Pages (grátis)
         │  HTTPS, com o token de sessão no cabeçalho
         ▼
   API NestJS ......................... Render, plano grátis, Virginia (EUA)
@@ -110,7 +110,7 @@ Celular
 
 ### 5.2 Site
 
-- **[DECIDIDO]** Ionic + Angular, como PWA: manifest e service worker do Angular. Nada que impeça o Capacitor depois (D-71).
+- **[DECIDIDO]** Angular, sem Ionic, como PWA: manifest e service worker do Angular (D-85). Os componentes de tela são do próprio projeto, em cima da base visual. Nada que impeça o Capacitor depois (D-71).
 - **[ESCOLHA DO CLAUDE]** Hospedado no Cloudflare Pages. O endereço é voleka.pages.dev até a compra do domínio (D-73).
 - A página da partida e a lista de jogos abrem sem login (RN-02). Sem login, aparece só a quantidade de confirmados (RN-06). O formato, o jeito de jogar e as regras combinadas aparecem para todos (RN-107, RN-115 e RN-116). A posição de cada confirmado segue a mesma regra do nome: só para quem está logado (RN-111).
 - Quando o login é pedido no meio de uma ação, o site guarda a ação antes de sair para o login e a continua sozinho depois (RN-02 e D-31). Isso precisa funcionar também quando o login com Google volta para a página.
@@ -250,7 +250,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 ### 5.12 Código, testes e publicação
 
 - **[ESCOLHA DO CLAUDE]** Um repositório só, este, com três partes (npm workspaces):
-  - `apps/web`: site Ionic + Angular;
+  - `apps/web`: site Angular;
   - `apps/api`: API Nest;
   - `packages/contratos`: os tipos das requisições e respostas da API, usados pelo site e pela API. As regras não ficam aqui, ficam no domínio da API (seção 5.13).
 - **Testes automáticos em camadas** (seção 5.13). Os mais importantes cobrem as regras mais fáceis de errar:
