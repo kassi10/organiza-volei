@@ -4,6 +4,7 @@ const MENSAGENS = {
   NOME_INVALIDO: 'Escreva seu nome.',
   TELEFONE_INVALIDO: 'Digite um celular com DDD, como (49) 99999-9999.',
   DATA_INVALIDA: 'Confira a data de nascimento.',
+  ALTURA_INVALIDA: 'Confira a altura, como 1,78.',
   MENOR_DE_18: 'O Voleka é só para maiores de 18 anos.',
   TERMOS_MUDARAM: 'Os termos mudaram. Recarregue a página e aceite de novo.',
   CODIGO_ERRADO: 'Código errado. Confira e tente de novo.',

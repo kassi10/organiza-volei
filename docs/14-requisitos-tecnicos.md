@@ -136,7 +136,7 @@ Celular
 - Mudanças no banco por migrações versionadas no repositório.
 - Datas e horas em `timestamptz`, em UTC. As regras de calendário, como a madrugada das 23h às 7h, são calculadas no horário de Chapecó.
 - O modelo guarda a cidade (fixa em Chapecó no MVP) e permite agrupar partidas numa série no futuro (RN-11).
-- Os dados pessoais (nome, e-mail, telefone e data de nascimento) ficam separados das participações, para a exclusão da conta apagar só eles (seção 5.9).
+- Os dados pessoais (nome, e-mail, telefone, data de nascimento e altura) ficam separados das participações, para a exclusão da conta apagar só eles (seção 5.9).
 - O app guarda quem tomou cada decisão e quando, para mostrar ao outro admin "quem decidiu e quando" (RN-71 e RN-96).
 
 ### 5.5 Relógio: prazos e tarefas agendadas
@@ -203,7 +203,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
   - dura 90 dias e renova a cada uso, porque muita gente usa o app de vez em quando;
   - pode ser cancelada: na saída, na exclusão da conta ou se algo der errado.
 - O app da tela inicial do iPhone tem o próprio armazenamento, então a pessoa faz login de novo ali. É esperado (D-30).
-- **Cadastro:** nome, telefone e data de nascimento (RN-03 e RN-05), mais o aceite dos termos e da política de privacidade, com a versão e a data guardadas (RN-07).
+- **Cadastro:** nome, telefone, data de nascimento e altura opcional (RN-03, RN-05 e RN-120), mais o aceite dos termos e da política de privacidade, com a versão e a data guardadas (RN-07).
 
 ### 5.8 Ações ao mesmo tempo
 
@@ -225,7 +225,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
   - posição de cada confirmado só para quem está logado (RN-111);
   - histórico só para a própria pessoa e para os admins das partidas em que ela pede para entrar (RN-52);
   - orientações só para os confirmados.
-- **Exclusão da conta (RN-07 e RN-106):** o app apaga nome, e-mail, telefone, data de nascimento, inscrições de notificação e sessões. As participações em partidas passadas continuam, sem o nome.
+- **Exclusão da conta (RN-07 e RN-106):** o app apaga nome, e-mail, telefone, data de nascimento, altura, inscrições de notificação e sessões. As participações em partidas passadas continuam, sem o nome.
 - **Cópias do banco:** têm dados pessoais. Ficam criptografadas e são guardadas por 30 dias, então os dados de quem excluiu a conta somem das cópias em até 30 dias.
 - **Dados fora do Brasil:** a API e o banco ficam nos EUA, e os e-mails passam pelo Brevo. A política de privacidade (P-07) precisa dizer isso. Vale levar a pergunta ao advogado junto com a P-06.
 - **Sem serviço de análise de terceiros.** As medições ficam no banco do app (seção 5.10).

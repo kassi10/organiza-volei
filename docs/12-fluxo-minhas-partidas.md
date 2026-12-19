@@ -124,6 +124,7 @@ Mostra as partidas já encerradas ou canceladas em que a pessoa **estava confirm
 | Nome | Sim |
 | Telefone (WhatsApp) | Sim |
 | E-mail | Não. Vem do login (Google ou e-mail) |
+| Altura (opcional, RN-120) | Sim |
 | Data de nascimento | **Não**, para proteger a regra dos 18 anos (RN-05 e RN-105) |
 
 Também ficam no perfil:

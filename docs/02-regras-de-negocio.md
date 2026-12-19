@@ -51,7 +51,8 @@
   - para o jogador: oferta de vaga, nova confirmação e convite de fixo;
   - para o admin: pedidos para aprovar, decisão de prazo vencido sem o mínimo, local a definir com o time já fechado e a pergunta "O jogo aconteceu?".
   - Faltas e desistências tardias sem justificativa não entram, porque não têm prazo. Elas ficam no histórico.
-- **RN-105 [DEFINIDO]** No perfil, nome e telefone podem ser editados. O e-mail vem do login. A **data de nascimento não pode ser editada**, para proteger a regra dos 18 anos (RN-05).
+- **RN-105 [DEFINIDO]** No perfil, nome, telefone e altura podem ser editados. O e-mail vem do login. A **data de nascimento não pode ser editada**, para proteger a regra dos 18 anos (RN-05).
+- **RN-120 [DEFINIDO]** O cadastro também pergunta a **altura**, em metros. Ela é **opcional** e pode ser posta, mudada ou apagada no perfil. Por enquanto só a própria pessoa vê (pendência P-11).
 - **RN-106 [DEFINIDO]** Ao **excluir a conta**, o app mostra as consequências e pede confirmação:
   - a pessoa sai de todas as partidas futuras, sem registro de desistência, e as vagas vão para a lista de espera;
   - os pedidos pendentes são cancelados, e ela sai das listas de espera;

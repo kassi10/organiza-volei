@@ -17,8 +17,9 @@
 | D-87 | **Existe um usuário root: o dono do produto.** Ele entra pelo login normal, sem senha especial, e é reconhecido pelo e-mail confirmado. O e-mail fica na variável `EMAILS_ROOT` do Render, nunca no repositório nem no banco. Por enquanto o root **não tem nenhum poder a mais** e segue as mesmas regras de visibilidade (RN-04, RN-06 e RN-52). Cada poder entra com a funcionalidade que ele controla, por decisão nova | Escolha do dono do produto em 19/12/2026. Fora do banco, ninguém vira root por uma falha do app, e tirar o e-mail do Render tira o poder na hora |
 | D-88 **[ESCOLHA DO CLAUDE]** | **O Google só entra direto numa conta criada por e-mail quando ele garante aquele endereço:** Gmail ou conta de empresa (Workspace). Nos outros casos, a pessoa confirma com o código por e-mail | O Google avisa que, fora desses casos, o dono do endereço pode ter mudado. Sem isso, alguém poderia entrar na conta de outra pessoa, inclusive na do root |
 | D-89 **[ESCOLHA DO CLAUDE]** | **Termos e política provisórios**, com a versão `teste-2026-12`, até os textos finais (P-07) | O cadastro exige o aceite (RN-07), e os textos finais só saem na funcionalidade 14. Quando saírem, todos aceitam de novo |
+| D-90 | **O cadastro também pede a altura, opcional.** Pode ser mudada no perfil. Por enquanto só a própria pessoa vê; quem mais pode ver fica na pendência P-11 | Pedido do dono do produto em 19/12/2026. Opcional **[ESCOLHA DO CLAUDE]**, para ninguém desistir da conta por causa dela, e porque a LGPD pede só o necessário |
 
-Nova regra no documento 02: **RN-119 [DEFINIDO]**, com o texto da D-87.
+Novas regras no documento 02: **RN-119 [DEFINIDO]**, com o texto da D-87, e **RN-120 [DEFINIDO]**, com o da D-90.
 
 ## Telas
 
@@ -39,7 +40,9 @@ Aprovar este plano aprova o conteúdo e os textos. O visual pronto passa pelo do
 │ E-mail                 │      │ Não chegou? Veja o     │      │ seus jogos veem.       │
 │ [ voce@exemplo.com   ] │      │ spam.                  │      │ Data de nascimento     │
 │ [ Receber código     ] │      │ [Enviar de novo em 45s]│      │ [ dd/mm/aaaa         ] │
-│                        │      │ [Usar outro e-mail]    │      │ [ ] Li e aceito os     │
+│                        │      │ [Usar outro e-mail]    │      │ Altura (opcional)      │
+│                        │      │                        │      │ [ 1,78 ] m             │
+│                        │      │                        │      │ [ ] Li e aceito os     │
 │                        │      │                        │      │ termos e a política    │
 │                        │      │                        │      │ [ Criar conta        ] │
 └────────────────────────┘      └────────────────────────┘      └────────────────────────┘
@@ -48,7 +51,8 @@ Aprovar este plano aprova o conteúdo e os textos. O visual pronto passa pelo do
    Ana Souza        [root]         Nome      [ Ana Souza    ]      Texto simples, com "Versão
    WhatsApp (49) 99999-9999        WhatsApp  [ (49) 9...    ]      de teste" no alto
    E-mail   ana@exemplo.com        [ Salvar ] [ Cancelar ]
-   Nascimento 10/05/1995
+   Nascimento 10/05/1995        Altura    [ 1,78 ] m
+   Altura   1,78 m
    [Editar]                     O selo [root] só aparece para o root.
    Termos · Privacidade
    [ Sair ]
@@ -62,6 +66,7 @@ Mensagens de erro, iguais na API e na tela:
 | `NOME_INVALIDO` | 422 | Escreva seu nome. |
 | `TELEFONE_INVALIDO` | 422 | Digite um celular com DDD, como (49) 99999-9999. |
 | `DATA_INVALIDA` | 422 | Confira a data de nascimento. |
+| `ALTURA_INVALIDA` | 422 | Confira a altura, como 1,78. |
 | `MENOR_DE_18` | 422 | O Voleka é só para maiores de 18 anos. |
 | `TERMOS_MUDARAM` | 422 | Os termos mudaram. Recarregue a página e aceite de novo. |
 | `CODIGO_ERRADO` | 422 | Código errado. Confira e tente de novo. |
@@ -138,7 +143,7 @@ Onde falhar, o app esconde o botão e usa só o código por e-mail. O login não
 ### Tarefa 2: Domínio da pessoa
 
 **Arquivos:**
-- Criar em `apps/api/src/dominio/`: `comum/erro-de-regra.ts`, `pessoa/pessoa.ts`, `pessoa/email.ts`, `pessoa/nome.ts`, `pessoa/telefone.ts`, `pessoa/idade.ts`, `pessoa/termos.ts`, `tempo/dia-em-chapeco.ts`, cada um com o seu `.spec.ts` (menos `pessoa.ts`)
+- Criar em `apps/api/src/dominio/`: `comum/erro-de-regra.ts`, `pessoa/pessoa.ts`, `pessoa/email.ts`, `pessoa/nome.ts`, `pessoa/telefone.ts`, `pessoa/idade.ts`, `pessoa/altura.ts`, `pessoa/termos.ts`, `tempo/dia-em-chapeco.ts`, cada um com o seu `.spec.ts` (menos `pessoa.ts`)
 - Apagar: `apps/api/src/dominio/.gitkeep`
 
 **Interfaces:**
@@ -149,31 +154,33 @@ type CodigoDeErro = 'EMAIL_INVALIDO' | /* ...todos os da tabela de mensagens */;
 class ErroDeRegra extends Error { constructor(readonly codigo: CodigoDeErro) }   // message vem da tabela
 interface Pessoa {
   id: string; email: string; googleSub: string | null; nome: string; telefone: string;
-  dataDeNascimento: string /* AAAA-MM-DD */; versaoDosTermos: string; termosAceitosEm: Date;
+  dataDeNascimento: string /* AAAA-MM-DD */; alturaCm: number | null; versaoDosTermos: string; termosAceitosEm: Date;
 }
 function lerEmail(texto: string): string;
 function lerNome(texto: string): string;
 function lerTelefone(texto: string): string;                       // '+5549999999999'
 function lerNascimento(data: string, hoje: string): string;        // valida a data e os 18 anos
+function lerAltura(texto: string): number | null;                  // '1,78' ou '178' → 178; vazia → null
 function conferirTermos(versao: string): void;
 const VERSAO_DOS_TERMOS = 'teste-2026-12';
 function diaEmChapeco(instante: Date): string;                     // 'AAAA-MM-DD'
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `lerEmail`: `' Ana@Exemplo.com '` → `'ana@exemplo.com'`. `''`, `'ana'`, `'ana@'`, `'a b@exemplo.com'`, `'ana@exemplo'` e um com 255 caracteres → `EMAIL_INVALIDO`.
 - `lerNome`: `'  Ana   Souza '` → `'Ana Souza'`. `'A'`, `'  '`, `'123'` e um com 81 caracteres → `NOME_INVALIDO`. `'José D’Ávila'` é aceito.
 - `lerTelefone` (RN-03): `'(49) 99999-9999'`, `'49999999999'`, `'+55 49 99999-9999'` e `'049999999999'` → `'+5549999999999'`. Fixo (`'(49) 3322-1234'`), sem DDD (`'99999-9999'`) e `''` → `TELEFONE_INVALIDO`.
 - `lerNascimento` (RN-05), com hoje `'2026-12-19'`: `'2008-12-19'` é aceito, e `'2008-12-20'` → `MENOR_DE_18`. `'2026-02-30'`, `'1899-12-31'`, `'2027-01-01'` e `'19/12/2000'` → `DATA_INVALIDA`.
 - `lerNascimento`, nascido em 29 de fevereiro: `'2008-02-29'` → `MENOR_DE_18` em `'2026-02-28'`, e aceito em `'2026-03-01'`.
+- `lerAltura` (RN-120): `'1,78'`, `'1.78'`, `'178'` e `'1,78 m'` → `178`. `'1,8'` → `180`. `''` → `null`. Fora de 1,00 a 2,50 m, `'78'` e `'alto'` → `ALTURA_INVALIDA`.
 - `conferirTermos` (RN-07): `'teste-2026-12'` passa, e `'antiga'` → `TERMOS_MUDARAM`.
 - `diaEmChapeco`: `2026-12-20T02:59:00Z` → `'2026-12-19'`, e `2026-12-20T03:00:00Z` → `'2026-12-20'`.
 
-- [ ] **Passo 2: rodar e ver falhar.** `npm test -w @voleka/api` → FALHA, módulos não existem.
-- [ ] **Passo 3: implementar.** `diaEmChapeco` usa `Intl.DateTimeFormat` com `America/Sao_Paulo`. A idade compara ano e depois mês-dia como texto, sem contas com `Date`.
-- [ ] **Passo 4: rodar e ver passar.** `npm test -w @voleka/api && npm run arquitetura` → PASSA.
-- [ ] **Passo 5: commit.** `Conta: regras de e-mail, nome, telefone e idade`
+- [x] **Passo 2: rodar e ver falhar.** `npm test -w @voleka/api` → FALHA, módulos não existem.
+- [x] **Passo 3: implementar.** `diaEmChapeco` usa `Intl.DateTimeFormat` com `America/Sao_Paulo`. A idade compara ano e depois mês-dia como texto, sem contas com `Date`.
+- [x] **Passo 4: rodar e ver passar.** `npm test -w @voleka/api && npm run arquitetura` → PASSA.
+- [x] **Passo 5: commit.** `Conta: regras de e-mail, nome, telefone e idade`
 
 ---
 
@@ -195,7 +202,7 @@ interface Pessoas {
   porGoogleSub(sub: string): Promise<Pessoa | null>;
   criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null>;          // null: o e-mail já tem conta
   ligarGoogle(id: string, sub: string): Promise<void>;
-  editar(id: string, dados: { nome: string; telefone: string }): Promise<Pessoa>;
+  editar(id: string, dados: { nome: string; telefone: string; alturaCm: number | null }): Promise<Pessoa>;
 }
 interface Sessao { id: string; pessoaId: string; usadaEm: Date; expiraEm: Date }
 interface Sessoes {
@@ -222,7 +229,7 @@ IdentificarSessao.executar(token: string): Promise<Pessoa | null>
 Sair.executar(token: string): Promise<void>
 ehRoot(pessoa: Pessoa, emailsRoot: readonly string[]): boolean
 // contratos
-interface PessoaLogada { id: string; nome: string; email: string; telefone: string; dataDeNascimento: string; root: boolean }
+interface PessoaLogada { id: string; nome: string; email: string; telefone: string; dataDeNascimento: string; alturaCm: number | null; root: boolean }
 interface ErroDaApi { codigo: string; mensagem: string }
 ```
 
@@ -230,7 +237,7 @@ interface ErroDaApi { codigo: string; mensagem: string }
 - Configuração nova: `LOGIN_SEGREDO` (obrigatória, 32 caracteres ou mais) e `EMAILS_ROOT` (opcional, separados por vírgula, lidos com `trim` e minúsculas).
 
 **Tabelas:**
-- `pessoas`: `id`, `email` (único), `google_sub` (único, opcional), `nome`, `telefone`, `data_de_nascimento` (`date`), `versao_dos_termos`, `termos_aceitos_em`, `criada_em`.
+- `pessoas`: `id`, `email` (único), `google_sub` (único, opcional), `nome`, `telefone`, `data_de_nascimento` (`date`), `altura_cm` (opcional), `versao_dos_termos`, `termos_aceitos_em`, `criada_em`.
 - `sessoes`: `id`, `pessoa_id` (apaga junto com a pessoa), `hash` (único), `criada_em`, `usada_em`, `expira_em`.
 
 - [ ] **Passo 1: escrever os testes unitários que falham** (com fakes e `RelogioFalso`)
@@ -376,8 +383,8 @@ class GoogleJwt implements LoginGoogle { constructor(clientId: string, chaves: J
 - Produz:
 
 ```ts
-interface PedidoDeCadastro { tokenDeCadastro: string; nome: string; telefone: string; dataDeNascimento: string; versaoDosTermos: string }
-interface EdicaoDoPerfil { nome: string; telefone: string }
+interface PedidoDeCadastro { tokenDeCadastro: string; nome: string; telefone: string; dataDeNascimento: string; altura: string; versaoDosTermos: string }
+interface EdicaoDoPerfil { nome: string; telefone: string; altura: string }   // altura '' apaga
 CadastrarPessoa.executar(pedido: PedidoDeCadastro): Promise<{ token: string; pessoa: Pessoa }>
 EditarPerfil.executar(pessoaId: string, dados: EdicaoDoPerfil): Promise<Pessoa>
 ```
@@ -391,7 +398,8 @@ EditarPerfil.executar(pessoaId: string, dados: EdicaoDoPerfil): Promise<Pessoa>
 - `menor de 18 não conclui (RN-05)` → `MENOR_DE_18`, e nenhuma pessoa é criada.
 - `token vencido, com 30 minutos` → `CADASTRO_VENCIDO`.
 - `dois cadastros ao mesmo tempo criam uma conta e abrem duas sessões` (integração).
-- `editar muda nome e telefone (RN-105)`, e `dataDeNascimento` e `email` no corpo do `PATCH` não mudam nada.
+- `sem altura, o cadastro termina do mesmo jeito (RN-120)`, e a altura pode ser posta, trocada e apagada no perfil.
+- `editar muda nome, telefone e altura (RN-105)`, e `dataDeNascimento` e `email` no corpo do `PATCH` não mudam nada.
 - Ponta a ponta, `do código à conta`: pede o código, lê no `EmailFalso`, confere, cadastra, lê `GET /eu` e sai.
 
 - [ ] **Passo 2: rodar e ver falhar.**
@@ -497,8 +505,8 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 
 - [ ] **Passo 1: escrever os testes que falham**
 
-- `mostra nome, telefone, e-mail e nascimento`: `'+5549999999999'` → `'(49) 99999-9999'` e `'1995-05-10'` → `'10/05/1995'`, sem mudar de dia pelo fuso.
-- `edita só nome e telefone (RN-105)`. E-mail e nascimento não têm campo.
+- `mostra nome, telefone, e-mail, nascimento e altura`: `178` → `'1,78 m'`, sem altura → `'Não informada'`, `'+5549999999999'` → `'(49) 99999-9999'` e `'1995-05-10'` → `'10/05/1995'`, sem mudar de dia pelo fuso.
+- `edita só nome, telefone e altura (RN-105)`. E-mail e nascimento não têm campo.
 - `cancelar desfaz o que foi digitado`, e `erro da API mantém o que foi digitado`.
 - `o selo root só aparece para o root (RN-119)`.
 - `sair volta para Jogos, e Perfil pede login de novo`.

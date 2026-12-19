@@ -8,6 +8,8 @@ export interface Pessoa {
   telefone: string;
   /** AAAA-MM-DD. Não pode ser editada (RN-105). */
   dataDeNascimento: string;
+  /** Opcional (RN-120). */
+  alturaCm: number | null;
   versaoDosTermos: string;
   termosAceitosEm: Date;
 }
