@@ -215,7 +215,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
   - a vaga da reta final fica com quem aceitar primeiro (RN-45);
   - o "aprovar todos" (RN-62);
   - as ofertas em paralelo (RN-41).
-- **Uma partida confirmada por horário (RN-35 a RN-37):** a ação também trava a linha da pessoa, sempre nesta ordem: primeiro a pessoa, depois a partida, para evitar travamento entre duas ações. **[QUEM CONSTRÓI]** pode reforçar a regra com uma restrição no banco.
+- **Uma partida confirmada por horário (RN-35 a RN-37):** a ação também trava a linha da pessoa, sempre nesta ordem: primeiro a pessoa, depois a partida, para evitar travamento entre duas ações. Criar uma partida também trava a linha da pessoa, para dois envios ao mesmo tempo não repetirem a partida nem passarem do limite (RN-121). **[QUEM CONSTRÓI]** pode reforçar a regra com uma restrição no banco.
 - A tela que perdeu a corrida mostra quem decidiu e quando (RN-71 e RN-96).
 
 ### 5.9 Privacidade e LGPD
@@ -226,7 +226,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
   - nomes dos confirmados só para quem está logado (RN-06);
   - posição de cada confirmado só para quem está logado (RN-111);
   - histórico só para a própria pessoa e para os admins das partidas em que ela pede para entrar (RN-52);
-  - orientações só para os confirmados.
+  - orientações só para os confirmados e os admins (D-92).
 - **Exclusão da conta (RN-07 e RN-106):** o app apaga nome, e-mail, telefone, data de nascimento, altura, inscrições de notificação e sessões. As participações em partidas passadas continuam, sem o nome.
 - **Cópias do banco:** têm dados pessoais. Ficam criptografadas e são guardadas por 30 dias, então os dados de quem excluiu a conta somem das cópias em até 30 dias.
 - **Dados fora do Brasil:** a API e o banco ficam nos EUA, e os e-mails passam pelo Brevo. A política de privacidade (P-07) precisa dizer isso. Vale levar a pergunta ao advogado junto com a P-06.

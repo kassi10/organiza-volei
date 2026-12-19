@@ -75,7 +75,7 @@
 | Bloqueio conta toque | Sim, no vôlei de quadra e na areia | Sim ou não (RN-116). Não aparece no futevôlei |
 | Usa líbero | Sim, quando a partida pede posição | Sim ou não (RN-116) |
 | Outras regras | Não | Texto livre, visível para todos (RN-116) |
-| Local | Não | Nome da quadra e endereço. Pode ficar "a definir" (RN-57) |
+| Local | Não | Nome da quadra e endereço, que é opcional (D-93). Pode ficar "a definir" (RN-57) |
 | Cidade | Sim | No MVP, fixa em Chapecó |
 | Data e hora de início | Sim | Precisa ser no futuro |
 | Duração | Sim | Em minutos. **[DEFINIDO]** Padrão de 2 horas. Serve para saber se duas partidas acontecem no mesmo horário (RN-37) |
@@ -84,10 +84,16 @@
 | Mínimo de jogadores | Sim | Menor ou igual ao total de vagas. Na criação, vem sugerido (RN-117) |
 | Prazo para fechar | Sim | Antes do início da partida. Padrão de 24 horas antes do jogo. O organizador pode mudar. Partida criada em cima da hora: RN-59 |
 | Prazo para desistir | Sim | Padrão de 24 horas antes do jogo. O organizador pode mudar. Partida criada em cima da hora: RN-59 |
-| Orientações | Não | Texto livre: o que levar, onde estacionar, como pagar etc. Só os confirmados veem |
+| Orientações | Não | Texto livre: o que levar, onde estacionar, como pagar etc. Só os confirmados e os admins veem (D-92) |
 | Visibilidade | Sim | Pública (aparece na lista) ou privada (só pelo link) |
 
 - **RN-09 [DEFINIDO]** Modalidade, categoria e nível servem de filtro na busca. Uma partida com faixa de nível aparece no filtro de qualquer nível dentro da faixa.
+- **RN-121 [DEFINIDO]** Cada campo tem um limite, para pegar erro de digitação, e cada pessoa cria no máximo **20 partidas em 24 horas** (D-91):
+  - **duração:** de 30 minutos a 8 horas;
+  - **vagas:** de 2 a 40, com o mínimo a partir de 2;
+  - **data:** em até 1 ano;
+  - **preço:** até R$ 1.000;
+  - **textos:** nome da quadra até 80 letras, endereço até 200, outras regras até 500 e orientações até 1.000.
 - **RN-10 [DEFINIDO]** O preço é uma média informada pelo organizador. O pagamento acontece fora do app.
 - **RN-11 [DEFINIDO]** No MVP cada partida é única, sem recorrência. O modelo de dados deve permitir agrupar partidas numa série recorrente no futuro.
 - **RN-12 [DEFINIDO]** A partida pode ser **pública** ou **privada**. A privada não aparece na lista nem na busca: só chega nela quem recebe o link.

@@ -1,0 +1,85 @@
+export type Modalidade = 'quadra' | 'areia' | 'futevolei';
+export type Categoria = 'masculino' | 'feminino' | 'misto';
+export type Nivel = 'iniciante' | 'intermediario' | 'avancado';
+/** Um nível só tem o mesmo valor nos dois lados. Livre é null: aceita todos (RN-09). */
+export type FaixaDeNivel = { de: Nivel; ate: Nivel } | null;
+export type Formato = '2x2' | '4x4' | '5x5' | '6x6';
+export type JeitoDeJogar = 'rodizio' | 'levantador' | 'posicoes';
+export type Posicao =
+  'levantador' | 'resto' | 'ponteiro' | 'central' | 'oposto' | 'libero' | 'qualquer';
+export type SituacaoDaPartida = 'aberta' | 'confirmada' | 'aguardando' | 'encerrada';
+
+/** Em horas antes do jogo, ou com dia (AAAA-MM-DD) e hora (HH:MM) no relógio de Chapecó. */
+export type Prazo = { horasAntes: number } | { data: string; hora: string };
+
+/** O que o grupo combinou. Fica null o que não existe naquela modalidade e formato. */
+export interface OpcoesDoJogo {
+  modalidade: Modalidade;
+  formato: Formato;
+  jeitoDeJogar: JeitoDeJogar | null;
+  bloqueioContaToque: boolean | null;
+  usaLibero: boolean | null;
+}
+
+/** O que o organizador preencheu. Os textos opcionais vão vazios. */
+export interface NovaPartida extends OpcoesDoJogo {
+  /** UUID sorteado no celular. Repetir o envio com a mesma chave não cria outra partida. */
+  chave: string;
+  categoria: Categoria;
+  nivel: FaixaDeNivel;
+  outrasRegras: string;
+  /** AAAA-MM-DD, em Chapecó. */
+  data: string;
+  /** HH:MM, em Chapecó. */
+  hora: string;
+  duracaoMin: number;
+  /** null é local a definir (RN-57). */
+  local: { quadra: string; endereco: string } | null;
+  vagas: number;
+  minimo: number;
+  organizadorJoga: boolean;
+  posicoes: Posicao[];
+  prazoParaFechar: Prazo;
+  prazoParaDesistir: Prazo;
+  /** Como a pessoa digitou, em reais. */
+  preco: string;
+  orientacoes: string;
+  publica: boolean;
+}
+
+/** A partida como quem pediu pode ver. Os horários vêm em ISO 8601, em UTC. */
+export interface PartidaDaApi extends OpcoesDoJogo {
+  /** O fim do link: /p/codigo. */
+  codigo: string;
+  categoria: Categoria;
+  nivel: FaixaDeNivel;
+  outrasRegras: string | null;
+  inicio: string;
+  duracaoMin: number;
+  local: { quadra: string; endereco: string | null } | null;
+  vagas: number;
+  minimo: number;
+  quantosConfirmados: number;
+  vagasRestantes: number;
+  faltamParaOMinimo: number;
+  situacao: SituacaoDaPartida;
+  prazoParaFechar: string;
+  prazoParaDesistir: string;
+  precoCentavos: number | null;
+  publica: boolean;
+  souAdmin: boolean;
+  souConfirmado: boolean;
+  /** null sem login (RN-06). */
+  organizador: string | null;
+  /** null sem login (RN-06). */
+  confirmados: { nome: string; posicoes: Posicao[] }[] | null;
+  /** null se não há, ou se quem pediu não é confirmado nem admin. */
+  orientacoes: string | null;
+}
+
+export interface MinhasPartidas {
+  /** Da mais perto para a mais longe. */
+  proximas: PartidaDaApi[];
+  /** Da mais recente para a mais antiga. */
+  anteriores: PartidaDaApi[];
+}

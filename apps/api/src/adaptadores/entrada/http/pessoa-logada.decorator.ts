@@ -9,3 +9,9 @@ export const QuemEstaLogado = createParamDecorator((_: unknown, contexto: Execut
   }
   return pessoa;
 });
+
+/** A pessoa que o SessaoOpcionalGuard identificou, ou null sem login. */
+export const QuemEstaVendo = createParamDecorator(
+  (_: unknown, contexto: ExecutionContext) =>
+    contexto.switchToHttp().getRequest<RequisicaoComSessao>().pessoa ?? null,
+);

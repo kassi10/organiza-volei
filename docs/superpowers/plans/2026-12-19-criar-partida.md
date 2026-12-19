@@ -130,7 +130,7 @@ function lerTexto(texto: string, limite: number): string | null;                
 function instanteEmChapeco(data: string, hora: string): Date | null;                 // 'AAAA-MM-DD', 'HH:MM'
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `RN-115`: quadra aceita só 6x6 e 4x4; areia aceita os quatro; futevôlei aceita só 2x2 e 4x4.
 - `RN-113`: têm jeito de jogar a quadra (6x6 e 4x4) e a areia 5x5 e 6x6. Areia 2x2 e 4x4 e futevôlei não têm.
@@ -141,10 +141,10 @@ function instanteEmChapeco(data: string, hora: string): Date | null;            
 - `lerTexto`: tira espaços das pontas e mantém as quebras de linha. Só espaços → `null`. Acima do limite → `TEXTO_LONGO`.
 - `instanteEmChapeco`: `('2026-12-24', '20:00')` → `2026-12-24T23:00:00Z`. `('2026-12-24', '23:30')` → `2026-12-25T02:30:00Z`. `('2018-12-01', '20:00')`, quando havia horário de verão, → `22:00Z`. `'2026-02-30'`, `'24:00'` e `''` → `null`.
 
-- [ ] **Passo 2: rodar e ver falhar.** `npm test -w @voleka/api`
-- [ ] **Passo 3: implementar.** `instanteEmChapeco` descobre a diferença do fuso com `Intl.DateTimeFormat`, sem escrever `-03:00` no código.
-- [ ] **Passo 4: rodar e ver passar**, com `npm run arquitetura`.
-- [ ] **Passo 5: commit.** `Partida: opções do jogo, posições e horário de Chapecó`
+- [x] **Passo 2: rodar e ver falhar.** `npm test -w @voleka/api`
+- [x] **Passo 3: implementar.** `instanteEmChapeco` descobre a diferença do fuso com `Intl.DateTimeFormat`, sem escrever `-03:00` no código.
+- [x] **Passo 4: rodar e ver passar**, com `npm run arquitetura`.
+- [x] **Passo 5: commit.** `Partida: opções do jogo, posições e horário de Chapecó`
 
 ---
 
@@ -183,7 +183,7 @@ function faltamParaOMinimo(partida: Partida): number;   // RN-56
 function ehAdmin(partida: Partida, pessoaId: string): boolean;
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `RN-01: quem cria é o organizador`. `RN-60 e RN-23: se vai jogar, começa confirmado, ocupa uma vaga e conta para o mínimo`. Se não vai, a lista de confirmados começa vazia, e `posicoes` é ignorado.
 - `RN-109: quem vai jogar numa partida que pede posição precisa marcar`.
@@ -195,8 +195,8 @@ function ehAdmin(partida: Partida, pessoaId: string): boolean;
 - `RN-18: com o mínimo, a situação é confirmada`. Mínimo 2 e só o organizador → `aberta`. Prazo para fechar vencido sem o mínimo → `aguardando` (RN-16). No instante do início → `encerrada` (RN-17), mesmo com o mínimo.
 - `RN-56`: 12 vagas, mínimo 10 e 1 confirmado → restam 11 e faltam 9. Com o mínimo atingido, faltam 0.
 
-- [ ] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar.**
-- [ ] **Passo 5: commit.** `Partida: criação com todas as regras e situação calculada`
+- [x] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar.**
+- [x] **Passo 5: commit.** `Partida: criação com todas as regras e situação calculada`
 
 ---
 
@@ -223,7 +223,7 @@ interface Partidas {
 
 Tabela `partidas`: `codigo` único, `(organizador_id, chave)` único, `nivel_de` e `nivel_ate`, `inicio`, `prazo_para_fechar` e `prazo_para_desistir` em `timestamptz`, `preco_centavos`, `cidade`, e `CHECK (minimo <= vagas)`. Tabela `participacoes`: chave `(partida_id, pessoa_id)`, `situacao` (só `'confirmado'` por enquanto), `posicoes text[]` e `desde`. Índices por `organizador_id`, `participacoes.pessoa_id` e `inicio`. A série da RN-11 não precisa de coluna agora: entra depois como coluna opcional.
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `a partida volta do banco igual`, com todos os campos preenchidos e com todos os opcionais vazios.
 - `a mesma chave duas vezes ao mesmo tempo cria uma partida só`, sem deixar participação solta. Outra pessoa com a mesma chave cria a dela.
@@ -231,9 +231,9 @@ Tabela `partidas`: `codigo` único, `(organizador_id, chave)` único, `nivel_de`
 - `codigoDoLink` tem 10 caracteres do alfabeto, e 1.000 sorteios não repetem.
 - O teste de RLS que já existe passa com as tabelas novas.
 
-- [ ] **Passo 2: rodar e ver falhar.** `npm run test:integracao -w @voleka/api`
-- [ ] **Passo 3: implementar. Passo 4: rodar e ver passar.**
-- [ ] **Passo 5: commit.** `Partida: tabelas e repositório`
+- [x] **Passo 2: rodar e ver falhar.** `npm run test:integracao -w @voleka/api`
+- [x] **Passo 3: implementar. Passo 4: rodar e ver passar.**
+- [x] **Passo 5: commit.** `Partida: tabelas e repositório`
 
 ---
 
@@ -262,7 +262,7 @@ interface PartidaDaApi {
 }
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `sem login não cria (RN-02)` → 401. `com login cria e a resposta traz o código do link (RN-14)`.
 - `repetir a criação com a mesma chave devolve a mesma partida`, com 201 e o mesmo código, também quando as duas chegam ao mesmo tempo.
@@ -274,8 +274,8 @@ interface PartidaDaApi {
 - `/minhas-partidas`: próximas da mais perto para a mais longe, anteriores da mais recente para a mais antiga, no máximo 50 ao todo. A partida passa para anteriores quando o jogo **termina**, e não quando começa.
 - Corpo com tipo errado, modalidade desconhecida, opções incoerentes ou chave que não é UUID → 400, sem repetir o valor na mensagem nem no registro.
 
-- [ ] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, com lint e arquitetura.
-- [ ] **Passo 5: commit.** `Partida: criar, ver pelo link e listar as minhas`
+- [x] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, com lint e arquitetura.
+- [x] **Passo 5: commit.** `Partida: criar, ver pelo link e listar as minhas`
 
 ---
 
