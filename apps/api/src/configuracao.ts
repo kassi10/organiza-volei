@@ -13,6 +13,8 @@ export interface Configuracao {
   /** O mesmo Client ID do site. Não é segredo. */
   clienteDoGoogle: string;
   email: ConfiguracaoDeEmail;
+  /** O par VAPID. Sem ele, a API sobe, mas não manda notificação. */
+  chavesDeNotificacao: { publica: string; privada: string } | null;
 }
 
 export const CONFIGURACAO = Symbol('Configuracao');
@@ -31,6 +33,7 @@ export function carregarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
     emailsRoot: listaDeEmails(env.EMAILS_ROOT ?? ''),
     clienteDoGoogle: obrigatoria(env, 'GOOGLE_CLIENT_ID'),
     email: servicoDeEmail(env),
+    chavesDeNotificacao: chavesDeNotificacao(env),
   };
 }
 
@@ -43,6 +46,25 @@ function servicoDeEmail(env: NodeJS.ProcessEnv): ConfiguracaoDeEmail {
     chave: obrigatoria(env, 'BREVO_CHAVE'),
     remetente: obrigatoria(env, 'EMAIL_REMETENTE'),
   };
+}
+
+/** Os tamanhos são diferentes, e por isso uma no lugar da outra também é recusada. */
+function chavesDeNotificacao(env: NodeJS.ProcessEnv): Configuracao['chavesDeNotificacao'] {
+  if (!env.VAPID_PUBLICA && !env.VAPID_PRIVADA) {
+    return null;
+  }
+  return {
+    publica: chave(env, 'VAPID_PUBLICA', /^B[\w-]{86}$/),
+    privada: chave(env, 'VAPID_PRIVADA', /^[\w-]{43}$/),
+  };
+}
+
+function chave(env: NodeJS.ProcessEnv, nome: string, formato: RegExp): string {
+  const valor = obrigatoria(env, nome);
+  if (!formato.test(valor)) {
+    throw new Error(`Configuração inválida: ${nome} não é uma chave`);
+  }
+  return valor;
 }
 
 function listaDeEmails(texto: string): string[] {

@@ -1,6 +1,9 @@
 import { AgendaFalsa } from '../../../test/fakes/agenda-falsa.js';
 import { EmailFalso } from '../../../test/fakes/email-falso.js';
 import { EmailsDeAvisoEmMemoria } from '../../../test/fakes/emails-de-aviso-em-memoria.js';
+import { inscricaoDeTeste } from '../../../test/fakes/inscricao-de-teste.js';
+import { InscricoesEmMemoria } from '../../../test/fakes/inscricoes-em-memoria.js';
+import { NotificacoesFalsas } from '../../../test/fakes/notificacoes-falsas.js';
 import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
@@ -10,12 +13,14 @@ import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import type { Partida } from '../../dominio/partida/partida.js';
+import type { ExecutorDeTarefa } from '../portas/executor-de-tarefa.js';
 import { MinhaParticipacao } from '../participacao/minha-participacao.js';
 import { PedidosDaPartida } from '../participacao/pedidos-da-partida.js';
 import { Avisos } from './avisos.js';
 import { AvisosDosPedidos } from './avisos-dos-pedidos.js';
 import { AvisarDosPedidos } from './avisar-dos-pedidos.js';
 import { EnviarEmailDeAviso } from './enviar-email-de-aviso.js';
+import { EnviarNotificacaoDeAviso } from './enviar-notificacao-de-aviso.js';
 import { LembrarDosPedidos } from './lembrar-dos-pedidos.js';
 import { MontarAviso } from './montar-aviso.js';
 
@@ -31,9 +36,11 @@ describe('Avisos', () => {
   let participacoes: ParticipacoesEmMemoria;
   let envio: EmailFalso;
   let emails: EmailsDeAvisoEmMemoria;
+  let inscricoes: InscricoesEmMemoria;
+  let notificacoes: NotificacoesFalsas;
   let minha: MinhaParticipacao;
   let pedidos: PedidosDaPartida;
-  let executores: (AvisarDosPedidos | LembrarDosPedidos | EnviarEmailDeAviso)[];
+  let executores: ExecutorDeTarefa[];
 
   beforeEach(async () => {
     relogio = new RelogioFalso('2026-12-19T12:00:00Z'); // 9h em Chapecó.
@@ -49,7 +56,9 @@ describe('Avisos', () => {
     }
     await criar({ vagas: 3, minimo: 3 });
 
-    const avisos = new Avisos(agenda);
+    inscricoes = new InscricoesEmMemoria();
+    notificacoes = new NotificacoesFalsas();
+    const avisos = new Avisos({ agenda, inscricoes, comNotificacao: true });
     const deps = { agenda, partidas, participacoes, pessoas, avisos, relogio };
     const avisosDosPedidos = new AvisosDosPedidos(deps);
     const transacao = new TransacaoFalsa();
@@ -64,6 +73,11 @@ describe('Avisos', () => {
         emails,
         montarAviso: new MontarAviso(deps),
         origemDoSite: 'https://voleka.exemplo',
+      }),
+      new EnviarNotificacaoDeAviso({
+        inscricoes,
+        envio: notificacoes,
+        montarAviso: new MontarAviso(deps),
       }),
     ];
   });
@@ -132,12 +146,15 @@ describe('Avisos', () => {
     });
 
     it('as tarefas não guardam nome, e-mail, telefone nem mensagem', async () => {
+      await inscricoes.guardar(BIA, inscricaoDeTeste(), relogio.agora());
       await minha.pedir(BIA, CODIGO, PEDIDO);
       await pedidos.recusar(ANA, CODIGO, BIA, 'nivel');
       expect(agenda.tarefas.length).toBeGreaterThan(2);
       for (const { dados } of agenda.tarefas) {
         expect(
-          Object.keys(dados!).filter((campo) => !['codigo', 'pessoaId', 'aviso'].includes(campo)),
+          Object.keys(dados!).filter(
+            (campo) => !['codigo', 'pessoaId', 'aviso', 'inscricaoId'].includes(campo),
+          ),
         ).toEqual([]);
         expect(JSON.stringify(dados)).not.toMatch(/Bia|@|9999|Bruno/);
       }
@@ -279,6 +296,96 @@ describe('Avisos', () => {
       expect(texto.match(/\/p\/\w+/g)).toEqual(['/p/primeira22', '/p/segunda222', '/p/terceira22']);
       expect(texto).toContain('Vôlei de areia, às 8h, 1 vaga');
       expect(texto).toContain('Vôlei de quadra, às 19h30, 11 vagas');
+    });
+  });
+
+  describe('a notificação nos aparelhos', () => {
+    const inscrever = (pessoaId: string, aparelho: string) =>
+      inscricoes.guardar(pessoaId, inscricaoDeTeste(aparelho), relogio.agora());
+    const avisados = () => notificacoes.enviadas.map(({ endereco }) => endereco.split('/').at(-1));
+    const recusarBia = async () => {
+      await participacoes.salvar([participacaoDeTeste({ pessoaId: BIA })]);
+      await pedidos.recusar(ANA, CODIGO, BIA, 'nivel');
+    };
+
+    it('sai em cada aparelho da pessoa, com texto curto, e vale até o jogo', async () => {
+      await inscrever(ANA, 'da-ana');
+      await inscrever(BIA, 'celular');
+      await inscrever(BIA, 'computador');
+      await minha.pedir(BIA, CODIGO, PEDIDO);
+      await pedidos.aprovar(ANA, CODIGO, [BIA]);
+      relogio.definir('2026-12-24T22:00:00Z');
+      await passarAte();
+
+      expect(avisados()).toHaveLength(2);
+      expect(new Set(avisados())).toEqual(new Set(['celular', 'computador']));
+      expect(notificacoes.enviadas[0].notificacao).toEqual({
+        titulo: 'Sua vaga está confirmada',
+        texto: 'Vôlei de quadra, qui 24/12 às 20h',
+        rota: `/p/${CODIGO}`,
+        etiqueta: `${CODIGO}-confirmado`,
+        validaPorSegundos: 3600,
+      });
+    });
+
+    it('nunca espera mais de 7 dias no serviço do navegador', async () => {
+      await criar({ id: 'longe', codigo: 'longe22222', inicio: new Date('2027-03-01T23:00:00Z') });
+      await inscrever(ANA, 'da-ana');
+      await minha.pedir(BIA, 'longe22222', PEDIDO);
+      await passarAte();
+      expect(notificacoes.enviadas[0].notificacao.validaPorSegundos).toBe(7 * 24 * 60 * 60);
+    });
+
+    it('o aparelho que passou para outra pessoa não recebe o aviso da anterior', async () => {
+      await inscrever(BIA, 'celular');
+      await recusarBia();
+      await inscrever(CAIO, 'celular');
+      await passarAte();
+      expect(avisados()).toEqual([]);
+    });
+
+    it('o aparelho que não existe mais é esquecido, sem erro', async () => {
+      await inscrever(BIA, 'celular');
+      notificacoes.responder = () => 'sumiu';
+      await recusarBia();
+      await passarAte();
+      expect(inscricoes.todas).toEqual([]);
+    });
+
+    it('um aparelho com erro não faz o outro receber duas vezes', async () => {
+      await inscrever(BIA, 'quebrado');
+      await inscrever(BIA, 'bom');
+      await recusarBia();
+      notificacoes.responder = (endereco) => {
+        if (endereco.endsWith('quebrado')) {
+          throw new Error('O serviço de notificação respondeu 500');
+        }
+        return 'entregue';
+      };
+      const tarefas = agenda.tarefas.filter(({ tipo }) => tipo === 'enviar-notificacao-de-aviso');
+      expect(tarefas).toHaveLength(2);
+      const executor = executores.find(({ tipo }) => tipo === 'enviar-notificacao-de-aviso')!;
+      const desfechos = await Promise.allSettled(
+        tarefas.map(({ dados }) => executor.executar(dados!, relogio.agora())),
+      );
+      expect(desfechos.map(({ status }) => status)).toEqual(['rejected', 'fulfilled']);
+      expect(avisados()).toEqual(['bom']);
+    });
+
+    it('sem as chaves no servidor, só o e-mail é agendado', async () => {
+      await inscrever(BIA, 'celular');
+      const avisos = new Avisos({ agenda, inscricoes, comNotificacao: false });
+      await avisos.avisar([BIA], { tipo: 'confirmado', codigo: CODIGO }, relogio.agora());
+      expect(agenda.tarefas.map(({ tipo }) => tipo)).toEqual(['enviar-email-de-aviso']);
+    });
+
+    it('sai mesmo com o limite de e-mails cheio (D-100)', async () => {
+      emails.enviadosEm = Array.from({ length: 100 }, () => relogio.agora());
+      await inscrever(BIA, 'celular');
+      await recusarBia();
+      await passarAte();
+      expect(recebidos()).toEqual([]);
+      expect(avisados()).toEqual(['celular']);
     });
   });
 

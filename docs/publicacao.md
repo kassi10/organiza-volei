@@ -24,6 +24,9 @@ Nenhum deles pede cartão. Se algum pedir, pare: o caso volta para o dono do pro
 | `RELOGIO_SEGREDO` | Segredo entre o banco e a API | `openssl rand -hex 32`. O mesmo valor vai para o Vault do Supabase |
 | `HEALTHCHECKS_URL` | Endereço de ping | healthchecks.io |
 | `ORIGEM_DO_SITE` | Único site que pode chamar a API pelo navegador | `https://voleka.pages.dev` |
+| `VAPID_PUBLICA` e `VAPID_PRIVADA` | O par de chaves das notificações no celular. Opcionais: sem elas, os avisos vão só por e-mail. Com só uma, a API não sobe | `npx web-push generate-vapid-keys`, na pasta do projeto. A privada é secreta |
+
+**Não troque o par VAPID depois de publicar.** Cada celular se inscreve com a chave pública, e um par novo silencia todos até cada pessoa abrir o site de novo.
 
 **O `DATABASE_URL` precisa terminar com `?uselibpqcompat=true&sslmode=require`.** Sem isso, a API conecta no banco sem criptografia, e os dados passam abertos pela internet. Só com `sslmode=require` a conexão falha, porque o certificado do Supabase não é assinado por uma autoridade pública.
 

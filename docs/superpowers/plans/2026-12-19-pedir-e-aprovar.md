@@ -230,15 +230,15 @@ interface PedidosDaPartida {
 
 **Rotas:** `GET /avisos/chave` → `{ chave: string | null }`; com login, `POST /avisos/inscricao` `{endereco, p256dh, auth}` e `DELETE /avisos/inscricao` `{endereco}`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Inscrever o mesmo aparelho com outra pessoa troca o dono. Uma pessoa não apaga a inscrição de outra.
   - Endereço fora da lista dos navegadores, com `http`, com porta ou com usuário na URL: 400. No máximo 10 aparelhos por pessoa, e o mais antigo sai.
   - 404 ou 410 do serviço apaga a inscrição, sem erro. 500 tenta de novo.
   - Um aparelho que falha não faz o outro receber duas vezes: uma tarefa por aparelho.
   - Sem as chaves VAPID, `chave` é `null` e nenhuma tarefa de notificação é criada. Só uma das duas: a API não sobe.
   - O conteúdo segue o formato do service worker do Angular, e o toque abre a página da partida ou os pedidos.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5: commit** `Avisos: notificação do site`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5: commit** `Avisos: notificação do site`
 
 ### Tarefa 7: Site: pedir e responder
 

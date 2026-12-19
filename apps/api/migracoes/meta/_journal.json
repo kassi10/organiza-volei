@@ -43,6 +43,13 @@
       "when": 1797714956972,
       "tag": "0005_avisos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797715395248,
+      "tag": "0006_inscricoes_de_aviso",
+      "breakpoints": true
     }
   ]
 }

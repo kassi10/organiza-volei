@@ -5,6 +5,7 @@ import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { FilaPostgres } from '../adaptadores/saida/postgres/fila-postgres.js';
 import { AvisarDosPedidos } from '../aplicacao/avisos/avisar-dos-pedidos.js';
 import { EnviarEmailDeAviso } from '../aplicacao/avisos/enviar-email-de-aviso.js';
+import { EnviarNotificacaoDeAviso } from '../aplicacao/avisos/enviar-notificacao-de-aviso.js';
 import { LembrarDosPedidos } from '../aplicacao/avisos/lembrar-dos-pedidos.js';
 import { EsquecerCodigo } from '../aplicacao/login/esquecer-codigo.js';
 import {
@@ -41,7 +42,13 @@ import { LoginModule } from './login.module.js';
     {
       // Cada funcionalidade acrescenta aqui os executores das suas tarefas agendadas.
       provide: EXECUTORES_DE_TAREFA,
-      inject: [EsquecerCodigo, AvisarDosPedidos, LembrarDosPedidos, EnviarEmailDeAviso],
+      inject: [
+        EsquecerCodigo,
+        AvisarDosPedidos,
+        LembrarDosPedidos,
+        EnviarEmailDeAviso,
+        EnviarNotificacaoDeAviso,
+      ],
       useFactory: (...executores: ExecutorDeTarefa[]) => executores,
     },
     {

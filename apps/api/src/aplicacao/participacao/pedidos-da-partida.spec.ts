@@ -1,4 +1,5 @@
 import { AgendaFalsa } from '../../../test/fakes/agenda-falsa.js';
+import { InscricoesEmMemoria } from '../../../test/fakes/inscricoes-em-memoria.js';
 import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
@@ -44,7 +45,11 @@ describe('PedidosDaPartida', () => {
       participacoes,
       pessoas,
       transacao: new TransacaoFalsa(),
-      avisos: new Avisos(new AgendaFalsa()),
+      avisos: new Avisos({
+        agenda: new AgendaFalsa(),
+        inscricoes: new InscricoesEmMemoria(),
+        comNotificacao: true,
+      }),
     });
   });
 

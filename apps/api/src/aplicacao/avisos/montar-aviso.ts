@@ -19,11 +19,17 @@ interface Link {
 
 /** O aviso pronto, igual para o e-mail e para a notificação. */
 export interface ConteudoDoAviso {
+  /** Inteiro, para o assunto do e-mail. */
+  assunto: string;
+  /** Curto, para caber na notificação, onde o jogo vai na linha de baixo. */
   titulo: string;
+  jogo: string;
   paragrafos: string[];
   /** Outros jogos para quem foi recusado (RN-69). */
   jogos: Link[];
   botao: Link;
+  /** Quando o jogo começa, o aviso deixa de servir. */
+  valeAte: Date;
 }
 
 interface Dependencias {
@@ -59,43 +65,42 @@ export class MontarAviso {
       return null;
     }
     const jogo = `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
-    const botao = { texto: 'Ver a partida', rota: `/p/${codigo}` };
+    const montar = (titulo: string, resto: Partial<ConteudoDoAviso>): ConteudoDoAviso => ({
+      assunto: `${titulo}: ${jogo}`,
+      titulo,
+      jogo,
+      paragrafos: [],
+      jogos: [],
+      botao: { texto: 'Ver a partida', rota: `/p/${codigo}` },
+      valeAte: partida.inicio,
+      ...resto,
+    });
     switch (tipo) {
       case 'confirmado':
-        return {
-          titulo: `Sua vaga está confirmada: ${jogo}`,
+        return montar('Sua vaga está confirmada', {
           paragrafos: [localDa(partida), 'As orientações do jogo estão na página da partida.'],
-          jogos: [],
-          botao,
-        };
+        });
       case 'espera':
-        return {
-          titulo: `Você está na lista de espera: ${jogo}`,
+        return montar('Você está na lista de espera', {
           paragrafos: [
             'Seu pedido foi aprovado, mas a partida está lotada. Seu lugar na fila está na página da partida.',
           ],
-          jogos: [],
-          botao,
-        };
+        });
       case 'partida-confirmada':
         return situacaoDa(partida, agora) === 'confirmada'
-          ? {
-              titulo: `Jogo confirmado: ${jogo}`,
+          ? montar('Jogo confirmado', {
               paragrafos: [
                 `Já são ${contar(partida.confirmados.length, 'confirmado', 'confirmados')}, e o mínimo foi atingido.`,
                 localDa(partida),
               ],
-              jogos: [],
-              botao,
-            }
+            })
           : null;
       case 'recusado':
-        return {
-          titulo: `Seu pedido não foi aceito: ${jogo}`,
+        return montar('Seu pedido não foi aceito', {
           paragrafos: minha.motivo ? [`Motivo: ${MOTIVO[minha.motivo]}.`] : [],
           jogos: await this.outrosJogos(pessoaId, partida, agora),
           botao: { texto: 'Ver jogos', rota: '/jogos' },
-        };
+        });
     }
   }
 
@@ -104,11 +109,16 @@ export class MontarAviso {
     if (quantos === 0) {
       return null;
     }
+    const titulo = `${contar(quantos, 'pedido', 'pedidos')} esperando resposta`;
+    const jogo = jogoDoDia(partida);
     return {
-      titulo: `${contar(quantos, 'pedido', 'pedidos')} esperando resposta em ${jogoDoDia(partida)}`,
+      assunto: `${titulo} em ${jogo}`,
+      titulo,
+      jogo,
       paragrafos: ['Quem pediu está esperando para saber se vai jogar.'],
       jogos: [],
       botao: { texto: 'Ver os pedidos', rota: `/p/${partida.codigo}/pedidos` },
+      valeAte: partida.inicio,
     };
   }
 
