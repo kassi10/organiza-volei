@@ -16,7 +16,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "arquitetura": "depcruise src --config .dependency-cruiser.cjs",
     "test:integracao": "TZ=America/Sao_Paulo vitest run --config ./vitest.config.integracao.ts",
-    "migracao:gerar": "drizzle-kit generate"
+    "migracao:gerar": "drizzle-kit generate",
+    "migracao:aplicar": "nest build && node --env-file=.env dist/adaptadores/saida/postgres/migrar-e-sair.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
