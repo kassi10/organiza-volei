@@ -1,0 +1,465 @@
+import { Location } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import type { NovaPartida } from '@voleka/contratos';
+import { abrir, type TelaAberta } from '../../testes/abrir';
+import { partidaDeTeste } from '../../testes/partida-de-teste';
+
+const ROTA = '/partidas/nova';
+
+describe('Criar partida', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('vk.token', '"token"');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-19T12:00:00Z'));
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  const titulo = (tela: TelaAberta) => tela.elemento.querySelector('h1')!.textContent;
+  const texto = (tela: TelaAberta) => tela.elemento.textContent!.replace(/\s+/g, ' ');
+
+  async function preencherJogo(tela: TelaAberta): Promise<void> {
+    await tela.escolher('modalidade', 'Quadra');
+    await tela.escolher('categoria', 'Misto');
+    await tela.escolher('nivel', 'Intermediário', 'Avançado');
+    await tela.escolher('jeitoDeJogar', 'Posições definidas');
+  }
+
+  async function preencherQuando(tela: TelaAberta): Promise<void> {
+    await tela.digitar('data', '2026-12-24');
+    await tela.digitar('hora', '20:00');
+    await tela.escolher('temQuadra', 'Sim');
+    await tela.digitar('quadra', 'Arena Exemplo');
+  }
+
+  /** Abre e preenche o necessário, até chegar no passo pedido. */
+  async function abrirNoPasso(passo: number): Promise<TelaAberta> {
+    const tela = await abrir(ROTA);
+    if (passo > 1) {
+      await preencherJogo(tela);
+      await tela.enviar();
+    }
+    if (passo > 2) {
+      await preencherQuando(tela);
+      await tela.enviar();
+    }
+    if (passo > 3) {
+      await tela.escolher('posicoes', 'Ponteiro');
+      await tela.enviar();
+    }
+    return tela;
+  }
+
+  it('do começo ao fim, manda a partida inteira e abre a página dela', async () => {
+    const tela = await abrirNoPasso(4);
+    expect(titulo(tela)).toBe('Detalhes e revisão');
+
+    await tela.enviar();
+    const pedido = tela.chamada('/partidas');
+    expect(tela.botao('Criar partida').disabled).toBe(true);
+    expect(pedido.request.body).toEqual({
+      chave: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      modalidade: 'quadra',
+      categoria: 'misto',
+      nivel: { de: 'intermediario', ate: 'avancado' },
+      formato: '6x6',
+      jeitoDeJogar: 'posicoes',
+      bloqueioContaToque: false,
+      usaLibero: false,
+      outrasRegras: '',
+      data: '2026-12-24',
+      hora: '20:00',
+      duracaoMin: 120,
+      local: { quadra: 'Arena Exemplo', endereco: '' },
+      vagas: 12,
+      minimo: 10,
+      organizadorJoga: true,
+      posicoes: ['ponteiro'],
+      prazoParaFechar: { horasAntes: 24 },
+      prazoParaDesistir: { horasAntes: 24 },
+      preco: '',
+      orientacoes: '',
+      publica: true,
+    } satisfies NovaPartida);
+
+    pedido.flush(partidaDeTeste());
+    await tela.pronta();
+    expect(tela.router.url).toBe('/p/abcde23456');
+  });
+
+  it('depois de criada, o botão voltar não passa pelo formulário, e a próxima começa vazia', async () => {
+    const tela = await abrir('/jogos');
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    await preencherJogo(tela);
+    await tela.enviar();
+    await preencherQuando(tela);
+    await tela.enviar();
+    await tela.escolher('posicoes', 'Ponteiro');
+    await tela.enviar();
+    await tela.enviar();
+    const primeira = tela.chamada('/partidas');
+    const { chave } = primeira.request.body as NovaPartida;
+    primeira.flush(partidaDeTeste());
+    await tela.pronta();
+    expect(tela.router.url).toBe('/p/abcde23456');
+
+    TestBed.inject(Location).back();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/jogos');
+
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    expect(tela.opcoes('modalidade', '[aria-pressed=true]')).toEqual([]);
+    expect(localStorage.getItem('vk.rascunho') ?? '').not.toContain(chave);
+  });
+
+  it('sem login, pede para entrar e depois volta para cá (RN-02)', async () => {
+    localStorage.clear();
+    const tela = await abrir(ROTA);
+
+    expect(tela.router.url).toBe('/entrar');
+    expect(localStorage.getItem('vk.acao')).toContain(ROTA);
+  });
+
+  describe('passo 1: o jogo', () => {
+    it('o que depende da modalidade só aparece quando ela pede (RN-113, RN-115 e RN-116)', async () => {
+      const tela = await abrir(ROTA);
+      const marcada = (grupo: string) => tela.opcoes(grupo, '[aria-pressed=true]');
+      expect(tela.campo('formato')).toBeNull();
+      expect(tela.campo('jeitoDeJogar')).toBeNull();
+
+      await tela.escolher('modalidade', 'Quadra');
+      expect(tela.opcoes('formato')).toEqual(['6x6', '4x4']);
+      expect(marcada('formato')).toEqual(['6x6']);
+      expect(marcada('jeitoDeJogar')).toEqual([]);
+      expect(marcada('bloqueioContaToque')).toEqual(['Não']);
+      expect(tela.campo('usaLibero')).toBeNull();
+
+      await tela.escolher('jeitoDeJogar', 'Levantador definido');
+      expect(marcada('usaLibero')).toEqual(['Não']);
+
+      await tela.escolher('modalidade', 'Areia');
+      expect(tela.opcoes('formato')).toEqual(['2x2', '4x4', '5x5', '6x6']);
+      expect(marcada('formato')).toEqual(['2x2']);
+      expect(tela.campo('jeitoDeJogar')).toBeNull();
+      expect(marcada('bloqueioContaToque')).toEqual(['Sim']);
+
+      await tela.escolher('formato', '5x5');
+      expect(marcada('jeitoDeJogar')).toEqual([]);
+
+      await tela.escolher('modalidade', 'Futevôlei');
+      expect(tela.opcoes('formato')).toEqual(['2x2', '4x4']);
+      expect(tela.campo('jeitoDeJogar')).toBeNull();
+      expect(tela.campo('bloqueioContaToque')).toBeNull();
+    });
+
+    it('continuar com algo faltando mostra o primeiro campo que falta, com o foco nele', async () => {
+      const tela = await abrir(ROTA);
+
+      await tela.enviar();
+      expect(titulo(tela)).toBe('O jogo');
+      expect(document.activeElement?.id).toBe('modalidade');
+      expect(tela.elemento.querySelectorAll('vk-erro')).toHaveLength(1);
+      expect(tela.campo('modalidade-erro').textContent).toContain('Escolha uma opção.');
+
+      await tela.escolher('modalidade', 'Quadra');
+      expect(tela.elemento.querySelector('vk-erro')).toBeNull();
+      await tela.escolher('categoria', 'Misto');
+      await tela.escolher('nivel', 'Livre');
+      await tela.enviar();
+      expect(document.activeElement?.id).toBe('jeitoDeJogar');
+    });
+  });
+
+  describe('passo 2: quando e onde', () => {
+    it.each([
+      ['sem data', '', '20:00', 'Confira a data e a hora do jogo.'],
+      ['no passado', '2026-12-19', '08:59', 'Esse horário já passou. Escolha outro.'],
+    ])('%s, não avança', async (_nome, data, hora, mensagem) => {
+      const tela = await abrirNoPasso(2);
+      await tela.digitar('data', data);
+      await tela.digitar('hora', hora);
+      await tela.escolher('temQuadra', 'Não');
+
+      await tela.enviar();
+
+      expect(titulo(tela)).toBe('Quando e onde');
+      expect(texto(tela)).toContain(mensagem);
+      expect(document.activeElement?.id).toBe('data');
+    });
+
+    it('sem quadra, não pede o nome dela, e a partida fica com local a definir (RN-57)', async () => {
+      const tela = await abrirNoPasso(2);
+      await preencherQuando(tela);
+      await tela.digitar('quadra', ' ');
+      await tela.enviar();
+      expect(texto(tela)).toContain('Escreva o nome da quadra.');
+
+      await tela.escolher('temQuadra', 'Não');
+      expect(tela.campo('quadra')).toBeNull();
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Vagas e prazos');
+    });
+
+    it('outra duração, em minutos', async () => {
+      const tela = await abrirNoPasso(2);
+      await preencherQuando(tela);
+      await tela.escolher('duracao', 'Outra');
+      await tela.enviar();
+      expect(texto(tela)).toContain('A duração vai de 30 minutos a 8 horas.');
+
+      await tela.digitar('minutos', '150');
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(localStorage.getItem('vk.rascunho')).toContain('"duracaoMin":150');
+    });
+  });
+
+  describe('passo 3: vagas e prazos', () => {
+    const voltarAoJogo = async (tela: TelaAberta) => {
+      await tela.router.navigateByUrl(`${ROTA}?passo=1`);
+      await tela.pronta();
+    };
+    const avancar = async (tela: TelaAberta, vezes: number) => {
+      for (let i = 0; i < vezes; i++) {
+        await tela.enviar();
+      }
+    };
+
+    it('mudar o formato atualiza as vagas e o mínimo', async () => {
+      const tela = await abrirNoPasso(3);
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['12', '10']);
+
+      await voltarAoJogo(tela);
+      await tela.escolher('formato', '4x4');
+      await avancar(tela, 2);
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['8', '6']);
+    });
+
+    it('mudar o formato não mexe no número que a pessoa escolheu', async () => {
+      const tela = await abrirNoPasso(3);
+      tela.elemento.querySelector<HTMLElement>('[aria-label="Aumentar total de vagas"]')!.click();
+      await tela.pronta();
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['13', '11']);
+
+      await voltarAoJogo(tela);
+      await tela.escolher('formato', '4x4');
+      await avancar(tela, 2);
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['13', '11']);
+    });
+
+    it('o mínimo nunca passa das vagas, e um número fora do limite não entra', async () => {
+      const tela = await abrirNoPasso(3);
+      await tela.digitar('minimo', '12');
+      await tela.digitar('vagas', '6');
+      expect(tela.campo('minimo').value).toBe('6');
+
+      await tela.digitar('vagas', '99');
+      tela.campo('vagas').dispatchEvent(new Event('change'));
+      expect(tela.campo('vagas').value).toBe('6');
+    });
+
+    it('quem vai jogar marca a posição, e quem não vai não vê a pergunta (RN-109)', async () => {
+      const tela = await abrirNoPasso(3);
+      expect(tela.opcoes('posicoes')).toEqual([
+        'Levantador',
+        'Ponteiro',
+        'Central',
+        'Oposto',
+        'Jogo em qualquer',
+      ]);
+      await tela.enviar();
+      expect(texto(tela)).toContain('Marque sua posição, ou só "Jogo em qualquer".');
+
+      await tela.escolher('organizadorJoga', 'Não');
+      expect(tela.campo('posicoes')).toBeNull();
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+    });
+
+    it('a pergunta do prazo muda com a quadra (D-24)', async () => {
+      const tela = await abrirNoPasso(3);
+      expect(texto(tela)).toContain('Até quando você precisa decidir se mantém a quadra?');
+      expect(texto(tela)).toContain(
+        'Escolha um horário antes do limite para cancelar a quadra sem pagar.',
+      );
+
+      await tela.router.navigateByUrl(`${ROTA}?passo=2`);
+      await tela.pronta();
+      await tela.escolher('temQuadra', 'Não');
+      await tela.enviar();
+      expect(texto(tela)).toContain('Até quando você precisa saber se o time fecha?');
+      expect(texto(tela)).toContain('Deixe tempo para reservar a quadra depois que o time fechar.');
+    });
+
+    it('as opções de prazo que já passaram ficam desligadas', async () => {
+      const tela = await abrirNoPasso(2);
+      await preencherQuando(tela);
+      await tela.digitar('data', '2026-12-19');
+      await tela.digitar('hora', '20:00');
+      await tela.enviar();
+
+      expect(tela.opcoes('prazoParaFechar', ':disabled')).toEqual(['12h', '24h', '48h']);
+      expect(tela.opcoes('prazoParaFechar', '[aria-pressed=true]')).toEqual(['2h antes']);
+    });
+
+    it('em cima da hora, a pessoa escolhe o prazo (RN-59)', async () => {
+      const tela = await abrirNoPasso(2);
+      await preencherQuando(tela);
+      await tela.digitar('data', '2026-12-19');
+      await tela.digitar('hora', '10:30');
+      await tela.enviar();
+      await tela.escolher('posicoes', 'Central');
+
+      await tela.enviar();
+      expect(document.activeElement?.id).toBe('prazoParaFechar');
+      expect(texto(tela)).toContain('Escolha uma opção.');
+
+      for (const prazo of ['prazoParaFechar', 'prazoParaDesistir']) {
+        await tela.escolher(prazo, 'Outro horário');
+        await tela.digitar(`${prazo}-data`, '2026-12-19');
+        await tela.digitar(`${prazo}-hora`, '10:30');
+      }
+      await tela.enviar();
+      expect(texto(tela)).toContain('Esse prazo precisa ficar entre agora e o início do jogo.');
+
+      await tela.digitar('prazoParaFechar-hora', '10:00');
+      await tela.digitar('prazoParaDesistir-hora', '10:00');
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+      expect(texto(tela)).toContain('Fechar o time até sáb, 19/12, às 10h');
+    });
+  });
+
+  describe('passo 4: detalhes e revisão', () => {
+    it('resume tudo, e Alterar volta ao passo', async () => {
+      const tela = await abrirNoPasso(4);
+
+      expect(texto(tela)).toContain('Vôlei de quadra, 6x6');
+      expect(texto(tela)).toContain('Misto, intermediário a avançado');
+      expect(texto(tela)).toContain('Posições definidas. Bloqueio não conta toque. Sem líbero.');
+      expect(texto(tela)).toContain('qui, 24/12, 20h às 22h');
+      expect(texto(tela)).toContain('Arena Exemplo');
+      expect(texto(tela)).toContain('12 vagas, mínimo de 10. Você joga.');
+      expect(texto(tela)).toContain('Fechar o time até qua, 23/12, às 20h');
+
+      tela.elemento.querySelector<HTMLElement>('[aria-label="Alterar quando e onde"]')!.click();
+      await tela.pronta();
+      expect(titulo(tela)).toBe('Quando e onde');
+      expect(tela.campo('quadra').value).toBe('Arena Exemplo');
+    });
+
+    it('mudar a modalidade tira da partida o que não existe mais', async () => {
+      const tela = await abrirNoPasso(4);
+      await tela.router.navigateByUrl(`${ROTA}?passo=1`);
+      await tela.pronta();
+      await tela.escolher('modalidade', 'Futevôlei');
+      await tela.enviar();
+      await tela.enviar();
+      await tela.enviar();
+      await tela.enviar();
+
+      expect(tela.chamada('/partidas').request.body).toMatchObject({
+        modalidade: 'futevolei',
+        formato: '2x2',
+        jeitoDeJogar: null,
+        bloqueioContaToque: null,
+        usaLibero: null,
+        posicoes: [],
+        vagas: 4,
+        minimo: 4,
+      });
+    });
+
+    it('o erro da API leva ao passo do campo, sem perder o resto', async () => {
+      const tela = await abrirNoPasso(4);
+      await tela.digitar('preco', '25');
+      await tela.enviar();
+
+      await tela.recusar('/partidas', 'DATA_LONGE', 'Escolha uma data em até 1 ano.');
+
+      expect(titulo(tela)).toBe('Quando e onde');
+      expect(texto(tela)).toContain('Escolha uma data em até 1 ano.');
+      expect(document.activeElement?.id).toBe('data');
+      await tela.digitar('data', '2026-12-23');
+      await tela.enviar();
+      expect(texto(tela)).not.toContain('Escolha uma data em até 1 ano.');
+      await tela.enviar();
+      expect(tela.campo('preco').value).toBe('25');
+    });
+
+    it('o prazo que venceu enquanto a pessoa revisava volta ao passo 3, já com outra sugestão', async () => {
+      const tela = await abrirNoPasso(4);
+      vi.setSystemTime(new Date('2026-12-24T12:00:00Z'));
+      await tela.enviar();
+
+      await tela.recusar('/partidas', 'PRAZO_PARA_FECHAR_INVALIDO', 'Esse prazo precisa ficar.');
+
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(texto(tela)).toContain('Esse prazo precisa ficar.');
+      expect(tela.opcoes('prazoParaFechar', '[aria-pressed=true]')).toEqual(['2h antes']);
+    });
+
+    it('sem conexão, tocar de novo manda a mesma chave', async () => {
+      const tela = await abrirNoPasso(4);
+      await tela.enviar();
+      const primeira = tela.chamada('/partidas');
+      primeira.error(new ProgressEvent('error'));
+      await tela.pronta();
+      expect(texto(tela)).toContain('Sem conexão. Tente de novo.');
+
+      await tela.enviar();
+      const segunda = tela.chamada('/partidas');
+      expect(segunda.request.body).toEqual(primeira.request.body);
+    });
+  });
+
+  describe('rascunho', () => {
+    it('recarregar a página mantém o passo e o que foi preenchido', async () => {
+      await abrirNoPasso(3);
+      TestBed.resetTestingModule();
+
+      const tela = await abrir(`${ROTA}?passo=3`);
+
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      await tela.escolher('posicoes', 'Oposto');
+      await tela.enviar();
+      expect(texto(tela)).toContain('Arena Exemplo');
+    });
+
+    it('o botão voltar do celular volta um passo', async () => {
+      const tela = await abrirNoPasso(3);
+
+      TestBed.inject(Location).back();
+      await tela.pronta();
+
+      expect(titulo(tela)).toBe('Quando e onde');
+      expect(tela.campo('hora').value).toBe('20:00');
+    });
+
+    it('não abre um passo antes de os anteriores estarem prontos', async () => {
+      const tela = await abrir(`${ROTA}?passo=4`);
+
+      expect(titulo(tela)).toBe('O jogo');
+    });
+
+    it('depois de 24 horas sem mexer, começa vazio', async () => {
+      await abrirNoPasso(3);
+      TestBed.resetTestingModule();
+      vi.setSystemTime(new Date('2026-12-20T12:00:01Z'));
+
+      const tela = await abrir(`${ROTA}?passo=3`);
+
+      expect(titulo(tela)).toBe('O jogo');
+      expect(tela.opcoes('modalidade', '[aria-pressed=true]')).toEqual([]);
+    });
+  });
+
+  it.each(['/jogos', '/minhas-partidas'])('%s tem o botão Criar partida', async (rota) => {
+    const tela = await abrir(rota);
+
+    expect(tela.link('Criar partida').getAttribute('href')).toBe(ROTA);
+  });
+});

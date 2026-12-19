@@ -296,7 +296,7 @@ function minimoSugerido(formato: Formato, vagas: number): number;           // R
 function prazoSugerido(inicio: Date, agora: Date): { horasAntes: number } | null;  // RN-59
 ```
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `sugestões`: vagas 12, 10, 8 e 4. Mínimo 10, 8, 6 e 4. Prazo: faltando 24 horas ou mais → 24; menos de 24 → 2; menos de 2 → nenhum.
 - `o formato, o jeito, o bloqueio e o líbero só aparecem quando a modalidade pede (RN-113 e RN-116)`, com os padrões: 6x6 na quadra e 2x2 nas outras, bloqueio "não" na quadra e "sim" na areia, líbero "não".
@@ -310,8 +310,8 @@ function prazoSugerido(inicio: Date, agora: Date): { horasAntes: number } | null
 - `sem conexão ao criar, tocar de novo manda a mesma chave`. Depois de criar, o rascunho some e a próxima partida usa outra chave.
 - `criada, abre a página da partida` sem deixar o formulário no caminho do botão voltar.
 
-- [ ] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, e criar uma partida no Chrome em 360 px.
-- [ ] **Passo 5: commit.** `Site: criar partida em 4 passos`
+- [x] **Passo 2: rodar e ver falhar. Passo 3: implementar. Passo 4: rodar e ver passar**, e criar uma partida no Chrome em 360 px.
+- [x] **Passo 5: commit.** `Site: criar partida em 4 passos`
 
 ---
 

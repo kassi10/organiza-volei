@@ -3,7 +3,7 @@ import { CampoComponent } from './campo.component';
 
 /** Campo de texto. Dentro de um vk-campo, pega dele o id, a dica e o erro. */
 @Directive({
-  selector: 'input[vkEntrada]',
+  selector: 'input[vkEntrada], textarea[vkEntrada]',
   host: {
     class: 'entrada',
     '[attr.id]': 'id()',

@@ -1,4 +1,4 @@
-// As três telas do login têm a mesma forma: título, apoio e uma coluna de campos.
+// As telas com formulário têm a mesma forma: título, apoio e uma coluna de campos.
 h1 {
   margin-bottom: 0.375rem;
 }
@@ -86,6 +86,11 @@ input.curta {
     font-weight: 400;
     text-decoration: none;
   }
+}
+
+.lado-a-lado {
+  display: flex;
+  gap: 0.75rem;
 }
 
 fieldset {

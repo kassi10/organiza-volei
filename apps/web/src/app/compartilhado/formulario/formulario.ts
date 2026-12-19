@@ -8,7 +8,23 @@ const CAMPO_DO_ERRO: Record<string, string> = {
   DATA_INVALIDA: 'dia',
   MENOR_DE_18: 'dia',
   ALTURA_INVALIDA: 'altura',
+  HORARIO_INVALIDO: 'data',
+  HORARIO_PASSADO: 'data',
+  DATA_LONGE: 'data',
+  DURACAO_INVALIDA: 'minutos',
+  QUADRA_INVALIDA: 'quadra',
+  VAGAS_INVALIDAS: 'vagas',
+  MINIMO_INVALIDO: 'minimo',
+  POSICAO_INVALIDA: 'posicoes',
+  PRAZO_PARA_FECHAR_INVALIDO: 'prazoParaFechar',
+  PRAZO_PARA_DESISTIR_INVALIDO: 'prazoParaDesistir',
+  PRECO_INVALIDO: 'preco',
 };
+
+/** O id do campo a que o erro da API se refere, ou null. */
+export function campoDoErro(erro: unknown): string | null {
+  return CAMPO_DO_ERRO[codigoDe(erro) ?? ''] ?? null;
+}
 
 /**
  * O envio de um formulário à API: trava o botão enquanto espera e mostra o erro no campo certo.
@@ -47,8 +63,7 @@ export class Formulario {
     try {
       await acao();
     } catch (erro) {
-      const campo = CAMPO_DO_ERRO[codigoDe(erro) ?? ''] ?? this.campoPadrao;
-      this.mostrarErro(campo, mensagemDe(erro));
+      this.mostrarErro(campoDoErro(erro) ?? this.campoPadrao, mensagemDe(erro));
     } finally {
       this.emAndamento.set(false);
     }

@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   EdicaoDoPerfil,
+  NovaPartida,
+  PartidaDaApi,
   PedidoDeCadastro,
   PessoaLogada,
   RespostaDeLogin,
@@ -43,6 +45,10 @@ export class ApiService {
 
   cadastrar(pedido: PedidoDeCadastro): Promise<RespostaDeLogin> {
     return this.postar('/cadastro', pedido);
+  }
+
+  criarPartida(nova: NovaPartida): Promise<PartidaDaApi> {
+    return this.postar('/partidas', nova);
   }
 
   private postar<T>(rota: string, corpo: object = {}): Promise<T> {

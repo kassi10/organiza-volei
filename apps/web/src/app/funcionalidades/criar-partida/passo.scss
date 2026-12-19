@@ -1,0 +1,22 @@
+// Cada passo é uma coluna de campos, com o mesmo espaço do formulário em volta.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dois {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 0.75rem;
+
+  > * {
+    flex: 1 1 8.5rem;
+    // Sem isto, o campo de data pede a linha inteira
+    min-width: 0;
+  }
+}
+
+input.curta {
+  width: 6.875rem;
+}
