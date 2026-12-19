@@ -4,6 +4,7 @@ import type {
   SituacaoDaParticipacao,
 } from '../../src/dominio/participacao/participacao.js';
 import { naOrdemDoPedido } from '../../src/dominio/participacao/responder.js';
+import { estaConfirmado, foiCumprida } from '../../src/dominio/partida/partida.js';
 import type { PartidasEmMemoria } from './partidas-em-memoria.js';
 
 /** Como no banco: quem está confirmado na partida é quem tem uma participação confirmada. */
@@ -48,5 +49,13 @@ export class ParticipacoesEmMemoria implements Participacoes {
     return this.partidas.participacoes.filter(
       (uma) => uma.pessoaId === pessoaId && uma.pedidoEm !== null && uma.pedidoEm > desde,
     ).length;
+  }
+
+  async jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>> {
+    const cumpridas = this.partidas.todas.filter((partida) => foiCumprida(partida, agora));
+    const totais = pessoaIds.map(
+      (id) => [id, cumpridas.filter((partida) => estaConfirmado(partida, id)).length] as const,
+    );
+    return new Map(totais.filter(([, total]) => total > 0));
   }
 }

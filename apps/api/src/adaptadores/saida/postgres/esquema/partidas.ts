@@ -62,3 +62,5 @@ export const partidas = pgTable(
     check('partidas_minimo_cabe', sql`${tabela.minimo} <= ${tabela.vagas}`),
   ],
 ).enableRLS();
+
+export const FIM_DA_PARTIDA = sql`${partidas.inicio} + make_interval(mins => ${partidas.duracaoMin})`;

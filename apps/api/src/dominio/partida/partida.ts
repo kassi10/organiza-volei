@@ -57,6 +57,11 @@ export function estaConfirmado({ confirmados }: Partida, pessoaId: string): bool
   return confirmados.some((confirmado) => confirmado.pessoaId === pessoaId);
 }
 
+/** Até o admin poder dizer o que houve, conta o jogo que terminou com o mínimo (D-101). */
+export function foiCumprida(partida: Partida, agora: Date): boolean {
+  return fimDa(partida) <= agora && faltamParaOMinimo(partida) === 0;
+}
+
 export function fimDa({ inicio, duracaoMin }: Partida): Date {
   return new Date(inicio.getTime() + duracaoMin * 60_000);
 }

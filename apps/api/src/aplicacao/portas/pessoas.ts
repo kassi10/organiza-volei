@@ -2,11 +2,15 @@ import type { Pessoa } from '../../dominio/pessoa/pessoa.js';
 
 export type EdicaoDePessoa = Pick<Pessoa, 'nome' | 'telefone' | 'alturaCm'>;
 
+export type Contato = Pick<Pessoa, 'nome' | 'telefone'>;
+
 export interface Pessoas {
   porId(id: string): Promise<Pessoa | null>;
   porEmail(email: string): Promise<Pessoa | null>;
   porGoogleSub(sub: string): Promise<Pessoa | null>;
   nomesDe(ids: readonly string[]): Promise<Map<string, string>>;
+  /** Só para os admins das partidas em que a pessoa está ou pediu para entrar (RN-04). */
+  contatosDe(ids: readonly string[]): Promise<Map<string, Contato>>;
   /** Até o fim da transação, as ações desta pessoa acontecem uma de cada vez. */
   travar(id: string): Promise<void>;
   /** Devolve null quando o e-mail ou a conta Google já são de alguém. */

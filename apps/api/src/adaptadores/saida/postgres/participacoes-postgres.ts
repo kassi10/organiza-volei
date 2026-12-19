@@ -1,4 +1,5 @@
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Participacoes } from '../../../aplicacao/portas/participacoes.js';
 import type {
   Participacao,
@@ -6,6 +7,7 @@ import type {
 } from '../../../dominio/participacao/participacao.js';
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
+import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
 
 export class ParticipacoesPostgres implements Participacoes {
   constructor(private readonly banco: BancoPostgres) {}
@@ -84,5 +86,32 @@ export class ParticipacoesPostgres implements Participacoes {
       .from(participacoes)
       .where(and(eq(participacoes.pessoaId, pessoaId), gt(participacoes.pedidoEm, desde)));
     return total;
+  }
+
+  /** A mesma regra de foiCumprida, em SQL. */
+  async jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>> {
+    if (pessoaIds.length === 0) {
+      return new Map();
+    }
+    const banco = this.banco.atual();
+    const outras = alias(participacoes, 'outras');
+    const confirmados = banco
+      .select({ total: count() })
+      .from(outras)
+      .where(and(eq(outras.partidaId, partidas.id), eq(outras.situacao, 'confirmado')));
+    const linhas = await banco
+      .select({ pessoaId: participacoes.pessoaId, total: count() })
+      .from(participacoes)
+      .innerJoin(partidas, eq(partidas.id, participacoes.partidaId))
+      .where(
+        and(
+          inArray(participacoes.pessoaId, [...pessoaIds]),
+          eq(participacoes.situacao, 'confirmado'),
+          lte(FIM_DA_PARTIDA, agora),
+          lte(partidas.minimo, confirmados),
+        ),
+      )
+      .groupBy(participacoes.pessoaId);
+    return new Map(linhas.map(({ pessoaId, total }) => [pessoaId, total]));
   }
 }

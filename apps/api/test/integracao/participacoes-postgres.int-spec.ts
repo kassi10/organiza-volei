@@ -17,6 +17,7 @@ describe('Participações com o Postgres', () => {
   let teste: BancoDeTeste;
   let partidas: PartidasPostgres;
   let participacoes: ParticipacoesPostgres;
+  let pessoas: PessoasPostgres;
   let ana: string;
   let bia: string;
   let caio: string;
@@ -25,6 +26,7 @@ describe('Participações com o Postgres', () => {
     teste = await iniciarBancoDeTeste();
     partidas = new PartidasPostgres(teste.banco);
     participacoes = new ParticipacoesPostgres(teste.banco);
+    pessoas = new PessoasPostgres(teste.banco);
   });
 
   afterAll(async () => {
@@ -33,7 +35,6 @@ describe('Participações com o Postgres', () => {
 
   beforeEach(async () => {
     await teste.limpar();
-    const pessoas = new PessoasPostgres(teste.banco);
     const criar = async (nome: string) =>
       (await pessoas.criar(pessoaDeTeste({ nome, email: `${nome}@exemplo.com` })))!.id;
     ana = await criar('ana');
@@ -178,6 +179,49 @@ describe('Participações com o Postgres', () => {
 
     expect(ordem).toEqual(['primeira travou', 'primeira salvou', 'segunda viu 1']);
     expect(await partidas.travar('naoexiste2')).toBeNull();
+  });
+
+  it('travar a pessoa não segura quem só escreve que ela respondeu', async () => {
+    const partida = await nova();
+    await participacoes.salvar([pedido(partida, bia)]);
+    let soltar = () => {};
+    const segurando = new Promise<void>((resolver) => (soltar = resolver));
+    const travada = vi.fn();
+    const outraAcaoDaAna = teste.banco.emTransacao(async () => {
+      await pessoas.travar(ana);
+      travada();
+      await segurando;
+    });
+    await vi.waitFor(() => expect(travada).toHaveBeenCalled());
+
+    const salvou = participacoes
+      .salvar([pedido(partida, bia, { situacao: 'recusado', respondidoPor: ana })])
+      .then(() => 'salvou');
+    const esperou = new Promise((seguir) => setTimeout(seguir, 1000, 'esperou'));
+    const resultado = await Promise.race([salvou, esperou]);
+    soltar();
+    await Promise.all([outraAcaoDaAna, salvou]);
+
+    expect(resultado).toBe('salvou');
+  });
+
+  it('conta os jogos cumpridos: terminados, com o mínimo e com a pessoa confirmada (D-101)', async () => {
+    const inicio = new Date('2026-12-19T13:00:00Z'); // Termina às 15h, que é agora.
+    const jogo = async (mudancas: Partial<Partida>, ...confirmados: string[]) => {
+      const partida = await nova({ inicio, minimo: 2, ...mudancas });
+      await participacoes.salvar(
+        confirmados.map((quem) => pedido(partida, quem, { situacao: 'confirmado', desde: AGORA })),
+      );
+      return partida;
+    };
+    const cumprido = await jogo({}, ana, bia);
+    await participacoes.salvar([pedido(cumprido, caio, { situacao: 'espera' })]);
+    await jogo({}, ana, bia);
+    await jogo({}, bia);
+    await jogo({ duracaoMin: 121 }, ana, bia);
+
+    expect(await participacoes.jogosCumpridos([bia, caio], AGORA)).toEqual(new Map([[bia, 2]]));
+    expect(await participacoes.jogosCumpridos([], AGORA)).toEqual(new Map());
   });
 
   it('o banco recusa uma situação que não existe, e um confirmado sem data', async () => {

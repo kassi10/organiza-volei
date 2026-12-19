@@ -97,6 +97,104 @@ describe('Participação', () => {
     expect(daDona.body.codigo).toBe('VOCE_ORGANIZA');
   });
 
+  describe('pedidos, para quem organiza', () => {
+    const pedir = async (codigo: string, ...nomes: string[]) => {
+      const pessoas: PessoaDoTeste[] = [];
+      for (const nome of nomes) {
+        const pessoa = await api.entrar(nome);
+        await api.chamar('post', `/partidas/${codigo}/pedido`, pessoa).send(PEDIDO).expect(200);
+        api.relogio.avancarMinutos(1);
+        pessoas.push(pessoa);
+      }
+      return pessoas;
+    };
+
+    it('vê, aprova na ordem e recusa', async () => {
+      const { codigo } = await criada({ vagas: 2, minimo: 2 });
+      const rota = `/partidas/${codigo}/pedidos`;
+      const [caio, duda, eva] = await pedir(codigo, 'Caio Reis', 'Duda Melo', 'Eva Nunes');
+
+      const lista = await api.chamar('get', rota, ana).expect(200);
+      expect(lista.body.pedidos[0]).toEqual({
+        pessoa: caio.id,
+        nome: 'Caio Reis',
+        telefone: '+5549999999999',
+        pedidoEm: '2026-12-19T12:00:00.000Z',
+        posicoes: ['central'],
+        mensagem: 'Sou amiga do Bruno',
+        jogosCumpridos: 0,
+      });
+
+      const aprovou = await api
+        .chamar('post', `${rota}/aprovar`, ana)
+        .send({ pessoas: [duda.id, caio.id] })
+        .expect(200);
+      expect(aprovou.body.partida.situacao).toBe('confirmada');
+      expect(aprovou.body.respostas).toMatchObject([
+        { pessoa: caio.id, situacao: 'confirmado', por: 'Ana Souza', agora: true },
+        { pessoa: duda.id, situacao: 'espera', agora: true },
+      ]);
+      expect((await api.chamar('get', `/partidas/${codigo}`, caio)).body.orientacoes).toBe(
+        'Levar água',
+      );
+
+      const recusou = await api
+        .chamar('post', `${rota}/recusar`, ana)
+        .send({ pessoa: eva.id, motivo: null })
+        .expect(200);
+      expect(recusou.body).toMatchObject({ pedidos: [], respostas: [{ situacao: 'recusado' }] });
+      const deNovo = await api.chamar('post', `/partidas/${codigo}/pedido`, eva).send(PEDIDO);
+      expect([deNovo.status, deNovo.body.codigo]).toEqual([422, 'NAO_PODE_PEDIR_DE_NOVO']);
+    });
+
+    it('duas aprovações ao mesmo tempo para a última vaga confirmam uma pessoa só', async () => {
+      const { codigo } = await criada({ vagas: 2, minimo: 2 });
+      const pessoas = await pedir(codigo, 'Caio Reis', 'Duda Melo');
+      const respostas = await Promise.all(
+        pessoas.map(({ id }) =>
+          api.chamar('post', `/partidas/${codigo}/pedidos/aprovar`, ana).send({ pessoas: [id] }),
+        ),
+      );
+
+      const situacoes = respostas.map(({ body }) => body.respostas[0].situacao as string);
+      expect(situacoes.toSorted((a, b) => a.localeCompare(b))).toEqual(['confirmado', 'espera']);
+      expect((await api.chamar('get', `/partidas/${codigo}`)).body.quantosConfirmados).toBe(2);
+    });
+
+    it('quem não organiza recebe 403, sem telefone nem mensagem (RN-04)', async () => {
+      const { codigo } = await criada();
+      const [caio] = await pedir(codigo, 'Caio Reis');
+      const rota = `/partidas/${codigo}/pedidos`;
+      const tentativas = [
+        await api.chamar('get', rota, bia),
+        await api.chamar('get', rota, caio),
+        await api.chamar('post', `${rota}/aprovar`, bia).send({ pessoas: [caio.id] }),
+        await api.chamar('post', `${rota}/recusar`, caio).send({ pessoa: caio.id, motivo: null }),
+      ];
+      for (const { status, text } of tentativas) {
+        expect(status).toBe(403);
+        expect(text).not.toMatch(/9999|Bruno|Caio/);
+      }
+      await api.chamar('get', rota).expect(401);
+      // Nem a página da partida mostra o telefone ou a mensagem, nem para quem organiza.
+      const pagina = await api.chamar('get', `/partidas/${codigo}`, ana);
+      expect(pagina.text).not.toMatch(/9999|Bruno/);
+    });
+
+    it.each([
+      ['aprovar', {}],
+      ['aprovar', { pessoas: 'todas' }],
+      ['aprovar', { pessoas: ["' OR 1=1"] }],
+      ['aprovar', { pessoas: Array.from({ length: 201 }, () => randomUUID()) }],
+      ['recusar', { pessoa: 'x', motivo: null }],
+      ['recusar', { pessoa: randomUUID() }],
+      ['recusar', { pessoa: randomUUID(), motivo: 'feio' }],
+    ])('corpo torto em %s: 400 (%#)', async (acao, corpo) => {
+      const { codigo } = await criada();
+      await api.chamar('post', `/partidas/${codigo}/pedidos/${acao}`, ana).send(corpo).expect(400);
+    });
+  });
+
   it('a lista de jogos não diz nada sobre quem está logado', async () => {
     const { codigo } = await criada();
     await api.chamar('post', `/partidas/${codigo}/pedido`, bia).send(PEDIDO);

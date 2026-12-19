@@ -190,14 +190,14 @@ interface PedidosDaPartida {
 
 `agora` é falso quando outra resposta, ou o cancelamento, chegou antes (RN-71).
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Quem não é admin recebe 403 nas três rotas, e a resposta não tem telefone nem mensagem.
   - RN-62 com 2 vagas e 3 pedidos. RN-18: ao completar o mínimo, a partida fica `confirmada`.
   - RN-71: aprovar quem já foi recusado não muda nada e diz por quem e quando. RN-32: quem cancelou aparece como `cancelado`.
   - D-101: `jogosCumpridos` conta as partidas terminadas, com o mínimo, em que a pessoa estava confirmada.
   - **Postgres:** duas aprovações ao mesmo tempo para a última vaga dão um `confirmado` e um `espera`.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5: commit** `Participação: ver e responder pedidos`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5: commit** `Participação: ver e responder pedidos`
 
 ### Tarefa 5: Avisos por e-mail
 

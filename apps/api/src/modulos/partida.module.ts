@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MinhaParticipacaoController } from '../adaptadores/entrada/http/minha-participacao.controller.js';
 import { PartidasController } from '../adaptadores/entrada/http/partidas.controller.js';
+import { PedidosController } from '../adaptadores/entrada/http/pedidos.controller.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { ParticipacoesPostgres } from '../adaptadores/saida/postgres/participacoes-postgres.js';
 import { PartidasPostgres } from '../adaptadores/saida/postgres/partidas-postgres.js';
 import { MinhaParticipacao } from '../aplicacao/participacao/minha-participacao.js';
+import { PedidosDaPartida } from '../aplicacao/participacao/pedidos-da-partida.js';
 import { CriarPartida } from '../aplicacao/partida/criar-partida.js';
 import { ListarJogos } from '../aplicacao/partida/listar-jogos.js';
 import { MinhasPartidas } from '../aplicacao/partida/minhas-partidas.js';
@@ -37,7 +39,7 @@ const casoDeUso = <T>(classe: new (deps: Dependencias) => T) => ({
 
 @Module({
   imports: [ContaModule],
-  controllers: [PartidasController, MinhaParticipacaoController],
+  controllers: [PartidasController, MinhaParticipacaoController, PedidosController],
   providers: [
     {
       provide: PARTIDAS,
@@ -66,6 +68,7 @@ const casoDeUso = <T>(classe: new (deps: Dependencias) => T) => ({
     casoDeUso(VerPartida),
     casoDeUso(MinhasPartidas),
     casoDeUso(MinhaParticipacao),
+    casoDeUso(PedidosDaPartida),
   ],
 })
 export class PartidaModule {}

@@ -1,4 +1,4 @@
-import type { EdicaoDePessoa, Pessoas } from '../../src/aplicacao/portas/pessoas.js';
+import type { Contato, EdicaoDePessoa, Pessoas } from '../../src/aplicacao/portas/pessoas.js';
 import type { Pessoa } from '../../src/dominio/pessoa/pessoa.js';
 
 export class PessoasEmMemoria implements Pessoas {
@@ -19,6 +19,11 @@ export class PessoasEmMemoria implements Pessoas {
   async nomesDe(ids: readonly string[]): Promise<Map<string, string>> {
     const achadas = this.todas.filter((pessoa) => ids.includes(pessoa.id));
     return new Map(achadas.map(({ id, nome }) => [id, nome]));
+  }
+
+  async contatosDe(ids: readonly string[]): Promise<Map<string, Contato>> {
+    const achadas = this.todas.filter((pessoa) => ids.includes(pessoa.id));
+    return new Map(achadas.map(({ id, nome, telefone }) => [id, { nome, telefone }]));
   }
 
   async travar(): Promise<void> {}

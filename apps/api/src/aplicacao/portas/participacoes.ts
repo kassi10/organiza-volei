@@ -16,6 +16,11 @@ export interface Participacoes {
   salvar(participacoes: readonly Participacao[]): Promise<void>;
   /** Em quantas partidas a pessoa pediu para participar depois deste instante. */
   quantasPediu(pessoaId: string, desde: Date): Promise<number>;
+  /**
+   * Quantas partidas terminaram com o mínimo e com a pessoa confirmada (RN-52 e D-101). Quem não
+   * tem nenhuma fica de fora do mapa.
+   */
+  jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>>;
 }
 
 export const PARTICIPACOES = Symbol('Participacoes');

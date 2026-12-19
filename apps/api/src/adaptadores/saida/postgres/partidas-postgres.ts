@@ -24,11 +24,10 @@ import {
 import type { Confirmado, Partida } from '../../../dominio/partida/partida.js';
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
-import { partidas } from './esquema/partidas.js';
+import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
 
 type Linha = typeof partidas.$inferSelect;
 
-const FIM = sql`${partidas.inicio} + make_interval(mins => ${partidas.duracaoMin})`;
 const HORA = sql`extract(hour from ${partidas.inicio} at time zone 'America/Sao_Paulo')`;
 
 export class PartidasPostgres implements Partidas {
@@ -67,19 +66,19 @@ export class PartidasPostgres implements Partidas {
       .select({ id: partidas.id })
       .from(partidas)
       .where(doCodigo)
-      .for('update');
+      .for('no key update');
     // Só depois da trava: quem a tinha antes pode ter mudado os confirmados.
     return this.achar(doCodigo);
   }
 
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
     const espera = and(this.esta(pessoaId, 'pendente', 'espera'), gt(partidas.inicio, agora));
-    const condicao = and(or(this.organizaOuJoga(pessoaId), espera), gt(FIM, agora));
+    const condicao = and(or(this.organizaOuJoga(pessoaId), espera), gt(FIM_DA_PARTIDA, agora));
     return this.listar(condicao, limite, asc(partidas.inicio));
   }
 
   anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    const condicao = and(this.organizaOuJoga(pessoaId), lte(FIM, agora));
+    const condicao = and(this.organizaOuJoga(pessoaId), lte(FIM_DA_PARTIDA, agora));
     return this.listar(condicao, limite, desc(partidas.inicio));
   }
 
