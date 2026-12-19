@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | Banco | Supabase | ⏳ projeto `voleka` | East US (North Virginia) | Free |
 | API | Render | ⏳ `https://<servico>.onrender.com` | Virginia (US East) | Free |
-| Site | Cloudflare Pages | ⏳ `https://voleka.pages.dev` | — | Free |
+| Site | Cloudflare Pages | `https://voleka.pages.dev` (projeto `voleka`, no ar desde 19/12/2026) | — | Free |
 | Alerta do relógio | healthchecks.io | ⏳ check `voleka-relogio` | — | Free |
 | Cópia do banco | GitHub Actions | workflow `copia-do-banco.yml`, ⏳ segredos | — | Free |
 
@@ -26,6 +26,15 @@ Nenhum deles pede cartão. Se algum pedir, pare: o caso volta para o dono do pro
 | `ORIGEM_DO_SITE` | Único site que pode chamar a API pelo navegador | `https://voleka.pages.dev` |
 
 **O `DATABASE_URL` precisa terminar com `?uselibpqcompat=true&sslmode=require`.** Sem isso, a API conecta no banco sem criptografia, e os dados passam abertos pela internet. Só com `sslmode=require` a conexão falha, porque o certificado do Supabase não é assinado por uma autoridade pública.
+
+## Acesso ao site (Cloudflare)
+
+A conta do Cloudflare bloqueia por padrão todo endereço que não tenha uma regra de acesso (erro 1050). O Voleka precisa abrir pelo link do WhatsApp sem login (D-01), então ele tem uma regra própria, em *Zero Trust → Controles de acesso → Aplicativos → voleka - Cloudflare Pages*:
+
+- **Destino:** só `voleka.pages.dev`, com o campo *Subdomínio* vazio.
+- **Política:** `Acesso Público`, do tipo *Bypass*. Ela também é usada por outro aplicativo da conta, então uma mudança nela vale para os dois.
+
+Se o site passar a pedir login, essa política saiu do aplicativo. Se voltar o erro 1050, o aplicativo foi apagado. Um domínio próprio, no futuro, vai precisar da mesma regra.
 
 ## Segredos do GitHub (*Settings → Secrets and variables → Actions*)
 
