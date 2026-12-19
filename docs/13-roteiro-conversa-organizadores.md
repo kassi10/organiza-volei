@@ -1,6 +1,6 @@
 # Roteiro: conversa com organizadores
 
-> Última atualização: 02/12/2026
+> Última atualização: 19/12/2026
 >
 > Atende a pendência P-08 do [documento 03](03-decisoes-e-pendencias.md).
 >
@@ -54,6 +54,8 @@ O objetivo não é saber se as pessoas "gostam da ideia". É entender **como ela
 7. ⭐ Você reserva a quadra antes ou depois de saber quantos vão? Por quê?
 8. Até quando dá para cancelar a quadra sem pagar? Você já pagou por quadra que não usou?
 9. Quantas pessoas você precisa, no mínimo, para o jogo valer a pena? E no máximo?
+9a. Como vocês jogam: rodízio completo, com levantador definido, ou cada um numa posição? Já deu discussão de regra com alguém de fora?
+9b. ⭐ O que falta mais: gente, ou alguém numa posição, como levantador?
 
 ### 4.4 Quando falta gente (5 minutos)
 
@@ -109,6 +111,7 @@ As respostas desta parte são opiniões sobre algo que ainda não existe. Valem 
 | 6 e 7 | Se os dois jeitos de começar, horário primeiro ou quadra primeiro, são comuns (D-22 e RN-57) |
 | 8 | Qual deve ser o prazo para fechar padrão (D-20 e D-24) |
 | 9 | Os valores sugeridos de vagas e mínimo |
+| 9a e 9b | Se o jeito de jogar e a posição ajudam a fechar o time, ou se a posição um dia precisa reservar vaga (RN-107, RN-110 e P-10) |
 | 10 e 11 | **O problema central:** se falta gente com frequência e se o organizador aceita gente de fora (seção 1 do documento 01) |
 | 11 (o que a pessoa perguntou) | Que dúvidas o avulso tem antes de entrar, e se elas pedem perguntas públicas na partida ou só campos novos na criação (P-09) |
 | 12 e 13 | O que o admin precisa ver para aprovar alguém: histórico, mensagem e nível (RN-52, RN-66 e P-02) e os motivos prontos de recusa (RN-69) |

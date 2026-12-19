@@ -1,6 +1,6 @@
 # Fluxo: Entrar na partida (jogador)
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -31,7 +31,7 @@ Entrada
   Lista de jogos ───┴→ Página da partida (não precisa de login)
 
 Página da partida
-  Modalidade · Categoria · Nível · Dia e hora · Local · Preço
+  Modalidade · Categoria · Nível · Jeito de jogar · Dia e hora · Local · Preço
   Vagas restantes · faltam X para o mínimo
   [botão principal, que muda conforme quem abre]
 
@@ -62,7 +62,7 @@ Qualquer pessoa pode ver a lista, sem login (RN-02).
 
 ```
 Qui, 04/12 · 20h às 22h
-Vôlei de quadra · Misto · Intermediário a avançado
+Vôlei de quadra · Misto · Intermediário a avançado · Posições definidas
 📍 Arena Exemplo
 3 vagas · faltam 2 para o mínimo
 ```
@@ -70,6 +70,7 @@ Vôlei de quadra · Misto · Intermediário a avançado
 - Se o local ainda não foi informado, o cartão mostra "📍 Local a definir" (RN-57).
 - Partida lotada aparece como "Lotada — entrar na lista de espera" (RN-55).
 - **Filtros** por modalidade, categoria, nível e data/horário (RN-54). Uma partida com faixa de nível aparece no filtro de qualquer nível dentro da faixa (RN-09).
+- No vôlei de quadra, o cartão mostra o jeito de jogar. O jeito de jogar não é filtro (RN-54 e RN-107).
   - **[DEFINIDO]** Data: "Hoje", "Amanhã", "Próximos 7 dias" ou uma data escolhida. Horário: "Manhã" (até 12h), "Tarde" (das 12h às 18h) e "Noite" (depois das 18h).
 - **[DEFINIDO]** Se nenhuma partida aparecer, a tela mostra "Nenhum jogo com vaga para esses filtros", um botão **Limpar filtros** e um convite para quem organiza: "Organiza um jogo? **Criar partida**".
 - Tocar num cartão abre a página da partida.
@@ -81,12 +82,14 @@ Vôlei de quadra · Misto · Intermediário a avançado
 | Informação | Sem login | Logado | Confirmado |
 |---|---|---|---|
 | Modalidade, categoria e nível | Sim | Sim | Sim |
+| Jeito de jogar, no vôlei de quadra (RN-107) | Sim | Sim | Sim |
+| Posição de cada confirmado, quando a partida pede (RN-111) | Não | Sim | Sim |
 | Dia, hora e duração | Sim | Sim | Sim |
 | Local, com link "Abrir no mapa", ou "Local a definir" | Sim | Sim | Sim |
 | Preço médio por pessoa, se informado | Sim | Sim | Sim |
 | Vagas restantes e quantos faltam para o mínimo (RN-56) | Sim | Sim | Sim |
 | Situação da partida e se está lotada | Sim | Sim | Sim |
-| Confirmados | Só a quantidade | Nomes (RN-06) | Nomes |
+| Confirmados | Só a quantidade | Nomes e, se a partida pede, a posição (RN-06 e RN-111) | Nomes e posição |
 | **[DEFINIDO]** Nome do organizador | Não | Sim | Sim |
 | Orientações | Não | Não | Sim |
 | Telefone dos admins | Não | Não | Não (RN-64) |
@@ -105,7 +108,7 @@ O botão muda conforme quem abre a partida:
 | Qualquer outra pessoa, partida lotada | **Pedir lugar na lista de espera** | Seção 5.3. Se for aprovada, entra na lista de espera (RN-30) |
 | Quem tem pedido pendente | "Aguardando aprovação" e **Cancelar pedido** | Cancela o pedido enquanto ele não foi respondido (RN-32) |
 | Quem está na lista de espera | "Você é o 3º da lista de espera" e **Sair da lista** | Ver o [fluxo da lista de espera](07-fluxo-lista-de-espera.md) (RN-72 e RN-73) |
-| Confirmado | As orientações do jogo, até quando dá para desistir sem registro e **Desistir** | Ver o [fluxo de desistência](08-fluxo-desistir-e-remover.md) (RN-47 e RN-78) |
+| Confirmado | As orientações do jogo, até quando dá para desistir sem registro e **Desistir**. Se a partida pede posição e a pessoa ainda não informou, o botão **Informar posição** (RN-112) | Ver o [fluxo de desistência](08-fluxo-desistir-e-remover.md) (RN-47 e RN-78). A posição pode ser mudada depois (RN-110) |
 | Confirmado em outra partida no mesmo horário | Botão bloqueado: "Você já está confirmado em [outra partida] nesse horário" | Nada (RN-35) |
 | Recusado nesta partida | "Você não pode pedir de novo nesta partida" | Nada (RN-33) |
 | Quem desistiu antes | **Pedir para participar** | O pedido passa por aprovação como qualquer outro (RN-34) |
@@ -120,17 +123,24 @@ Pedir para participar
 O organizador vai ver seu nome, seu telefone e seu
 histórico de faltas e desistências tardias.
 
+Em que posição você joga nesta partida?
+[ ] Levantador  [ ] Ponteiro  [ ] Central
+[ ] Oposto  [ ] Líbero  [ ] Jogo em qualquer
+(só se a partida pede posição)
+
 Quer dizer algo ao organizador? (opcional)
-[ Ex.: jogo de levantador, sou amigo do Bruno ]
+[ Ex.: sou amigo do Bruno ]
 
 [ Enviar pedido ]
 ```
 
 1. O app avisa o que os admins vão ver: nome, telefone e histórico de faltas e desistências tardias (RN-04 e RN-52).
-2. A pessoa pode escrever uma mensagem curta e opcional para os admins (RN-66). Ela ajuda a aprovar quem o organizador não conhece, já que o nível do jogador ficou fora do MVP.
-3. Ao tocar em **Enviar pedido**, a situação passa a ser **Pedido pendente** e os admins são avisados. Vários pedidos são agrupados num aviso só (RN-63).
-4. Enquanto o pedido não for respondido, a pessoa pode cancelá-lo (RN-32). Se o jogo começar antes da resposta, o pedido é cancelado automaticamente (RN-31).
-5. Quem ainda não está confirmado em nenhuma partida pode ter pedidos em várias partidas no mesmo horário (RN-36).
+2. Se a partida pede posição, a pessoa marca uma ou mais opções, ou só "jogo em qualquer" (RN-108 e RN-109). Sem isso, o pedido não é enviado. No rodízio completo, no vôlei de areia e no futevôlei, esse campo não aparece.
+3. A pessoa pode escrever uma mensagem curta e opcional para os admins (RN-66). Ela ajuda a aprovar quem o organizador não conhece, já que o nível do jogador ficou fora do MVP.
+4. Ao tocar em **Enviar pedido**, a situação passa a ser **Pedido pendente** e os admins são avisados. Vários pedidos são agrupados num aviso só (RN-63).
+5. Enquanto o pedido não for respondido, a pessoa pode cancelá-lo (RN-32). Se o jogo começar antes da resposta, o pedido é cancelado automaticamente (RN-31).
+6. Quem ainda não está confirmado em nenhuma partida pode ter pedidos em várias partidas no mesmo horário (RN-36).
+7. A posição não reserva vaga. Com vaga, o pedido aprovado confirma a pessoa; sem vaga, ela vai para a lista de espera, na ordem do pedido (RN-30 e RN-110).
 
 ### 5.4 Confirmar presença (fixo)
 
@@ -145,9 +155,18 @@ Ao confirmar, você sai de:
 ```
 
    Ao confirmar, ela sai dessas partidas sem registro de desistência e recebe um aviso (RN-37).
-3. **Confirmar presença:** a pessoa fica **Confirmada** e passa a ver as orientações. Se com isso a partida atingir o mínimo, ela fica Confirmada (RN-18).
+3. **Confirmar presença:** se a partida pede posição, o fixo marca a dele antes de confirmar (RN-109). Depois, fica **Confirmada** e passa a ver as orientações. Se com isso a partida atingir o mínimo, ela fica Confirmada (RN-18).
 4. **Não vou:** o convite fica **recusado**, sem registro de desistência, e a vaga vai para a lista de espera (RN-27). **[DEFINIDO]** Se mudar de ideia, a pessoa pode pedir para participar como qualquer outra (RN-65).
 5. Se o fixo não responder até o prazo para fechar, o convite expira e a vaga é liberada (RN-27). Depois disso, a página mostra o botão de qualquer outra pessoa.
+
+### 5.5 Informar a posição depois
+
+Se o jeito de jogar muda e a partida passa a pedir posição, quem já está na partida recebe só um aviso e **mantém o lugar** (RN-112).
+
+1. Na página da partida, o confirmado, quem está na lista de espera e quem tem pedido pendente veem **Informar posição**.
+2. A pessoa marca as posições do mesmo jeito do pedido (RN-108). Até informar, o confirmado aparece como "posição a informar".
+3. Depois de informada, a posição pode ser mudada a qualquer momento, sem nova aprovação (RN-110).
+4. Informar a posição **não tem prazo** e não entra em "Precisa de você" (RN-103).
 
 ## 6. Entrar e cadastro
 
@@ -209,4 +228,4 @@ Estes fluxos serão descritos em documentos próprios:
 
 ## 11. Regras relacionadas
 
-RN-02 a RN-07, RN-09, RN-12, RN-13, RN-18, RN-24, RN-26 a RN-28, RN-30 a RN-37, RN-47, RN-52, RN-54 a RN-57 e RN-63 a RN-68.
+RN-02 a RN-07, RN-09, RN-12, RN-13, RN-18, RN-24, RN-26 a RN-28, RN-30 a RN-37, RN-47, RN-52, RN-54 a RN-57, RN-63 a RN-68 e RN-107 a RN-113.

@@ -1,7 +1,7 @@
 # Visão do Produto
 
 > Nome: **Voleka** (D-69)
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 
 ## 1. O problema
 
@@ -58,7 +58,8 @@ O app **não tem receita** no início. Por isso:
 ## 7. Escopo da primeira versão (MVP)
 
 ### Organizador
-- Criar a partida, pública ou privada, com modalidade, categoria, nível esperado, local (ou local a definir), data e horário, preço médio, total de vagas, quantidade mínima, prazo para fechar e prazo para desistir.
+- Criar a partida, pública ou privada, com modalidade, categoria, nível esperado, jeito de jogar no vôlei de quadra, local (ou local a definir), data e horário, preço médio, total de vagas, quantidade mínima, prazo para fechar e prazo para desistir.
+- Ver a posição de cada pedido e de cada confirmado, quando a partida pede posição, para decidir quem entra (RN-110 e RN-111).
 - Criar de novo uma partida a partir de outra, com os mesmos dados e o grupo sugerido como fixos.
 - Adicionar co-organizadores.
 - Adicionar jogadores fixos (já cadastrados), que confirmam a presença pelo link da partida.
@@ -73,8 +74,8 @@ O app **não tem receita** no início. Por isso:
 ### Jogador
 - Ver as partidas com vaga em Chapecó.
 - Filtrar por modalidade, categoria, nível e data/horário.
-- Pedir para participar, com uma mensagem opcional para o organizador.
-- Confirmar a presença pelo link quando for adicionado como fixo, ou recusar o convite.
+- Pedir para participar, com uma mensagem opcional para o organizador. No vôlei de quadra com levantador definido ou posições definidas, informar uma ou mais posições, ou "jogo em qualquer" (RN-109).
+- Confirmar a presença pelo link quando for adicionado como fixo, ou recusar o convite. Se a partida pede posição, informar a posição ao confirmar (RN-109).
 - Receber a confirmação e as orientações do jogo.
 - Entrar na lista de espera, ver a posição na fila e ser avisado quando surgir vaga. Sair da fila quando quiser.
 - Confirmar de novo quando a partida muda de data, horário, duração, local, modalidade ou categoria.

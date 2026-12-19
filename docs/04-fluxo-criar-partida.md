@@ -1,6 +1,6 @@
 # Fluxo: Criar partida
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -30,7 +30,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
    Google ou e-mail → nome, telefone, nascimento, termos
 
 1. O jogo
-   Modalidade · Categoria · Nível
+   Modalidade · Categoria · Nível · Jeito de jogar (só no vôlei de quadra)
 
 2. Quando e onde
    Data · Hora · Duração (2h)
@@ -73,6 +73,9 @@ Só aparece para quem não está logado (RN-02).
 | Modalidade | Vôlei de quadra, vôlei de areia ou futevôlei | Nenhum |
 | Categoria | Masculino, feminino ou misto | Nenhum |
 | Nível esperado | Um nível, uma faixa (ex.: intermediário a avançado) ou "Livre" (RN-09) | Nenhum |
+| Jeito de jogar | Só aparece no vôlei de quadra: rodízio completo, levantador definido ou posições definidas (RN-107 e RN-113) | Nenhum |
+
+- No rodízio completo, ninguém informa posição. No levantador definido e nas posições definidas, quem entra informa a posição (RN-109).
 
 ### Passo 2 — Quando e onde
 
@@ -112,6 +115,7 @@ Só aparece para quem não está logado (RN-02).
 - **Você vai jogar? (RN-60):** se a resposta for "Sim", o organizador fica Confirmado, ocupa uma vaga e conta para o mínimo.
   - Se ele já está confirmado em outra partida no mesmo horário, a opção fica bloqueada e o app mostra qual é a outra partida (RN-35).
   - Se ele tem pedido pendente, convite ou lugar na lista de espera de outra partida no mesmo horário, o app avisa que ele vai sair dela ao criar esta (RN-37).
+  - **[DEFINIDO]** Se a partida pede posição, ele marca a dele neste passo (RN-109).
 - Quando a partida é criada com o **Criar de novo**, este passo também mostra a lista de fixos sugeridos (seção 7).
 
 ### Passo 4 — Detalhes e revisão
@@ -156,6 +160,7 @@ Exemplo com quadra:
 
 ```
 🏐 Vôlei de quadra · Misto · Intermediário a avançado
+🎯 Posições definidas
 📅 Quinta, 04/12, às 20h
 📍 Arena Exemplo, Rua Exemplo, 123
 💰 R$ 20 por pessoa (média)
@@ -170,6 +175,7 @@ Com local a definir, a linha do local muda para:
 ```
 
 - A linha do preço só aparece se ele for informado.
+- A linha do jeito de jogar só aparece no vôlei de quadra (RN-107).
 - O endereço do app ainda não foi escolhido. O nome é Voleka (D-69), mas registrar o domínio tem custo e fica para depois (D-07).
 
 ## 6. Local a definir
@@ -190,7 +196,7 @@ Atende o jeito A da seção 1 (RN-57 e RN-58).
 Atende o grupo que joga toda semana sem precisar de partidas recorrentes, que ficaram fora do MVP (RN-11 e RN-61).
 
 1. Numa partida em que a pessoa é admin, ela toca em **Criar de novo**.
-2. O fluxo abre nos mesmos passos, já preenchido com tudo da partida anterior, **menos a data**.
+2. O fluxo abre nos mesmos passos, já preenchido com tudo da partida anterior, **menos a data**. O jeito de jogar também é copiado (RN-114).
    - **[DEFINIDO]** A data sugerida é a próxima com o mesmo dia da semana da partida anterior, a partir de hoje.
    - **[DEFINIDO]** Os prazos são copiados como "horas antes do jogo". Por exemplo, um prazo de 24 horas antes continua sendo 24 horas antes na nova data.
 3. No passo 3, aparece a lista **Convidar como fixos**, com quem estava confirmado na partida anterior. Todos vêm marcados, e o organizador desmarca quem não quiser convidar. A lista respeita o total de vagas (RN-25).
@@ -238,4 +244,4 @@ Estes fluxos serão descritos em documentos próprios:
 
 ## 10. Regras relacionadas
 
-RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52 e RN-57 a RN-63.
+RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52, RN-57 a RN-63, RN-107 a RN-109, RN-113 e RN-114.

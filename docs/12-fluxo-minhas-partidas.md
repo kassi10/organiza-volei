@@ -1,6 +1,6 @@
 # Fluxo: Minhas partidas e perfil
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -78,6 +78,7 @@ Reúne tudo o que espera uma resposta da pessoa e tem prazo, com **o prazo mais 
 | Admin | **O jogo aconteceu?** | 48 horas depois do fim do jogo (RN-49) | Pergunta e faltas ([fluxo 11](11-fluxo-depois-do-jogo.md)) |
 
 - Faltas e desistências tardias sem justificativa **não** aparecem aqui, porque não têm prazo. Elas ficam em Meu histórico (seção 7).
+- Informar a posição depois que o jeito de jogar muda também **não** aparece aqui, porque não tem prazo (RN-112). A pessoa faz isso na página da partida.
 - Se não houver nada pendente, a seção não aparece.
 
 ## 5. Próximas

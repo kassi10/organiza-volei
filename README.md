@@ -17,3 +17,5 @@ Rede de jogadores avulsos para completar partidas de vôlei de quadra, vôlei de
 11. [Fluxo: Depois do jogo](docs/11-fluxo-depois-do-jogo.md): se o jogo aconteceu, faltas, justificativas e como fica o histórico
 12. [Fluxo: Minhas partidas e perfil](docs/12-fluxo-minhas-partidas.md): pendências com prazo, próximos jogos, histórico, perfil e exclusão da conta
 13. [Roteiro: conversa com organizadores](docs/13-roteiro-conversa-organizadores.md): perguntas para validar os fluxos com organizadores de outros grupos antes de programar
+14. [Requisitos técnicos](docs/14-requisitos-tecnicos.md): site, servidor, banco, relógio dos prazos, avisos, login, LGPD, arquitetura hexagonal, custos e riscos
+15. [Plano de desenvolvimento](docs/15-plano-de-desenvolvimento.md): ordem das funcionalidades, passo a passo de cada uma, definição de pronto e marcos. O plano detalhado de cada funcionalidade fica em `docs/superpowers/plans/`

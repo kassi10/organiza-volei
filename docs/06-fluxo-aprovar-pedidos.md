@@ -1,6 +1,6 @@
 # Fluxo: Aprovar e recusar pedidos (admin)
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -27,15 +27,15 @@ Ele serve para dois momentos:
 Aviso: "5 novos pedidos em Vôlei qui 04/12"
         ↓
 Pedidos pendentes (5) · 3 vagas livres
-  [x] Ana     18h02   12 jogos · 0 faltas
-  [x] Bruno   18h05   ainda não jogou pelo app
-  [ ] Carla   18h10   8 jogos · 2 faltas   💬 mensagem
-  [x] Diego   18h11   5 jogos · 0 faltas
+  [x] Ana     18h02   Levantador · 12 jogos · 0 faltas
+  [x] Bruno   18h05   Ponteiro · ainda não jogou pelo app
+  [ ] Carla   18h10   Jogo em qualquer · 8 jogos · 2 faltas   💬 mensagem
+  [x] Diego   18h11   Central · 5 jogos · 0 faltas
   [ Aprovar selecionados (3) ]
      → "3 ficam confirmados." [Confirmar]
 
 Tocar num nome → detalhe do pedido
-  Mensagem · histórico completo, com as justificativas
+  Posição · Mensagem · histórico completo, com as justificativas
   Telefone [Conversar no WhatsApp]
   [Aprovar]  [Recusar]
 
@@ -56,6 +56,7 @@ Recusar
 - Cada linha mostra:
   - o nome;
   - a hora do pedido;
+  - a **posição**, quando a partida pede (RN-111);
   - o **resumo do histórico**: jogos cumpridos e faltas (RN-52). **[DEFINIDO]** As desistências tardias aparecem no resumo só quando houver alguma. Quem nunca jogou aparece como "ainda não jogou pelo app";
   - um ícone 💬 quando o pedido tem mensagem (RN-66).
 - Todos vêm marcados para o **Aprovar selecionados** (RN-62). O admin desmarca quem não quer aprovar agora.
@@ -70,6 +71,7 @@ Recusar
 | Informação | Detalhe |
 |---|---|
 | Nome e hora do pedido | |
+| Posição | As posições marcadas, ou "jogo em qualquer", quando a partida pede (RN-108 e RN-111). Serve para o admin decidir. Não reserva vaga (RN-110) |
 | Mensagem | A mensagem opcional que a pessoa escreveu (RN-66) |
 | Histórico completo | Jogos cumpridos, faltas e desistências tardias, com as justificativas das faltas (RN-50 e RN-52) |
 | Telefone | Visível porque a pessoa pediu para entrar (RN-04). O botão **Conversar no WhatsApp** abre uma conversa com ela, sem custo, e não usa a API paga do WhatsApp (D-08) |
@@ -99,7 +101,7 @@ Aprovar 5 pedidos?
 [ Confirmar ]   [ Voltar ]
 ```
 
-3. Os pedidos são aprovados na ordem em que foram feitos: enquanto houver vaga, as pessoas ficam Confirmadas, e as demais vão para a lista de espera nessa mesma ordem (RN-62).
+3. Os pedidos são aprovados na ordem em que foram feitos: enquanto houver vaga, as pessoas ficam Confirmadas, e as demais vão para a lista de espera nessa mesma ordem (RN-62). A posição não muda essa ordem (RN-110).
 4. Quem foi desmarcado continua pendente.
 
 ## 8. Recusar um pedido
@@ -158,4 +160,4 @@ Um pedido pode ficar sem resposta até o jogo começar (RN-31), e o jogador fica
 
 ## 12. Regras relacionadas
 
-RN-04, RN-18, RN-20, RN-28 a RN-33, RN-35, RN-37, RN-49, RN-50, RN-52, RN-62, RN-63, RN-66, RN-68 e RN-69 a RN-71.
+RN-04, RN-18, RN-20, RN-28 a RN-33, RN-35, RN-37, RN-49, RN-50, RN-52, RN-62, RN-63, RN-66, RN-68, RN-69 a RN-71, RN-108, RN-110 e RN-111.

@@ -1,6 +1,6 @@
 # Regras de Negócio
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -24,6 +24,8 @@
 | **Lista de espera** | Fila de pessoas aprovadas que aguardam uma vaga |
 | **Oferta de vaga** | Aviso enviado a alguém da lista de espera, com um tempo limite para aceitar a vaga |
 | **Madrugada** | Das 23h às 7h |
+| **Jeito de jogar** | No vôlei de quadra: rodízio completo, levantador definido ou posições definidas (RN-107) |
+| **Posição na partida** | A função que a pessoa informa nesta partida, quando o jeito de jogar pede. Não é uma vaga reservada (RN-110) |
 
 ## 2. Usuários e acesso
 
@@ -33,11 +35,12 @@
 - **RN-03 [DEFINIDO]** O login é feito com a conta Google ou por e-mail. O cadastro exige nome e telefone (WhatsApp).
   - **[DEFINIDO]** Pelo e-mail, a pessoa recebe um código de 6 dígitos e o digita no próprio app. Não se usa link de login por e-mail (D-30).
 - **RN-04 [DEFINIDO]** O telefone só fica visível para os admins das partidas em que a pessoa está inscrita ou pediu para entrar.
-  - **[DEFINIDO]** Antes de pedir para participar, o app avisa que os admins vão ver o nome, o telefone e o histórico de faltas e desistências tardias da pessoa (RN-52).
+  - **[DEFINIDO]** Antes de pedir para participar, o app avisa que os admins vão ver o nome, o telefone e o histórico de faltas e desistências tardias da pessoa (RN-52). Quando a partida pede posição, o aviso também diz que a posição marcada aparece para quem está logado se a pessoa for confirmada (RN-111).
 - **RN-64 [DEFINIDO]** O telefone dos admins não aparece para os jogadores. As dúvidas sobre o jogo devem estar respondidas nas orientações.
 - **RN-05 [DEFINIDO]** Só maiores de 18 anos podem se cadastrar.
   - **[DEFINIDO]** O cadastro pede a data de nascimento. Ainda falta confirmar com um advogado se isso basta (pendência P-06).
 - **RN-06 [DEFINIDO]** Os nomes dos confirmados aparecem só para quem está logado. Sem login, aparece apenas a quantidade de confirmados.
+  - **[DEFINIDO]** Quando a partida pede posição, quem está logado também vê a posição de cada confirmado (RN-111). Sem login, a posição não aparece.
 - **RN-07 [DEFINIDO]** No cadastro, a pessoa aceita os termos de uso e a política de privacidade. Ela pode excluir a própria conta quando quiser.
   - **[DEFINIDO]** Ao excluir a conta, os dados pessoais são apagados. As participações em partidas passadas continuam registradas, mas sem o nome da pessoa.
 - **RN-08 [FUTURO]** O jogador terá um nível (iniciante, intermediário ou avançado). Quem define esse nível ainda está em aberto.
@@ -63,6 +66,7 @@
 | Modalidade | Sim | Vôlei de quadra, vôlei de areia ou futevôlei |
 | Categoria | Sim | Masculino, feminino ou misto |
 | Nível esperado | Sim | Um nível ou uma faixa (ex.: intermediário a avançado). A opção "Livre" aceita todos os níveis |
+| Jeito de jogar | Sim, no vôlei de quadra | Rodízio completo, levantador definido ou posições definidas (RN-107). Não aparece no vôlei de areia nem no futevôlei (RN-113) |
 | Local | Não | Nome da quadra e endereço. Pode ficar "a definir" (RN-57) |
 | Cidade | Sim | No MVP, fixa em Chapecó |
 | Data e hora de início | Sim | Precisa ser no futuro |
@@ -137,7 +141,8 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
   - **total de vagas:** se aumentar, as vagas novas vão primeiro para a lista de espera; se diminuir, só até o limite da RN-15;
   - **mínimo:** sem aviso, e a situação da partida é recalculada pelas RN-18 e RN-19;
   - **prazo para fechar:** sem aviso para os jogadores, e não pode ir para o passado;
-  - **visibilidade:** sem aviso.
+  - **visibilidade:** sem aviso;
+  - **jeito de jogar:** os participantes recebem só um aviso. Quem passou a precisar de posição informa depois, sem perder a vaga (RN-112).
   - **[DEFINIDO]** Ao diminuir o total de vagas, as vagas em oferta para a lista de espera também contam no limite da RN-15.
 - **RN-86 [DEFINIDO]** Depois que alguém confirmou, o **prazo para desistir só pode ser adiado**, nunca antecipado. Senão, alguém poderia virar desistência tardia de uma hora para outra.
 - **RN-87 [DEFINIDO]** Antes de salvar uma mudança que afeta alguém, o app mostra o efeito, por exemplo: "Mudar o horário vai pedir que 9 confirmados confirmem de novo até qua 03/12 às 20h". Depois de salvar, oferece a mensagem pronta para o grupo.
@@ -161,6 +166,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-60 [DEFINIDO]** Na criação, a opção "Você vai jogar?" já vem marcada. Se ficar marcada, o organizador começa **Confirmado**, ocupa uma vaga e conta para o mínimo. Valem as regras de uma partida por horário (RN-35 a RN-37):
   - se ele já está confirmado em outra partida no mesmo horário, a opção fica bloqueada;
   - se tem pedido pendente, convite ou lugar na lista de espera de outra partida no mesmo horário, ele sai dela, e o app avisa isso antes de criar a partida.
+  - **[DEFINIDO]** Se a partida pede posição, o organizador que vai jogar informa a dele na criação (RN-109).
 
 ### 3.4 Criar de novo
 
@@ -326,3 +332,28 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-54 [DEFINIDO]** Filtros disponíveis: modalidade, categoria, nível e data/horário.
 - **RN-55 [DEFINIDO]** A lista mostra só partidas **públicas** e futuras com situação Aberta, Confirmada ou Aguardando decisão, ordenadas pela data mais próxima. As lotadas aparecem marcadas como "Lotada — entrar na lista de espera".
 - **RN-56 [DEFINIDO]** Cada partida mostra quantas vagas restam e quantos jogadores faltam para o mínimo.
+
+## 8. Jeito de jogar e posições
+
+- **RN-107 [DEFINIDO]** No **vôlei de quadra**, a partida tem um **jeito de jogar**:
+  - **Rodízio completo:** ninguém tem função fixa. Ninguém informa posição;
+  - **Levantador definido:** há levantador. As opções são levantador, o resto e jogo em qualquer;
+  - **Posições definidas:** as opções são levantador, ponteiro, central, oposto, líbero e jogo em qualquer.
+  - O jeito de jogar aparece na página da partida e na mensagem pronta, para todos, inclusive sem login.
+- **RN-108 [DEFINIDO]** Quando a partida pede posição, a pessoa marca **uma ou mais** das opções do jeito de jogar, ou só **"jogo em qualquer"**. "Jogo em qualquer" não se combina com outra opção.
+- **RN-109 [DEFINIDO]** A posição é pedida no momento em que a pessoa entra:
+  - o avulso informa ao pedir para participar;
+  - o fixo informa ao confirmar a presença;
+  - o organizador que vai jogar informa na criação (RN-60).
+  - Sem a posição, o pedido ou a confirmação não segue. No rodízio completo, no vôlei de areia e no futevôlei, a posição não é pedida.
+- **RN-110 [DEFINIDO]** A posição **não reserva vaga**. O total de vagas, o mínimo, a aprovação, a lista de espera e as ofertas continuam iguais, sem olhar a posição. O admin usa a posição para decidir quem entra.
+  - **[DEFINIDO]** Enquanto está na partida, a pessoa pode mudar as posições que marcou. A mudança não pede aprovação de novo.
+- **RN-111 [DEFINIDO]** Quem está logado vê a posição de cada confirmado, junto do nome (RN-06). Os admins também veem a posição de quem pediu, de quem está na lista de espera e do fixo que já confirmou. Sem login, aparece só a quantidade de confirmados.
+- **RN-112 [DEFINIDO]** Mudar o jeito de jogar gera **só um aviso** para os participantes. Ninguém confirma de novo só por isso.
+  - Se a partida passou a pedir posição, cada confirmado, cada pessoa da lista de espera e cada pedido pendente informa a posição na página da partida. Até informar, a pessoa **mantém a vaga**, a fila ou o pedido. Na lista de confirmados, quem ainda não informou aparece como "posição a informar".
+  - Se a partida passou para rodízio completo, as posições deixam de ser pedidas e de aparecer.
+  - Fixo com convite pendente informa a posição ao confirmar, já no jeito de jogar novo.
+- **RN-113 [DEFINIDO]** No MVP, jeito de jogar e posição valem **só no vôlei de quadra**. Vôlei de areia e futevôlei não pedem posição.
+  - **[DEFINIDO]** Se a modalidade muda para vôlei de quadra, o admin informa o jeito de jogar. A mudança de modalidade já pede que todos confirmem de novo (RN-20): quem confirma de novo informa a posição nesse momento, se a partida pedir.
+  - **[DEFINIDO]** Se a modalidade deixa de ser vôlei de quadra, o jeito de jogar e as posições deixam de aparecer.
+- **RN-114 [DEFINIDO]** O **Criar de novo** copia o jeito de jogar da partida anterior (RN-61). Cada fixo informa a posição de novo ao confirmar.

@@ -1,6 +1,6 @@
 # Fluxo: Lista de espera e ofertas de vaga
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -17,6 +17,7 @@ Este fluxo mostra o que o **jogador na fila** vê e faz, e o que o **admin** aco
 - Quando o admin aprova um pedido e não há vaga, a pessoa vai para a lista de espera (RN-30).
 - A posição na fila segue a **hora do pedido**, não a hora da aprovação (RN-30).
 - Quem já está confirmado em outra partida no mesmo horário não pode entrar na lista (RN-35).
+- A posição informada no pedido **não muda a fila**. A vaga continua indo para o primeiro da lista, qualquer que seja a posição (RN-110).
 
 ## 3. Quando uma vaga abre
 
@@ -159,4 +160,4 @@ O app guarda o resultado de cada oferta: **aceita**, **recusada** ou **sem respo
 
 ## 13. Regras relacionadas
 
-RN-18, RN-20, RN-27, RN-30, RN-35 a RN-45, RN-48, RN-68 e RN-72 a RN-77.
+RN-18, RN-20, RN-27, RN-30, RN-35 a RN-45, RN-48, RN-68, RN-72 a RN-77 e RN-110.

@@ -1,6 +1,6 @@
 # Fluxo: Editar e cancelar a partida
 
-> Última atualização: 01/12/2026
+> Última atualização: 19/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
@@ -20,6 +20,7 @@ Depois de criada, a partida pode mudar: a quadra só estava livre em outro horá
 ADMIN — editar
   Editar partida: uma página com os blocos
     O jogo · Quando e onde · Vagas e prazos · Detalhes
+    No bloco O jogo, o jeito de jogar só aparece no vôlei de quadra
   [Salvar]
    → "Mudar o horário vai pedir que 9 confirmados confirmem
       de novo até qua 03/12 às 20h."  [Salvar mudança] [Voltar]
@@ -62,7 +63,8 @@ Uma página só, com os mesmos blocos da criação: **O jogo**, **Quando e onde*
 |---|---|
 | Data, horário ou duração | Todos os confirmados **confirmam de novo** (RN-20). A duração conta porque muda a hora de término, e o jogo pode passar a coincidir com outra partida da pessoa |
 | Local | Todos os confirmados **confirmam de novo** (RN-20). Exceção: a primeira vez que o local é informado numa partida com local a definir gera só um aviso (RN-58) |
-| Modalidade ou categoria | Todos os confirmados **confirmam de novo** (RN-20). A pessoa confirmou para outro tipo de jogo |
+| Modalidade ou categoria | Todos os confirmados **confirmam de novo** (RN-20). A pessoa confirmou para outro tipo de jogo. Se a modalidade passa a ser vôlei de quadra, o admin informa o jeito de jogar, e quem confirma de novo marca a posição se a partida pedir (RN-113) |
+| Jeito de jogar | Só um aviso para os participantes (RN-85 e RN-112). Ninguém confirma de novo só por isso. Se a partida passou a pedir posição, cada confirmado, cada pessoa da lista de espera e cada pedido pendente informa depois, sem perder o lugar. Quem ainda não informou aparece como "posição a informar" |
 | Nível | Só um aviso para os participantes (RN-85) |
 | Preço | Só um aviso para os participantes (RN-20) |
 | Orientações | Aviso só para os confirmados, que são os únicos que as veem (RN-85) |
@@ -125,7 +127,7 @@ Responda até qua 03/12 às 20h
 
 | Resposta | O que acontece |
 |---|---|
-| **Continuo** | A pessoa volta a ficar **Confirmada** |
+| **Continuo** | A pessoa volta a ficar **Confirmada**. Se a mudança de modalidade fez a partida pedir posição, ela marca a posição nesta tela (RN-113) |
 | **Não posso mais** | A pessoa sai como **Saiu após mudança**, **sem registro** de desistência. A vaga vai para a lista de espera (RN-20) |
 | **Não respondeu até o prazo** | O mesmo que "Não posso mais": sai sem registro, e a vaga vai para a lista de espera (RN-20) |
 
@@ -147,6 +149,8 @@ Estas pessoas não precisam confirmar de novo e **mantêm o lugar** (RN-20):
 - fixos com convite pendente: confirmam pelo link já vendo os dados novos;
 - quem está na lista de espera;
 - quem tem pedido pendente.
+
+Mudar o jeito de jogar também é só um aviso (RN-112). Quem passou a precisar de posição informa na página da partida, sem prazo, e mantém o lugar. Isso não entra em "Precisa de você" (RN-103).
 
 ## 5. Cancelar
 
@@ -221,4 +225,4 @@ Motivo: a quadra fechou por causa da chuva.      ← só se o admin escrever
 
 ## 9. Regras relacionadas
 
-RN-15, RN-16, RN-18 a RN-20, RN-22, RN-35 a RN-37, RN-39, RN-42, RN-58, RN-61 e RN-85 a RN-90.
+RN-15, RN-16, RN-18 a RN-20, RN-22, RN-35 a RN-37, RN-39, RN-42, RN-58, RN-61, RN-85 a RN-90 e RN-107 a RN-113.
