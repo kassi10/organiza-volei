@@ -128,7 +128,7 @@ jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;  
 
 ### Tarefa 4: Revisão e publicação
 
-- [ ] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
+- [x] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
 - [ ] **Passo 2 (dono do produto):** ver os prints e aprovar.
 - [ ] **Passo 3 (dono do produto):** merge, depois do merge de criar partida.
 - [ ] **Passo 4:** conferir em produção que a partida privada não aparece, e marcar como pronta no documento 15.
