@@ -8,8 +8,8 @@
 
 | Peça | Serviço | Endereço ou nome | Região | Plano |
 |---|---|---|---|---|
-| Banco | Supabase | ⏳ projeto `voleka` | East US (North Virginia) | Free |
-| API | Render | ⏳ `https://<servico>.onrender.com` | Virginia (US East) | Free |
+| Banco | Supabase | projeto `voleka` (organização `voleka`) | East US (North Virginia) | Free |
+| API | Render | `https://organiza-volei.onrender.com` (no ar desde 19/12/2026) | Virginia (US East) | Free |
 | Site | Cloudflare Pages | `https://voleka.pages.dev` (projeto `voleka`, no ar desde 19/12/2026) | — | Free |
 | Alerta do relógio | healthchecks.io | ⏳ check `voleka-relogio` | — | Free |
 | Cópia do banco | GitHub Actions | workflow `copia-do-banco.yml`, ⏳ segredos | — | Free |

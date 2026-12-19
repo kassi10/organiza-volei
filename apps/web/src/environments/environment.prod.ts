@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  // Endereço da API no Render, preenchido na publicação (Tarefa 11 da fundação).
-  apiUrl: '',
+  // Endereço da API no Render (docs/publicacao.md). Sem barra no final.
+  apiUrl: 'https://organiza-volei.onrender.com',
 };

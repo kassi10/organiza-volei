@@ -7,7 +7,7 @@
 --
 --        select vault.create_secret('<RELOGIO_SEGREDO>', 'relogio_segredo');
 --
---   2. Troque <servico> pelo nome do serviço no Render e rode o resto do arquivo.
+--   2. Rode o resto do arquivo. Se o endereço da API no Render mudar, troque a url abaixo.
 --
 -- Pode rodar de novo: cron.schedule com o mesmo nome substitui o agendamento anterior.
 
@@ -21,7 +21,7 @@ select cron.schedule(
   '* * * * *',
   $$
   select net.http_post(
-    url := 'https://<servico>.onrender.com/interno/relogio',
+    url := 'https://organiza-volei.onrender.com/interno/relogio',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'X-Relogio-Segredo',
