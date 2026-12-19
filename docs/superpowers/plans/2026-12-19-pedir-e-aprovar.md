@@ -261,13 +261,13 @@ interface PedidosDaPartida {
 
 **Arquivos:** criar `nucleo/avisos/avisos.service.ts`, `compartilhado/avisos/convite-de-avisos.component.ts`; modificar `partida.page`, `perfil.page`, `sessao.service.ts`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Depois do pedido, aparece "Quer ser avisado quando o organizador responder?". **Agora não** esconde até o próximo pedido. Com a permissão já dada, inscreve sem perguntar.
   - No iPhone fora do app da tela inicial, aparece o passo a passo, e não o botão. Sem suporte, sem chave ou com a permissão negada, não aparece convite, e o perfil explica.
   - Sair da conta apaga a inscrição no servidor e no aparelho, mesmo se a API não responder (D-104).
   - No perfil: "Notificações ativadas" ou **Ativar**.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
-- [ ] **Passo 5: commit** `Site: permitir notificações`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
+- [x] **Passo 5: commit** `Site: permitir notificações`
 
 ### Tarefa 9: Revisão e publicação
 

@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  ChaveDosAvisos,
   EdicaoDoPerfil,
   FiltroDaLista,
+  InscricaoDeAviso,
   MinhasPartidas,
   NovaPartida,
   NovoPedido,
@@ -36,8 +38,10 @@ export class ApiService {
     return esperar(this.http.patch<PessoaLogada>(endereco('/eu'), dados));
   }
 
-  sair(): Promise<void> {
-    return this.postar('/sair');
+  /** Leva o token junto, porque a esta altura o aparelho já o esqueceu. */
+  sair(token: string): Promise<void> {
+    const headers = { Authorization: `Bearer ${token}` };
+    return esperar(this.http.post<void>(endereco('/sair'), null, { headers }));
   }
 
   pedirCodigo(email: string): Promise<void> {
@@ -99,6 +103,19 @@ export class ApiService {
 
   recusarPedido(codigo: string, pedido: PedidoParaRecusar): Promise<PedidosDaPartida> {
     return this.postar(`${daPartida(codigo)}/pedidos/recusar`, pedido);
+  }
+
+  chaveDosAvisos(): Promise<ChaveDosAvisos> {
+    return this.buscar('/avisos/chave');
+  }
+
+  inscreverAparelho(inscricao: InscricaoDeAviso): Promise<void> {
+    return this.postar('/avisos/inscricao', inscricao);
+  }
+
+  esquecerAparelho(aparelho: string): Promise<void> {
+    const body = { endereco: aparelho };
+    return esperar(this.http.delete<void>(endereco('/avisos/inscricao'), { body }));
   }
 
   private buscar<T>(rota: string, params: Record<string, string> = {}): Promise<T> {

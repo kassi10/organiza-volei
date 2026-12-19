@@ -18,6 +18,11 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
         endereço de internet (IP), para evitar abuso.
       </p>
 
+      <p class="mais">
+        Se você permitir notificações, guardamos o endereço que o navegador dá ao seu aparelho, até
+        você sair da conta nele.
+      </p>
+
       <h2>Para quê</h2>
       <p>
         O e-mail é para você entrar. O nome e o WhatsApp são para organizar os jogos. A data de
@@ -28,7 +33,10 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
       <p>Só os organizadores dos jogos em que você está ou pediu para entrar.</p>
 
       <h2>Onde ficam</h2>
-      <p>Em servidores nos Estados Unidos. O código de login é enviado pelo Brevo.</p>
+      <p>
+        Em servidores nos Estados Unidos. Os e-mails são enviados pelo Brevo. As notificações passam
+        criptografadas pelo serviço do seu navegador, como o do Google ou o da Apple.
+      </p>
 
       <h2>Cópias de segurança</h2>
       <p>São criptografadas e apagadas em até 30 dias.</p>

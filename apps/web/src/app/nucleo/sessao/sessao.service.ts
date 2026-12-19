@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import type { PessoaLogada, RespostaDeLogin } from '@voleka/contratos';
 import { ApiService } from '../api/api.service';
 import { ArmazenamentoService, DA_PESSOA } from '../armazenamento/armazenamento.service';
+import { AvisosService } from '../avisos/avisos.service';
 
 const CHAVE = 'vk.token';
 /** De quem é o que está guardado neste aparelho, mesmo depois de o login vencer. */
@@ -12,6 +13,7 @@ const DONO = `${DA_PESSOA}id`;
 export class SessaoService {
   private readonly api = inject(ApiService);
   private readonly armazenamento = inject(ArmazenamentoService);
+  private readonly avisos = inject(AvisosService);
 
   private readonly tokenAtual = signal(this.armazenamento.ler<string>(CHAVE));
   private readonly pessoaAtual = signal<PessoaLogada | null>(null);
@@ -36,6 +38,7 @@ export class SessaoService {
     this.armazenamento.gravar(CHAVE, token);
     this.tokenAtual.set(token);
     this.pessoaAtual.set(pessoa);
+    void this.avisos.retomar();
   }
 
   atualizar(pessoa: PessoaLogada): void {
@@ -44,10 +47,17 @@ export class SessaoService {
 
   /** Sai deste aparelho na hora. A API é avisada, mas a saída não depende dela. */
   async sair(): Promise<void> {
-    const aviso = this.api.sair().catch(() => undefined);
+    const token = this.tokenAtual();
+    const semAvisos = this.avisos.desligar();
     this.esquecer();
     this.armazenamento.apagarDaPessoa();
-    await aviso;
+    // Com a sessão encerrada, a API não aceitaria mais apagar a inscrição.
+    if (semAvisos) {
+      await semAvisos;
+    }
+    if (token !== null) {
+      await this.api.sair(token).catch(() => undefined);
+    }
   }
 
   /** O login não vale mais. O que a pessoa deixou pela metade fica, para quando ela voltar. */
@@ -65,6 +75,7 @@ export class SessaoService {
     const pessoa = await this.api.eu();
     if (this.tokenAtual() === token) {
       this.pessoaAtual.set(pessoa);
+      void this.avisos.retomar();
     }
   }
 }

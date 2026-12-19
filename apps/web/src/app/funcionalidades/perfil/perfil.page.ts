@@ -10,10 +10,18 @@ import { Formulario } from '../../compartilhado/formulario/formulario';
 import { ApiService } from '../../nucleo/api/api.service';
 import { mensagemDe } from '../../nucleo/api/erro-da-api';
 import { SessaoService } from '../../nucleo/sessao/sessao.service';
+import { NotificacoesComponent } from './notificacoes.component';
 
 @Component({
   selector: 'vk-perfil',
-  imports: [BotaoComponent, CampoComponent, EntradaDirective, ErroComponent, RouterLink],
+  imports: [
+    BotaoComponent,
+    CampoComponent,
+    EntradaDirective,
+    ErroComponent,
+    NotificacoesComponent,
+    RouterLink,
+  ],
   template: `
     @if (pessoa(); as pessoa) {
       @if (editando()) {
@@ -100,6 +108,7 @@ import { SessaoService } from '../../nucleo/sessao/sessao.service';
           </div>
         </dl>
         <button vkBotao secundario type="button" (click)="editar()">Editar</button>
+        <vk-notificacoes />
       }
     } @else if (falha(); as mensagem) {
       <h1>Perfil</h1>

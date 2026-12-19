@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
+import { NavegadorDeTeste, simularIphone } from '../../testes/navegador-de-teste';
 import { partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
@@ -316,6 +317,91 @@ describe('Página da partida', () => {
 
       TestBed.resetTestingModule();
       expect(texto(await abrirPartida())).not.toContain('esperando resposta');
+    });
+  });
+
+  describe('o convite para receber avisos (documento 05, seção 7)', () => {
+    const PERGUNTA = 'Quer ser avisado quando o organizador responder?';
+    const comPedido = (pedidoEm: string, situacao: MeuLugar['situacao'] = 'pendente') => ({
+      ...QUEM_SO_OLHA,
+      minha: { situacao, posicoes: [], pedidoEm, lugarNaEspera: null },
+    });
+    const PEDIDO = comPedido('2026-12-19T21:02:00.000Z');
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function abrirComChave(dados: Partial<PartidaDaApi>): Promise<TelaAberta> {
+      const tela = await abrirPartida(dados);
+      tela.chamada('/avisos/chave').flush({ chave: 'chave' });
+      await tela.pronta();
+      return tela;
+    }
+
+    it('depois do pedido, pergunta, e ativa no toque', async () => {
+      const navegador = new NavegadorDeTeste().instalar();
+      const tela = await abrirComChave(PEDIDO);
+      expect(texto(tela)).toContain(PERGUNTA);
+
+      tela.botao('Permitir notificações').click();
+      expect(navegador.perguntas).toBe(1);
+      await tela.pronta();
+      tela.chamada('/avisos/chave').flush({ chave: 'chave' });
+      await tela.pronta();
+      tela.chamada('/avisos/inscricao').flush(null);
+      await tela.pronta();
+
+      expect(texto(tela)).not.toContain(PERGUNTA);
+      expect(texto(tela)).toContain('Os avisos vão chegar neste aparelho.');
+    });
+
+    it('Agora não esconde até o próximo pedido', async () => {
+      new NavegadorDeTeste().instalar();
+      const tela = await abrirComChave(PEDIDO);
+      tela.botao('Agora não').click();
+      await tela.pronta();
+      expect(texto(tela)).not.toContain(PERGUNTA);
+
+      for (const [pedidoEm, aparece] of [
+        ['2026-12-19T21:02:00.000Z', false],
+        ['2026-12-19T22:00:00.000Z', true],
+      ] as const) {
+        TestBed.resetTestingModule();
+        new NavegadorDeTeste().instalar();
+        const outra = await abrirComChave(comPedido(pedidoEm));
+        expect(texto(outra).includes(PERGUNTA)).toBe(aparece);
+      }
+    });
+
+    it('com a permissão negada na hora, o convite some', async () => {
+      const navegador = new NavegadorDeTeste().instalar();
+      navegador.resposta = 'denied';
+      const tela = await abrirComChave(PEDIDO);
+      tela.botao('Permitir notificações').click();
+      await tela.pronta();
+
+      expect(texto(tela)).not.toContain(PERGUNTA);
+      tela.semChamada('/avisos/inscricao');
+    });
+
+    it('no iPhone, mostra o passo a passo, e não o botão', async () => {
+      simularIphone();
+      const tela = await abrirComChave(PEDIDO);
+
+      expect(texto(tela)).toContain(PERGUNTA);
+      expect(texto(tela)).toContain('Adicionar à Tela de Início');
+      expect(tela.botao('Permitir notificações')).toBeUndefined();
+      expect(tela.botao('Agora não')).toBeDefined();
+    });
+
+    it('sem suporte, ou sem pedido esperando resposta, não aparece', async () => {
+      const semSuporte = await abrirPartida(PEDIDO);
+      expect(texto(semSuporte)).not.toContain(PERGUNTA);
+
+      TestBed.resetTestingModule();
+      new NavegadorDeTeste().instalar();
+      const confirmado = await abrirPartida(comPedido('2026-12-19T21:02:00.000Z', 'confirmado'));
+      expect(texto(confirmado)).not.toContain(PERGUNTA);
+      confirmado.semChamada('/avisos/chave');
     });
   });
 

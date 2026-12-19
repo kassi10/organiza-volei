@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import type { PartidaCriada, PartidaDaApi } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { Carregamento } from '../../compartilhado/carregamento/carregamento';
+import { ConviteDeAvisosComponent } from '../../compartilhado/avisos/convite-de-avisos.component';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { formatarPreco } from '../../compartilhado/formatos';
 import { formatarDia, formatarHorario, jaComecou } from '../../compartilhado/partida/horario';
@@ -31,6 +32,7 @@ import { podePedir } from './pode-pedir';
   imports: [
     BotaoComponent,
     CompartilharComponent,
+    ConviteDeAvisosComponent,
     ErroComponent,
     MeuLugarComponent,
     RouterLink,

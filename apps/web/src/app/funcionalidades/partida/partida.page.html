@@ -60,6 +60,8 @@
       (mudou)="busca.receber($event)"
       (envelheceu)="busca.carregar()"
     />
+    } @if (partida.minha?.situacao === 'pendente') {
+    <vk-convite-de-avisos [pedidoEm]="partida.minha!.pedidoEm!" />
     } @if (partida.souAdmin && !recemCriada && partida.situacao !== 'encerrada') {
     <vk-compartilhar [partida]="partida" />
     }
