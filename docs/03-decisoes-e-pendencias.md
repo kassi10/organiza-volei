@@ -91,6 +91,7 @@
 | D-83 | Na criação, o mínimo vem sugerido: 4 no 2x2, e o total de vagas menos 2 nos outros formatos | O mínimo em branco atrasa a criação. No 2x2, o jogo precisa dos 4 (RN-117) |
 | D-84 | Mudar formato ou regras combinadas gera só um aviso. Mudar o formato não altera o total de vagas sozinho | A pessoa continua no mesmo jogo. O total de vagas pode ter sido ajustado de propósito (RN-118) |
 | D-85 | O site é feito em **Angular, sem Ionic**. Cabeçalho, abas e os outros componentes de tela são do próprio projeto, em cima da base visual (D-70). Muda a tecnologia do site prevista na D-71; o resto da D-71 continua | Escolha do dono do produto em 19/12/2026, durante a fundação. O Capacitor, se um dia for preciso, não depende do Ionic |
+| D-86 | O repositório no GitHub **continua público**, inclusive com as cópias do banco guardadas como artefatos do GitHub Actions | Qualquer conta do GitHub pode baixar as cópias, mas elas são criptografadas, e só o criador tem a chave. No plano grátis, um repositório privado perde a proteção da `main`. Decidido em 19/12/2026 |
 
 ## 2. Login
 

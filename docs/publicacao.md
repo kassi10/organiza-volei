@@ -36,6 +36,11 @@ Nenhum deles pede cartão. Se algum pedir, pare: o caso volta para o dono do pro
 
 Gere o par com o `age` do Ubuntu (`sudo apt install age`). Versões mais novas, de outras fontes, podem gerar um tipo de chave bem maior, que o GitHub Actions não consegue usar.
 
+### Cuidados com a cópia num repositório público (D-86)
+
+- **A chave privada é a única proteção das cópias.** Ela fica só no gerenciador de senhas. Se vazar, gere outro par, troque o `AGE_CHAVE_PUBLICA` e apague os artefatos antigos no GitHub.
+- **O GitHub desliga os workflows agendados depois de 60 dias sem atividade no repositório.** Se o projeto ficar parado, confira em *Actions → Cópia do banco* se ela continua ligada.
+
 ## Ordem para publicar pela primeira vez
 
 Os detalhes de cada passo estão nas Tarefas 11 e 12 do [plano da fundação](superpowers/plans/2026-12-03-fundacao.md).
