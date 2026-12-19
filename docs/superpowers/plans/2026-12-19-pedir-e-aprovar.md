@@ -95,7 +95,7 @@ sair(partida, atual: Participacao | null, agora): Participacao
 mudarPosicao(partida, atual: Participacao | null, posicoes, agora): Participacao
 ```
 
-- [ ] **Passo 1: testes.** Com o número da regra no nome:
+- [x] **Passo 1: testes.** Com o número da regra no nome:
   - RN-28: quem não participa vira `pendente`, com `pedidoEm = agora`. Mensagem com espaços nas pontas é aparada, vazia vira `null`, e com 201 letras dá `TEXTO_LONGO`.
   - RN-108: sem posição numa partida que pede, `POSICAO_INVALIDA`. No rodízio, a posição recebida é ignorada.
   - RN-33: `recusado` pede de novo e recebe `NAO_PODE_PEDIR_DE_NOVO`. RN-32: `cancelado` pede de novo e vira `pendente` com hora nova.
@@ -103,8 +103,8 @@ mudarPosicao(partida, atual: Participacao | null, posicoes, agora): Participacao
   - Admin da partida: `VOCE_ORGANIZA`. Na hora exata do início: `PARTIDA_JA_COMECOU`.
   - `sair`: de `pendente` ou `espera` vai para `cancelado`; `cancelado` devolve o mesmo; `confirmado` e `recusado` dão `PEDIDO_JA_RESPONDIDO`.
   - RN-110: `mudarPosicao` vale para `pendente`, `confirmado` e `espera`; para os outros, `NAO_PARTICIPA`.
-- [ ] **Passo 2:** rodar e ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
-- [ ] **Passo 5: commit** `Participação: pedir, sair e mudar a posição`
+- [x] **Passo 2:** rodar e ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
+- [x] **Passo 5: commit** `Participação: pedir, sair e mudar a posição`
 
 Mensagens: `NAO_PODE_PEDIR_DE_NOVO` "Você não pode pedir de novo nesta partida." · `VOCE_ORGANIZA` "Você organiza esta partida." · `PARTIDA_JA_COMECOU` "Este jogo já começou." · `PEDIDO_JA_RESPONDIDO` "Seu pedido já foi respondido." · `NAO_PARTICIPA` "Você não está nesta partida." · `MUITOS_PEDIDOS` (429) "Você já pediu para entrar em muitas partidas hoje. Tente de novo amanhã." · `SO_QUEM_ORGANIZA` (403) "Só quem organiza a partida pode fazer isso."
 
