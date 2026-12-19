@@ -6,6 +6,7 @@ node_modules/
 dist/
 www/
 coverage/
+*.tsbuildinfo
 
 # Senhas e cópias do banco
 .env
