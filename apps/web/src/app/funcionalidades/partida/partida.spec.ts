@@ -91,6 +91,16 @@ describe('Página da partida', () => {
     expect(tela.router.url).toBe('/entrar');
   });
 
+  it('Entre não derruba o login feito em outra aba', async () => {
+    const tela = await abrirPartida(SEM_LOGIN, false);
+    localStorage.setItem('vk.token', '"token-da-outra-aba"');
+
+    tela.botao('Entre para ver os nomes').click();
+    await tela.pronta();
+
+    expect(localStorage.getItem('vk.token')).toBe('"token-da-outra-aba"');
+  });
+
   it('logado vê quem organiza, os nomes e as posições, sem as orientações (RN-111)', async () => {
     const tela = await abrirPartida({
       ...QUEM_SO_OLHA,
@@ -199,7 +209,9 @@ describe('Página da partida', () => {
   it('"Partida criada!" só aparece logo depois de criar, sem buscar de novo', async () => {
     localStorage.setItem('vk.token', '"token"');
     const tela = await abrir('/jogos');
-    await tela.router.navigateByUrl(ROTA, { state: { criada: partidaDeTeste() } });
+    await tela.router.navigateByUrl(ROTA, {
+      state: { criada: { ...partidaDeTeste(), comOutrosDados: false } },
+    });
     await tela.pronta();
     tela.semChamada('/partidas/abcde23456');
     expect(texto(tela)).toContain('Partida criada!');

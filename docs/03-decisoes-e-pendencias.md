@@ -100,6 +100,7 @@
 | D-92 | **[ESCOLHA DO CLAUDE]** **Os admins também veem as orientações**, mesmo quando não jogam. Muda a regra anterior, que dizia só os confirmados | Quem escreveu precisa conferir o que escreveu |
 | D-93 | **[ESCOLHA DO CLAUDE]** **O endereço é opcional** quando a pessoa informa o nome da quadra. O link "Abrir no mapa" procura pelo endereço, ou pelo nome da quadra em Chapecó | Quem é do grupo conhece a quadra pelo nome, e parar para procurar o endereço atrasa a criação |
 | D-94 | **[ESCOLHA DO CLAUDE]** **As páginas das partidas pedem para não aparecer no Google** | A partida privada só chega em quem recebe o link (RN-12) |
+| D-95 | **[ESCOLHA DO CLAUDE]** **A partida pela metade fica guardada no aparelho por 24 horas.** Ela some quando a pessoa sai da conta ou quando outra pessoa entra no mesmo aparelho. Se o horário do jogo ou um prazo venceu nesse tempo, o app abre no passo dele, com a mensagem | Quem cria costuma sair no meio para ver a data no grupo. Mas as orientações podem ter o Pix ou o telefone de quem escreveu, e o próximo a usar o celular não pode ver |
 
 ## 2. Login
 

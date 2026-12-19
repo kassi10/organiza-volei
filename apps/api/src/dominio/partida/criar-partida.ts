@@ -92,6 +92,22 @@ export function criarPartida(
   };
 }
 
+/** A partida nasceu destes mesmos dados? Só vale enquanto ninguém a mudou depois de criada. */
+export function nasceuDe(dados: DadosDaPartida, partida: Partida): boolean {
+  const { id, codigo, organizadorId, criadaEm } = partida;
+  let outra: Partida;
+  try {
+    outra = criarPartida(dados, { id, codigo, organizadorId }, criadaEm);
+  } catch {
+    return false; // Estes dados nem passariam nas regras.
+  }
+  const organizador = partida.confirmados.filter(({ pessoaId }) => pessoaId === organizadorId);
+  const original: Partida = { ...partida, confirmados: organizador };
+  return (Object.keys(outra) as (keyof Partida)[]).every(
+    (campo) => JSON.stringify(outra[campo]) === JSON.stringify(original[campo]),
+  );
+}
+
 function lerInicio({ data, hora }: DadosDaPartida, agora: Date): Date {
   const inicio = instanteEmChapeco(data, hora);
   if (!inicio) {

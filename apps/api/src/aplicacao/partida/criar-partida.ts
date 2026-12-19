@@ -1,5 +1,9 @@
 import { ErroDeRegra } from '../../dominio/comum/erro-de-regra.js';
-import { criarPartida, type DadosDaPartida } from '../../dominio/partida/criar-partida.js';
+import {
+  criarPartida,
+  type DadosDaPartida,
+  nasceuDe,
+} from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
@@ -20,6 +24,11 @@ interface Dependencias {
   segredos: Segredos;
 }
 
+export interface PartidaCriada extends PartidaVista {
+  /** O primeiro envio já tinha criado a partida, e o que a pessoa mudou depois não entrou. */
+  comOutrosDados: boolean;
+}
+
 export class CriarPartida {
   constructor(private readonly deps: Dependencias) {}
 
@@ -28,19 +37,24 @@ export class CriarPartida {
     organizadorId: string,
     dados: DadosDaPartida,
     chave: string,
-  ): Promise<PartidaVista> {
+  ): Promise<PartidaCriada> {
     const { relogio, transacao, partidas, pessoas } = this.deps;
     const agora = relogio.agora();
 
-    const partida = await transacao.executar(async () => {
+    const { partida, comOutrosDados } = await transacao.executar(async () => {
       // Sem a trava, dois envios ao mesmo tempo furariam o limite ou repetiriam a partida.
       await pessoas.travar(organizadorId);
       const jaCriada = await partidas.porChave(organizadorId, chave);
-      return jaCriada ?? this.criar(organizadorId, dados, chave, agora);
+      return jaCriada
+        ? { partida: jaCriada, comOutrosDados: !nasceuDe(dados, jaCriada) }
+        : {
+            partida: await this.criar(organizadorId, dados, chave, agora),
+            comOutrosDados: false,
+          };
     });
 
     const [vista] = await mostrarPartidas([partida], organizadorId, pessoas, agora);
-    return vista;
+    return { ...vista, comOutrosDados };
   }
 
   private async criar(

@@ -2,8 +2,16 @@
   <article>
     @if (partida(); as partida) { @if (recemCriada) {
     <section class="criada">
+      @if (recemCriada.comOutrosDados) {
+      <h1>Esta partida já tinha sido criada</h1>
+      <p>
+        O primeiro envio chegou, e o que você mudou depois não entrou. Confira os dados antes de
+        compartilhar.
+      </p>
+      } @else {
       <h1>Partida criada!</h1>
       <p class="leve">Agora chame o pessoal.</p>
+      }
       <vk-compartilhar [partida]="partida" />
     </section>
     }

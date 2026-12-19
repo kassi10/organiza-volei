@@ -349,7 +349,7 @@ function enderecoDoMapa(local: { quadra: string; endereco: string | null }): str
 
 ### Tarefa 7: Revisão, publicação e teste no celular
 
-- [ ] **Passo 1:** revisão final da branch inteira por um revisor novo, e uma rodada de correções com teste.
+- [x] **Passo 1:** revisão final da branch inteira por um revisor novo, e uma rodada de correções com teste.
 - [ ] **Passo 2 (dono do produto):** ver os prints das telas e aprovar.
 - [ ] **Passo 3 (dono do produto):** abrir o pull request e fazer o merge, depois do merge do login.
 - [ ] **Passo 4 (dono do produto):** no celular, criar uma partida, compartilhar num grupo de teste do WhatsApp e abrir o link em outro celular, sem login. Conferir a prévia do link.

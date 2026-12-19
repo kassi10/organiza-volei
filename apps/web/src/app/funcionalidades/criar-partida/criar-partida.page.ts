@@ -3,16 +3,19 @@ import {
   afterNextRender,
   Component,
   computed,
+  effect,
   type ElementRef,
   inject,
   Injector,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import type { PartidaDaApi } from '@voleka/contratos';
-import { filter, firstValueFrom, race, timer } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, Scroll } from '@angular/router';
+import type { PartidaCriada } from '@voleka/contratos';
+import { delay, filter, firstValueFrom, race, timer } from 'rxjs';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { campoDoErro, Formulario } from '../../compartilhado/formulario/formulario';
@@ -112,22 +115,39 @@ export class CriarPartidaPage {
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly saindo = signal(false);
+  private jaAbriu = false;
 
   protected readonly titulos = TITULOS;
   protected readonly formulario = new Formulario();
 
-  /** O passo do endereço, sem pular nenhum que ainda tenha algo faltando. */
+  private readonly pedido = computed(() => Math.max(Math.trunc(Number(this.passo())) || 1, 1));
+  /**
+   * O passo do endereço, sem pular nenhum que ainda tenha algo faltando. Só é decidido quando a
+   * pessoa navega: preencher o que faltava não pode trocar a tela debaixo do dedo dela.
+   */
   protected readonly atual = computed(() => {
-    if (this.saindo()) {
-      return ULTIMO;
-    }
-    const pedido = Math.max(Math.trunc(Number(this.passo())) || 1, 1);
-    const incompleto = [1, 2, 3].find((passo) => this.rascunho.falta(passo)) ?? ULTIMO;
-    return Math.min(pedido, incompleto);
+    const pedido = this.pedido();
+    return this.saindo() ? ULTIMO : untracked(() => Math.min(pedido, this.primeiroIncompleto()));
   });
 
   constructor() {
     this.rascunho.mudou.subscribe(() => this.formulario.limpar());
+    effect(() => {
+      const pedido = this.pedido();
+      const atual = this.atual();
+      if (!this.saindo()) {
+        untracked(() => (pedido === atual ? this.aoAbrir(atual) : this.corrigir(pedido, atual)));
+      }
+    });
+    // A cada troca de passo, o roteador rola para o topo depois de o erro aparecer. E ele avisa
+    // antes de rolar, por isso a espera.
+    this.router.events
+      .pipe(
+        filter((evento) => evento instanceof Scroll),
+        delay(0),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.formulario.rolarAteOErro());
   }
 
   protected async continuar(): Promise<void> {
@@ -146,26 +166,53 @@ export class CriarPartidaPage {
   }
 
   protected async irPara(passo: number): Promise<void> {
-    this.formulario.limpar();
     this.rascunho.atualizarHora();
     await this.router.navigate(['/partidas/nova'], {
       queryParams: { passo },
       state: { passosAtras: this.passosAtras() + 1 },
     });
     await this.proximoDesenho();
-    // Sem isto, o leitor de tela não percebe que o passo mudou.
-    this.titulo().nativeElement.focus({ preventScroll: true });
   }
 
   protected voltar(): void {
+    this.recuar(1, this.atual() - 1);
+  }
+
+  private primeiroIncompleto(): number {
+    return [1, 2, 3].find((passo) => this.rascunho.falta(passo)) ?? ULTIMO;
+  }
+
+  private aoAbrir(passo: number): void {
     this.formulario.limpar();
-    if (this.passosAtras() > 0) {
-      this.location.back();
+    const falta = this.rascunho.falta(passo);
+    const primeiraVez = !this.jaAbriu;
+    this.jaAbriu = true;
+    afterNextRender(
+      () => {
+        if (falta?.venceu) {
+          this.formulario.mostrarErro(falta.campo, falta.mensagem);
+        } else if (!primeiraVez) {
+          // Sem isto, o leitor de tela não percebe que o passo mudou.
+          this.titulo().nativeElement.focus({ preventScroll: true });
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** O endereço pede um passo que ainda não pode abrir: ele passa a ser o do passo que abriu. */
+  private corrigir(pedido: number, atual: number): void {
+    this.recuar(pedido - atual, atual);
+  }
+
+  private recuar(passos: number, destino: number): void {
+    if (this.passosAtras() >= passos) {
+      this.location.historyGo(-passos);
       return;
     }
-    // A pessoa abriu o endereço direto neste passo.
+    // A pessoa abriu o endereço direto neste passo: não há passos anteriores no histórico.
     void this.router.navigate(['/partidas/nova'], {
-      queryParams: { passo: this.atual() - 1 },
+      queryParams: { passo: destino },
       replaceUrl: true,
     });
   }
@@ -183,7 +230,7 @@ export class CriarPartidaPage {
   }
 
   /** Volta até antes do primeiro "Continuar", para o botão voltar não passar pelo formulário. */
-  private async abrirPartida(criada: PartidaDaApi): Promise<void> {
+  private async abrirPartida(criada: PartidaCriada): Promise<void> {
     this.saindo.set(true);
     const passos = this.passosAtras();
     if (passos > 0) {

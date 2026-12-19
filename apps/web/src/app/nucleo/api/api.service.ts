@@ -4,6 +4,7 @@ import type {
   EdicaoDoPerfil,
   MinhasPartidas,
   NovaPartida,
+  PartidaCriada,
   PartidaDaApi,
   PedidoDeCadastro,
   PessoaLogada,
@@ -48,7 +49,7 @@ export class ApiService {
     return this.postar('/cadastro', pedido);
   }
 
-  criarPartida(nova: NovaPartida): Promise<PartidaDaApi> {
+  criarPartida(nova: NovaPartida): Promise<PartidaCriada> {
     return this.postar('/partidas', nova);
   }
 

@@ -23,7 +23,7 @@ export interface OpcoesDoJogo {
 
 /** O que o organizador preencheu. Os textos opcionais vão vazios. */
 export interface NovaPartida extends OpcoesDoJogo {
-  /** UUID sorteado no celular. Repetir o envio com a mesma chave não cria outra partida. */
+  /** UUID sorteado no celular. Repetir o envio com a mesma chave não cria nem muda a partida. */
   chave: string;
   categoria: Categoria;
   nivel: FaixaDeNivel;
@@ -75,6 +75,15 @@ export interface PartidaDaApi extends OpcoesDoJogo {
   confirmados: { nome: string; posicoes: Posicao[] }[] | null;
   /** null se não há, ou se quem pediu não é confirmado nem admin. */
   orientacoes: string | null;
+}
+
+/** A resposta de quem cria uma partida. */
+export interface PartidaCriada extends PartidaDaApi {
+  /**
+   * A partida já tinha sido criada num envio anterior com a mesma chave, e os dados mandados agora
+   * são diferentes. A resposta traz a partida como ela é, sem as mudanças.
+   */
+  comOutrosDados: boolean;
 }
 
 export interface MinhasPartidas {

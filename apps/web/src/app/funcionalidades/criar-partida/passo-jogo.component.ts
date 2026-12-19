@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import type { Formato } from '@voleka/contratos';
+import type { Formato, Modalidade } from '@voleka/contratos';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
 import { EntradaDirective } from '../../compartilhado/campo/entrada.directive';
 import {
@@ -24,7 +24,7 @@ import { alternarNivel, FORMATOS, type OpcaoDeNivel, temJeitoDeJogar } from './s
       [opcoes]="modalidades"
       [marcadas]="[valores().modalidade]"
       [erro]="formulario().erroEm('modalidade')"
-      (tocada)="rascunho.mudar(trocaDeModalidade($event))"
+      (tocada)="trocarModalidade($event)"
     />
     <vk-escolha
       nome="categoria"
@@ -122,5 +122,11 @@ export class PassoJogoComponent {
   protected readonly simOuNao = SIM_OU_NAO;
 
   protected readonly alternarNivel = alternarNivel;
-  protected readonly trocaDeModalidade = trocaDeModalidade;
+
+  /** Tocar na que já está marcada não pode apagar o resto. */
+  protected trocarModalidade(modalidade: Modalidade): void {
+    if (modalidade !== this.valores().modalidade) {
+      this.rascunho.mudar(trocaDeModalidade(modalidade));
+    }
+  }
 }

@@ -22,6 +22,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
 - Botão **Criar partida** na lista de partidas.
 - Botão **Criar de novo** numa partida em que a pessoa é admin (seção 7).
 - Quem não está logado passa antes pelo passo 0.
+- **[DEFINIDO]** O que já foi preenchido fica guardado no aparelho por 24 horas, e some quando a pessoa sai da conta ou quando outra entra (D-95).
 
 ## 3. Visão geral
 
@@ -148,6 +149,8 @@ Só aparece para quem não está logado (RN-02).
 - A partida começa **Aberta**. Se o mínimo já for atingido na criação, começa **Confirmada** (RN-18).
 - Se o organizador vai jogar, ele já aparece como Confirmado (RN-60).
 - Os fixos sugeridos pelo **Criar de novo** viram convites e já ocupam vaga (RN-25 e RN-61).
+
+Se a conexão cair na hora de criar, a pessoa toca de novo e continua sendo **uma partida só**. Se ela mudou algo antes de tocar de novo e o primeiro envio já tinha chegado, a partida fica com os dados do primeiro envio, e a tela avisa: "Esta partida já tinha sido criada. Confira os dados antes de compartilhar."
 
 ### 5.2 Tela da partida (visão do admin)
 

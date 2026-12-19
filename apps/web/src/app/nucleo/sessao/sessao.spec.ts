@@ -111,6 +111,43 @@ describe('Sessão', () => {
       await saida;
     });
 
+    describe('o que a pessoa deixou pela metade neste aparelho', () => {
+      const RASCUNHO = 'vk.pessoa.rascunho';
+      const entrarComo = (id: string) =>
+        TestBed.inject(SessaoService).entrar({
+          situacao: 'dentro',
+          token: `token-${id}`,
+          pessoa: pessoaDeTeste({ id }),
+        });
+
+      beforeEach(() => {
+        entrarComo('pessoa-1');
+        localStorage.setItem(RASCUNHO, '{"orientacoes":"Pix da Ana"}');
+      });
+
+      it('some quando ela sai', async () => {
+        const saida = TestBed.inject(SessaoService).sair();
+
+        expect(localStorage.getItem(RASCUNHO)).toBeNull();
+        http.expectOne(`${environment.apiUrl}/sair`).flush(null);
+        await saida;
+      });
+
+      it('continua quando o login vence e ela mesma entra de novo', () => {
+        TestBed.inject(SessaoService).esquecer();
+        entrarComo('pessoa-1');
+
+        expect(localStorage.getItem(RASCUNHO)).toContain('Pix da Ana');
+      });
+
+      it('some quando o login vence e outra pessoa entra', () => {
+        TestBed.inject(SessaoService).esquecer();
+        entrarComo('pessoa-2');
+
+        expect(localStorage.getItem(RASCUNHO)).toBeNull();
+      });
+    });
+
     it('com o armazenamento do navegador bloqueado, o app abre sem login', () => {
       vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
         throw new DOMException('bloqueado', 'SecurityError');

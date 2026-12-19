@@ -5,6 +5,7 @@ import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import { SegredosDoNode } from '../../adaptadores/saida/segredos/segredos-do-node.js';
+import type { DadosDaPartida } from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import { CriarPartida } from './criar-partida.js';
 import { MinhasPartidas } from './minhas-partidas.js';
@@ -61,6 +62,23 @@ describe('Partidas', () => {
       const repetida = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
 
       expect(repetida.partida.codigo).toBe(primeira.partida.codigo);
+      expect(partidas.todas).toHaveLength(1);
+      expect([primeira.comOutrosDados, repetida.comOutrosDados]).toEqual([false, false]);
+    });
+
+    it.each<[string, Partial<DadosDaPartida>]>([
+      ['o horário', { hora: '19:00' }],
+      ['a quadra', { local: { quadra: 'Outra Arena', endereco: '' } }],
+      ['as orientações', { orientacoes: 'Levar bola' }],
+      ['quem joga', { organizadorJoga: false, posicoes: [] }],
+      ['a posição', { posicoes: ['central'] }],
+      ['um horário que a regra recusa', { data: '2026-12-01' }],
+    ])('mudou %s e mandou a mesma chave: devolve a primeira e avisa', async (_nome, mudancas) => {
+      const primeira = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
+
+      const segunda = await criar.executar(ANA, dadosDaPartida(mudancas), 'chave-1');
+
+      expect(segunda).toEqual({ ...primeira, comOutrosDados: true });
       expect(partidas.todas).toHaveLength(1);
     });
 

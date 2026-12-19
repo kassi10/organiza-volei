@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { CampoComponent } from '../campo/campo.component';
 import { EntradaDirective } from '../campo/entrada.directive';
 
-/** Um número inteiro, com botões de menos e mais. Só avisa quando o valor está dentro do limite. */
+/** Um número inteiro, com botões de menos e mais. Só avisa valores dentro do limite. */
 @Component({
   selector: 'vk-numero',
   imports: [CampoComponent, EntradaDirective],
@@ -13,7 +13,7 @@ import { EntradaDirective } from '../campo/entrada.directive';
           type="button"
           [attr.aria-label]="'Diminuir ' + rotuloNoMeio()"
           [disabled]="valor() <= de()"
-          (click)="mudar(valor() - 1)"
+          (click)="mudou.emit(valor() - 1)"
         >
           −
         </button>
@@ -25,14 +25,14 @@ import { EntradaDirective } from '../campo/entrada.directive';
           autocomplete="off"
           maxlength="2"
           [value]="valor()"
-          (input)="mudar(+campo.value)"
+          (input)="digitar(campo)"
           (change)="campo.value = '' + valor()"
         />
         <button
           type="button"
           [attr.aria-label]="'Aumentar ' + rotuloNoMeio()"
           [disabled]="valor() >= ate()"
-          (click)="mudar(valor() + 1)"
+          (click)="mudou.emit(valor() + 1)"
         >
           +
         </button>
@@ -100,9 +100,16 @@ export class NumeroComponent {
 
   protected readonly rotuloNoMeio = computed(() => this.rotulo().toLowerCase());
 
-  protected mudar(valor: number): void {
-    if (Number.isInteger(valor) && valor >= this.de() && valor <= this.ate()) {
-      this.mudou.emit(valor);
+  /** Abaixo do limite, a pessoa pode estar no meio do número: o 1 de 12. Acima, fica no limite. */
+  protected digitar(campo: HTMLInputElement): void {
+    const digitado = Number(campo.value);
+    if (!Number.isInteger(digitado) || digitado < this.de()) {
+      return;
     }
+    const valor = Math.min(digitado, this.ate());
+    if (valor !== digitado) {
+      campo.value = String(valor);
+    }
+    this.mudou.emit(valor);
   }
 }

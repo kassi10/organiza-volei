@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 
+/** O começo da chave do que é de uma pessoa só, e some quando ela sai deste aparelho. */
+export const DA_PESSOA = 'vk.pessoa.';
+
 /**
  * O localStorage, sem quebrar quando o navegador o bloqueia. Nesse caso, os dados valem só até a
  * página fechar.
@@ -31,6 +34,22 @@ export class ArmazenamentoService {
       localStorage.removeItem(chave);
     } catch {
       // Bloqueado: nada foi guardado lá.
+    }
+  }
+
+  apagarDaPessoa(): void {
+    for (const chave of [...this.memoria.keys(), ...this.chavesGuardadas()]) {
+      if (chave.startsWith(DA_PESSOA)) {
+        this.apagar(chave);
+      }
+    }
+  }
+
+  private chavesGuardadas(): string[] {
+    try {
+      return Object.keys(localStorage);
+    } catch {
+      return [];
     }
   }
 

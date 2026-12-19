@@ -119,12 +119,15 @@ export function comSugestoes(rascunho: Rascunho, agora: Date): Rascunho {
   };
 }
 
+export interface Falta {
+  campo: string;
+  mensagem: string;
+  /** Estava certo quando a pessoa preencheu, e o tempo passou. */
+  venceu?: true;
+}
+
 /** O primeiro campo do passo que impede de continuar, ou null. A API confere tudo de novo. */
-export function oQueFalta(
-  passo: number,
-  valores: Rascunho,
-  agora: Date,
-): { campo: string; mensagem: string } | null {
+export function oQueFalta(passo: number, valores: Rascunho, agora: Date): Falta | null {
   switch (passo) {
     case 1:
       return faltaNoJogo(valores);
@@ -139,7 +142,7 @@ export function oQueFalta(
 
 const ESCOLHA = 'Escolha uma opção.';
 
-function faltaNoJogo(valores: Rascunho): ReturnType<typeof oQueFalta> {
+function faltaNoJogo(valores: Rascunho): Falta | null {
   const { modalidade, formato, categoria, niveis, jeitoDeJogar } = valores;
   if (!modalidade || !formato) {
     return { campo: 'modalidade', mensagem: ESCOLHA };
@@ -156,14 +159,14 @@ function faltaNoJogo(valores: Rascunho): ReturnType<typeof oQueFalta> {
   return null;
 }
 
-function faltaNoQuando(valores: Rascunho, agora: Date): ReturnType<typeof oQueFalta> {
+function faltaNoQuando(valores: Rascunho, agora: Date): Falta | null {
   const { data, hora, duracaoMin, temQuadra, quadra } = valores;
   const inicio = instanteDe(data, hora);
   if (!inicio) {
     return { campo: 'data', mensagem: 'Confira a data e a hora do jogo.' };
   }
   if (inicio <= agora) {
-    return { campo: 'data', mensagem: 'Esse horário já passou. Escolha outro.' };
+    return { campo: 'data', mensagem: 'Esse horário já passou. Escolha outro.', venceu: true };
   }
   if (!duracaoMin || duracaoMin < 30 || duracaoMin > 480) {
     return { campo: 'minutos', mensagem: 'A duração vai de 30 minutos a 8 horas.' };
@@ -177,7 +180,7 @@ function faltaNoQuando(valores: Rascunho, agora: Date): ReturnType<typeof oQueFa
   return null;
 }
 
-function faltaNasVagas(valores: Rascunho, agora: Date): ReturnType<typeof oQueFalta> {
+function faltaNasVagas(valores: Rascunho, agora: Date): Falta | null {
   const { jeitoDeJogar, organizadorJoga, posicoes } = valores;
   if (organizadorJoga && pedePosicao(jeitoDeJogar) && posicoes.length === 0) {
     return { campo: 'posicoes', mensagem: 'Marque sua posição, ou só "Jogo em qualquer".' };
@@ -190,7 +193,8 @@ function faltaNasVagas(valores: Rascunho, agora: Date): ReturnType<typeof oQueFa
     }
     const instante = inicio && instanteDoPrazo(prazo, inicio);
     if (!instante || instante <= agora || instante >= inicio) {
-      return { campo, mensagem: 'Esse prazo precisa ficar entre agora e o início do jogo.' };
+      const mensagem = 'Esse prazo precisa ficar entre agora e o início do jogo.';
+      return { campo, mensagem, venceu: true };
     }
   }
   return null;

@@ -109,7 +109,20 @@ describe('Partida', () => {
         organizador: 'Ana Souza',
         confirmados: [{ nome: 'Ana Souza', posicoes: ['ponteiro', 'oposto'] }],
         orientacoes: 'Levar água',
+        comOutrosDados: false,
       });
+    });
+
+    it('depois de um envio sem resposta, avisa se os dados mudaram', async () => {
+      const corpo = nova();
+      const primeira = await criar(corpo);
+
+      const igual = await criar(corpo);
+      const mudada = await criar({ ...corpo, hora: '19:00' });
+
+      expect(igual.body).toEqual(primeira.body);
+      expect(mudada.body).toEqual({ ...primeira.body, comOutrosDados: true });
+      expect(await teste.banco.atual().select().from(partidas)).toHaveLength(1);
     });
 
     it('a mesma chave duas vezes ao mesmo tempo cria uma partida só', async () => {

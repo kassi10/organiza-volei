@@ -1,5 +1,9 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import type { MinhasPartidas as MinhasPartidasDaApi, PartidaDaApi } from '@voleka/contratos';
+import type {
+  MinhasPartidas as MinhasPartidasDaApi,
+  PartidaCriada,
+  PartidaDaApi,
+} from '@voleka/contratos';
 import { CriarPartida } from '../../../aplicacao/partida/criar-partida.js';
 import { MinhasPartidas } from '../../../aplicacao/partida/minhas-partidas.js';
 import { VerPartida } from '../../../aplicacao/partida/ver-partida.js';
@@ -20,9 +24,10 @@ export class PartidasController {
 
   @Post('partidas')
   @UseGuards(SessaoGuard)
-  async criar(@QuemEstaLogado() pessoa: Pessoa, @Body() corpo: unknown): Promise<PartidaDaApi> {
+  async criar(@QuemEstaLogado() pessoa: Pessoa, @Body() corpo: unknown): Promise<PartidaCriada> {
     const { chave, ...dados } = lerNovaPartida(corpo);
-    return paraPartidaDaApi(await this.criarPartida.executar(pessoa.id, dados, chave));
+    const criada = await this.criarPartida.executar(pessoa.id, dados, chave);
+    return { ...paraPartidaDaApi(criada), comOutrosDados: criada.comOutrosDados };
   }
 
   @Get('partidas/:codigo')

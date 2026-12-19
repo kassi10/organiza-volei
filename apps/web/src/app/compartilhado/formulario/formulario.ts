@@ -49,6 +49,14 @@ export class Formulario {
     this.tela.querySelector<HTMLElement>(`#${campo}`)?.focus();
   }
 
+  /** Traz o campo com erro de volta, quando algo rolou a página depois de ele aparecer. */
+  rolarAteOErro(): void {
+    const campo = this.erro()?.campo;
+    if (campo) {
+      this.tela.querySelector(`#${campo}`)?.scrollIntoView({ block: 'center' });
+    }
+  }
+
   limpar(): void {
     this.erro.set(null);
   }

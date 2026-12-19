@@ -1,10 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { NovaPartida } from '@voleka/contratos';
 import { Subject } from 'rxjs';
-import { ArmazenamentoService } from '../../nucleo/armazenamento/armazenamento.service';
-import { comSugestoes, oQueFalta, paraEnviar, type Rascunho, VAZIO } from './rascunho';
+import { ArmazenamentoService, DA_PESSOA } from '../../nucleo/armazenamento/armazenamento.service';
+import { comSugestoes, type Falta, oQueFalta, paraEnviar, type Rascunho, VAZIO } from './rascunho';
 
-const CHAVE = 'vk.rascunho';
+const CHAVE = `${DA_PESSOA}rascunho`;
 const VALIDADE_MS = 24 * 60 * 60_000;
 
 interface Guardado {
@@ -45,7 +45,7 @@ export class RascunhoService {
     this.hora.set(new Date());
   }
 
-  falta(passo: number): ReturnType<typeof oQueFalta> {
+  falta(passo: number): Falta | null {
     return oQueFalta(passo, this.valores(), this.agora());
   }
 

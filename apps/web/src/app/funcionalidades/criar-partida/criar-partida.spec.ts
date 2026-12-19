@@ -1,10 +1,18 @@
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import type { NovaPartida } from '@voleka/contratos';
+import { type Event as EventoDaRota, NavigationEnd, Scroll } from '@angular/router';
+import type { NovaPartida, PartidaCriada } from '@voleka/contratos';
+import type { Subject } from 'rxjs';
 import { abrir, type TelaAberta } from '../../testes/abrir';
 import { partidaDeTeste } from '../../testes/partida-de-teste';
 
 const ROTA = '/partidas/nova';
+
+const criada = (dados: Partial<PartidaCriada> = {}): PartidaCriada => ({
+  ...partidaDeTeste(),
+  comOutrosDados: false,
+  ...dados,
+});
 
 describe('Criar partida', () => {
   beforeEach(() => {
@@ -83,7 +91,7 @@ describe('Criar partida', () => {
       publica: true,
     } satisfies NovaPartida);
 
-    pedido.flush(partidaDeTeste());
+    pedido.flush(criada());
     await tela.pronta();
     expect(tela.router.url).toBe('/p/abcde23456');
   });
@@ -101,7 +109,7 @@ describe('Criar partida', () => {
     await tela.enviar();
     const primeira = tela.chamada('/partidas');
     const { chave } = primeira.request.body as NovaPartida;
-    primeira.flush(partidaDeTeste());
+    primeira.flush(criada());
     await tela.pronta();
     expect(tela.router.url).toBe('/p/abcde23456');
 
@@ -112,7 +120,7 @@ describe('Criar partida', () => {
     await tela.router.navigateByUrl(ROTA);
     await tela.pronta();
     expect(tela.opcoes('modalidade', '[aria-pressed=true]')).toEqual([]);
-    expect(localStorage.getItem('vk.rascunho') ?? '').not.toContain(chave);
+    expect(localStorage.getItem('vk.pessoa.rascunho') ?? '').not.toContain(chave);
   });
 
   it('sem login, pede para entrar e depois volta para cá (RN-02)', async () => {
@@ -153,6 +161,18 @@ describe('Criar partida', () => {
       expect(tela.opcoes('formato')).toEqual(['2x2', '4x4']);
       expect(tela.campo('jeitoDeJogar')).toBeNull();
       expect(tela.campo('bloqueioContaToque')).toBeNull();
+    });
+
+    it('tocar de novo na modalidade marcada não apaga o resto', async () => {
+      const tela = await abrirNoPasso(2);
+      await tela.router.navigateByUrl(ROTA);
+      await tela.pronta();
+      await tela.escolher('formato', '4x4');
+
+      await tela.escolher('modalidade', 'Quadra');
+
+      expect(tela.opcoes('formato', '[aria-pressed=true]')).toEqual(['4x4']);
+      expect(tela.opcoes('jeitoDeJogar', '[aria-pressed=true]')).toEqual(['Posições definidas']);
     });
 
     it('continuar com algo faltando mostra o primeiro campo que falta, com o foco nele', async () => {
@@ -213,7 +233,7 @@ describe('Criar partida', () => {
       await tela.digitar('minutos', '150');
       await tela.enviar();
       expect(titulo(tela)).toBe('Vagas e prazos');
-      expect(localStorage.getItem('vk.rascunho')).toContain('"duracaoMin":150');
+      expect(localStorage.getItem('vk.pessoa.rascunho')).toContain('"duracaoMin":150');
     });
   });
 
@@ -250,15 +270,35 @@ describe('Criar partida', () => {
       expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['13', '11']);
     });
 
-    it('o mínimo nunca passa das vagas, e um número fora do limite não entra', async () => {
+    it('digitar acima do limite fica no limite, e não só com o primeiro número', async () => {
+      const tela = await abrirNoPasso(3);
+
+      await tela.digitar('vagas', '4');
+      await tela.digitar('vagas', '45');
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['40', '38']);
+
+      await tela.digitar('vagas', '46');
+      expect(tela.campo('vagas').value).toBe('40');
+    });
+
+    it('digitar abaixo do limite espera o resto do número', async () => {
+      const tela = await abrirNoPasso(3);
+
+      await tela.digitar('vagas', '1');
+      expect(tela.campo('vagas').value).toBe('1');
+      await tela.digitar('vagas', '14');
+      expect([tela.campo('vagas').value, tela.campo('minimo').value]).toEqual(['14', '12']);
+
+      await tela.digitar('vagas', '');
+      tela.campo('vagas').dispatchEvent(new Event('change'));
+      expect(tela.campo('vagas').value).toBe('14');
+    });
+
+    it('o mínimo nunca passa das vagas', async () => {
       const tela = await abrirNoPasso(3);
       await tela.digitar('minimo', '12');
       await tela.digitar('vagas', '6');
       expect(tela.campo('minimo').value).toBe('6');
-
-      await tela.digitar('vagas', '99');
-      tela.campo('vagas').dispatchEvent(new Event('change'));
-      expect(tela.campo('vagas').value).toBe('6');
     });
 
     it('quem vai jogar marca a posição, e quem não vai não vê a pergunta (RN-109)', async () => {
@@ -416,7 +456,137 @@ describe('Criar partida', () => {
     });
   });
 
+  it('se algo rola a página depois do erro, o campo com erro volta para a tela', async () => {
+    const tela = await abrirNoPasso(4);
+    await tela.enviar();
+    await tela.recusar('/partidas', 'PRAZO_PARA_DESISTIR_INVALIDO', 'Esse prazo precisa ficar.');
+    const naTela = vi.fn();
+    tela.campo('prazoParaDesistir').scrollIntoView = naTela;
+
+    const fim = new NavigationEnd(9, tela.router.url, tela.router.url);
+    (tela.router.events as Subject<EventoDaRota>).next(new Scroll(fim, null, null));
+
+    // O roteador avisa antes de rolar: trazer o campo já agora seria desfeito por ele.
+    expect(naTela).not.toHaveBeenCalled();
+    await tela.pronta();
+    expect(naTela).toHaveBeenCalledOnce();
+  });
+
+  it('se o primeiro envio já tinha criado a partida, conta que a mudança não entrou', async () => {
+    const tela = await abrirNoPasso(4);
+    await tela.enviar();
+    tela.chamada('/partidas').error(new ProgressEvent('error'));
+    await tela.pronta();
+    await tela.digitar('preco', '25');
+    await tela.enviar();
+
+    tela.chamada('/partidas').flush(criada({ comOutrosDados: true }));
+    await tela.pronta();
+
+    expect(tela.router.url).toBe('/p/abcde23456');
+    expect(titulo(tela)).toBe('Esta partida já tinha sido criada');
+    expect(texto(tela)).toContain('o que você mudou depois não entrou');
+    expect(texto(tela)).not.toContain('Partida criada!');
+    expect(tela.link('Compartilhar no grupo')).toBeDefined();
+  });
+
   describe('rascunho', () => {
+    const VENCIDO = 'Esse prazo precisa ficar entre agora e o início do jogo.';
+
+    async function reabrir(passo: number, agora: string): Promise<TelaAberta> {
+      TestBed.resetTestingModule();
+      vi.setSystemTime(new Date(agora));
+      return abrir(`${ROTA}?passo=${passo}`);
+    }
+
+    /** Horas depois, sem passar das 24 horas do rascunho. */
+    async function comJogoHoje(): Promise<void> {
+      const tela = await abrirNoPasso(4);
+      await tela.router.navigateByUrl(`${ROTA}?passo=2`);
+      await tela.pronta();
+      await tela.digitar('data', '2026-12-19');
+    }
+
+    it('com o horário do jogo já passado, abre no passo dele com a mensagem, e só anda no Continuar', async () => {
+      await comJogoHoje();
+
+      const tela = await reabrir(4, '2026-12-20T00:00:00Z');
+
+      expect(titulo(tela)).toBe('Quando e onde');
+      expect(tela.router.url).toBe(`${ROTA}?passo=2`);
+      expect(texto(tela)).toContain('Esse horário já passou. Escolha outro.');
+      expect(document.activeElement?.id).toBe('data');
+
+      await tela.digitar('data', '2026-12-24');
+      expect(titulo(tela)).toBe('Quando e onde');
+      await tela.digitar('hora', '21:00');
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(tela.opcoes('posicoes', '[aria-pressed=true]')).toEqual(['Ponteiro']);
+    });
+
+    it('com o prazo já vencido, abre no passo dele com a mensagem, e só anda no Continuar', async () => {
+      const antes = await abrirNoPasso(3);
+      await antes.escolher('posicoes', 'Ponteiro');
+      await antes.escolher('prazoParaFechar', 'Outro horário');
+      await antes.digitar('prazoParaFechar-data', '2026-12-19');
+      await antes.digitar('prazoParaFechar-hora', '20:00');
+      await antes.enviar();
+      expect(titulo(antes)).toBe('Detalhes e revisão');
+
+      const tela = await reabrir(4, '2026-12-20T00:00:00Z');
+
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(texto(tela)).toContain(VENCIDO);
+      expect(document.activeElement?.id).toBe('prazoParaFechar');
+      await tela.escolher('prazoParaFechar', '24h');
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(texto(tela)).not.toContain(VENCIDO);
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+    });
+
+    it('vazio, abre no passo 1 sem mensagem, e preencher não pula de passo', async () => {
+      const tela = await abrir(`${ROTA}?passo=4`);
+      expect(tela.router.url).toBe(`${ROTA}?passo=1`);
+      expect(tela.elemento.querySelector('vk-erro')).toBeNull();
+
+      await preencherJogo(tela);
+
+      expect(titulo(tela)).toBe('O jogo');
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Quando e onde');
+    });
+
+    it('com algo vencido, o botão voltar do passo aberto não dá voltas', async () => {
+      const tela = await abrir('/jogos');
+      await tela.router.navigateByUrl(ROTA);
+      await tela.pronta();
+      await preencherJogo(tela);
+      await tela.enviar();
+      await preencherQuando(tela);
+      await tela.digitar('data', '2026-12-19');
+      await tela.enviar();
+      await tela.escolher('posicoes', 'Ponteiro');
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+      await tela.router.navigateByUrl('/jogos');
+      await tela.pronta();
+      vi.setSystemTime(new Date('2026-12-20T00:00:00Z'));
+
+      TestBed.inject(Location).back();
+      await tela.pronta();
+      expect(tela.router.url).toBe(`${ROTA}?passo=2`);
+      expect(texto(tela)).toContain('Esse horário já passou. Escolha outro.');
+
+      tela.botao('Voltar').click();
+      await tela.pronta();
+      expect(titulo(tela)).toBe('O jogo');
+      TestBed.inject(Location).back();
+      await tela.pronta();
+      expect(tela.router.url).toBe('/jogos');
+    });
+
     it('recarregar a página mantém o passo e o que foi preenchido', async () => {
       await abrirNoPasso(3);
       TestBed.resetTestingModule();

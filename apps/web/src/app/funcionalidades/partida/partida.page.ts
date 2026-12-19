@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, computed, inject, input, type OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { PartidaDaApi } from '@voleka/contratos';
+import type { PartidaCriada } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { Carregamento } from '../../compartilhado/carregamento/carregamento';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
@@ -87,14 +87,16 @@ export class PartidaPage implements OnInit {
 
   protected entrar(): void {
     // Se a API não mostrou os nomes, o login deste aparelho não vale mais.
-    this.sessao.esquecer();
+    if (this.sessao.logada()) {
+      this.sessao.esquecer();
+    }
     this.acoes.guardar({ rota: `/p/${this.codigo()}` });
     void this.router.navigateByUrl('/entrar');
   }
 
   /** A tela de criar manda a partida pronta. Depois de mostrada, recarregar busca de novo. */
-  private tirarRecemCriada(): PartidaDaApi | null {
-    const { criada } = (this.location.getState() ?? {}) as { criada?: PartidaDaApi };
+  private tirarRecemCriada(): PartidaCriada | null {
+    const { criada } = (this.location.getState() ?? {}) as { criada?: PartidaCriada };
     if (!criada) {
       return null;
     }
