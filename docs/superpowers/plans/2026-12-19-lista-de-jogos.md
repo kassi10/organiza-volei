@@ -82,13 +82,13 @@ function apareceNaLista(partida: Partida, filtro: FiltroDeJogos, agora: Date): b
 function diaEmChapeco(instante: Date): string;                           // 'AAAA-MM-DD'
 ```
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - `RN-55`: aparecem aberta, confirmada, aguardando e lotada. Não aparecem a privada nem a que já começou (no minuto do início ela já saiu).
   - `RN-09`: faixa iniciante a intermediário aparece em iniciante e intermediário, e não em avançado. Livre aparece nos três (D-97).
   - `RN-54`: modalidade e categoria iguais. Jogo às 11h59 é manhã, 12h é tarde, 17h59 é tarde, 18h é noite.
   - `hoje` às 22h30 de Chapecó (já amanhã em UTC) ainda é hoje. `amanha` na virada do mês e do ano. `7dias` num sábado inclui o sábado seguinte até 23h59, e não o domingo depois.
-- [ ] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar.**
-- [ ] **Passo 5: commit.** `Jogos: regras do filtro`
+- [x] **Passo 2: ver falhar. Passo 3: implementar. Passo 4: ver passar.**
+- [x] **Passo 5: commit.** `Jogos: regras do filtro`
 
 ### Tarefa 2: API: buscar e listar
 

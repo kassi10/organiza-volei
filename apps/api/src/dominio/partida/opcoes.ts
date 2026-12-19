@@ -15,6 +15,9 @@ export interface OpcoesDoJogo {
   usaLibero: boolean | null;
 }
 
+/** Do mais baixo para o mais alto. */
+export const NIVEIS: readonly Nivel[] = ['iniciante', 'intermediario', 'avancado'];
+
 const FORMATOS: Record<Modalidade, readonly Formato[]> = {
   quadra: ['6x6', '4x4'],
   areia: ['2x2', '4x4', '5x5', '6x6'],

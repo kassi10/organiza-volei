@@ -23,6 +23,12 @@ export function instanteEmChapeco(data: string, hora: string): Date | null {
   return new Date(comoSeFosseUtc.getTime() - diferencaEm(aproximado));
 }
 
+/** O dia (AAAA-MM-DD) e a hora cheia que o relógio de Chapecó marca neste instante. */
+export function noRelogioDeChapeco(instante: Date): { data: string; hora: number } {
+  const [data, horario] = NO_RELOGIO_DE_CHAPECO.format(instante).split(' ');
+  return { data, hora: Number(horario.slice(0, 2)) };
+}
+
 /** Quanto o relógio de Chapecó está adiante do UTC, em milissegundos. Hoje, -3 horas. */
 function diferencaEm(instante: Date): number {
   const emChapeco = NO_RELOGIO_DE_CHAPECO.format(instante).replace(' ', 'T');

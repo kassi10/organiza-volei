@@ -1,12 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import type { NovaPartida } from '@voleka/contratos';
-import { opcoesCoerentes } from '../../../dominio/partida/opcoes.js';
+import { NIVEIS, opcoesCoerentes } from '../../../dominio/partida/opcoes.js';
 import { lerNumero, lerObjeto, lerOpcao, lerSimOuNao, lerTextos, ouNulo } from './ler-corpo.js';
 
 const MODALIDADES = ['quadra', 'areia', 'futevolei'] as const;
 const CATEGORIAS = ['masculino', 'feminino', 'misto'] as const;
-/** Do mais baixo para o mais alto. */
-const NIVEIS = ['iniciante', 'intermediario', 'avancado'] as const;
 const FORMATOS = ['2x2', '4x4', '5x5', '6x6'] as const;
 const JEITOS = ['rodizio', 'levantador', 'posicoes'] as const;
 const POSICOES = [
