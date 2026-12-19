@@ -391,7 +391,7 @@ EditarPerfil.executar(pessoaId: string, dados: EdicaoDoPerfil): Promise<Pessoa>
 
 - Rotas: `POST /cadastro` → 201 `RespostaDeLogin` (`situacao: 'dentro'`); `PATCH /eu` → 200 `PessoaLogada`.
 
-- [ ] **Passo 1: escrever os testes que falham**
+- [x] **Passo 1: escrever os testes que falham**
 
 - `cria a conta e já entra`, guardando a versão e a hora do aceite (RN-07).
 - `o e-mail vem do token, nunca do corpo`: um `email` a mais no corpo é ignorado.
@@ -402,10 +402,10 @@ EditarPerfil.executar(pessoaId: string, dados: EdicaoDoPerfil): Promise<Pessoa>
 - `editar muda nome, telefone e altura (RN-105)`, e `dataDeNascimento` e `email` no corpo do `PATCH` não mudam nada.
 - Ponta a ponta, `do código à conta`: pede o código, lê no `EmailFalso`, confere, cadastra, lê `GET /eu` e sai.
 
-- [ ] **Passo 2: rodar e ver falhar.**
-- [ ] **Passo 3: implementar.** Quando `Pessoas.criar` devolve `null`, a conta já existe, e o token provou que o e-mail é da pessoa: abre a sessão dela.
-- [ ] **Passo 4: rodar e ver passar.**
-- [ ] **Passo 5: documentos (D-89) e commit.** `Conta: cadastro com aceite dos termos e edição do perfil`
+- [x] **Passo 2: rodar e ver falhar.**
+- [x] **Passo 3: implementar.** Quando `Pessoas.criar` devolve `null`, a conta já existe, e o token provou que o e-mail é da pessoa: abre a sessão dela.
+- [x] **Passo 4: rodar e ver passar.**
+- [x] **Passo 5: documentos (D-89) e commit.** `Conta: cadastro com aceite dos termos e edição do perfil`
 
 ---
 

@@ -6,7 +6,6 @@ import { EmailMailpit } from '../adaptadores/saida/email/email-mailpit.js';
 import { CHAVES_DO_GOOGLE, GoogleJwt } from '../adaptadores/saida/google/google-jwt.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { CodigosPostgres } from '../adaptadores/saida/postgres/codigos-postgres.js';
-import { AbrirSessao } from '../aplicacao/login/abrir-sessao.js';
 import { ConcluirLogin } from '../aplicacao/login/concluir-login.js';
 import { EntrarComCodigo } from '../aplicacao/login/entrar-com-codigo.js';
 import { EntrarComGoogle } from '../aplicacao/login/entrar-com-google.js';
@@ -49,16 +48,6 @@ import { ContaModule } from './conta.module.js';
         agenda: Agenda,
         envio: EnvioDeEmail,
       ) => new PedirCodigo({ relogio, transacao, codigos, segredos, agenda, envio }),
-    },
-    {
-      provide: ConcluirLogin,
-      inject: [RELOGIO, PESSOAS, SEGREDOS, AbrirSessao],
-      useFactory: (
-        relogio: Relogio,
-        pessoas: Pessoas,
-        segredos: Segredos,
-        abrirSessao: AbrirSessao,
-      ) => new ConcluirLogin({ relogio, pessoas, segredos, abrirSessao }),
     },
     {
       provide: EntrarComCodigo,

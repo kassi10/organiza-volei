@@ -157,4 +157,78 @@ describe('Login', () => {
       expect((await postar('/login/google', {})).status).toBe(400);
     });
   });
+
+  it('do código à conta: cadastra, vê e edita o perfil, e sai', async () => {
+    const bia = { email: 'bia@exemplo.com' };
+    await postar('/login/codigo', bia);
+    const conferido = await postar('/login/codigo/conferir', {
+      ...bia,
+      codigo: email.ultimoCodigo(),
+    });
+
+    const cadastro = await postar('/cadastro', {
+      tokenDeCadastro: (conferido.body as { tokenDeCadastro: string }).tokenDeCadastro,
+      nome: 'Bia Lima',
+      telefone: '(49) 98888-8888',
+      dataDeNascimento: '2000-02-29',
+      altura: '',
+      versaoDosTermos: 'teste-2026-12',
+      email: 'dono@exemplo.com', // O e-mail vem do token, nunca do corpo.
+    });
+    expect(cadastro.status).toBe(201);
+    const { token, pessoa } = cadastro.body as RespostaDeLogin & { situacao: 'dentro' };
+    expect(pessoa).toEqual({
+      id: expect.any(String),
+      email: 'bia@exemplo.com',
+      nome: 'Bia Lima',
+      telefone: '+5549988888888',
+      dataDeNascimento: '2000-02-29',
+      alturaCm: null,
+      root: false,
+    });
+
+    const logada = { Authorization: `Bearer ${token}` };
+    const edicao = await request(app.getHttpServer()).patch('/eu').set(logada).send({
+      nome: 'Bia Souza',
+      telefone: '49977777777',
+      altura: '1,65',
+      email: 'dono@exemplo.com',
+      dataDeNascimento: '1990-01-01',
+    });
+    expect(edicao.status).toBe(200);
+    const editada = {
+      ...pessoa,
+      nome: 'Bia Souza',
+      telefone: '+5549977777777',
+      alturaCm: 165,
+    };
+    expect(edicao.body).toEqual(editada);
+    expect((await request(app.getHttpServer()).get('/eu').set(logada)).body).toEqual(editada);
+
+    await request(app.getHttpServer()).post('/sair').set(logada);
+    expect((await request(app.getHttpServer()).patch('/eu').set(logada).send({})).status).toBe(401);
+  });
+
+  it('menor de 18 recebe a mensagem, e o cadastro sem um campo responde 400', async () => {
+    await postar('/login/codigo', { email: 'caio@exemplo.com' });
+    const conferido = await postar('/login/codigo/conferir', {
+      email: 'caio@exemplo.com',
+      codigo: email.ultimoCodigo(),
+    });
+    const cadastro = {
+      tokenDeCadastro: (conferido.body as { tokenDeCadastro: string }).tokenDeCadastro,
+      nome: 'Caio',
+      telefone: '49988888888',
+      dataDeNascimento: '2010-05-10',
+      altura: '',
+    };
+
+    expect((await postar('/cadastro', cadastro)).status).toBe(400);
+    const menor = await postar('/cadastro', { ...cadastro, versaoDosTermos: 'teste-2026-12' });
+    expect(menor.status).toBe(422);
+    expect(menor.body).toEqual({
+      codigo: 'MENOR_DE_18',
+      mensagem: 'O Voleka é só para maiores de 18 anos.',
+    });
+  });
 });

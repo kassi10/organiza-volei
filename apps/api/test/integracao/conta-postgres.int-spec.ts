@@ -4,7 +4,13 @@ import { pessoas as tabelaPessoas } from '../../src/adaptadores/saida/postgres/e
 import { sessoes as tabelaSessoes } from '../../src/adaptadores/saida/postgres/esquema/sessoes.js';
 import { PessoasPostgres } from '../../src/adaptadores/saida/postgres/pessoas-postgres.js';
 import { SessoesPostgres } from '../../src/adaptadores/saida/postgres/sessoes-postgres.js';
+import { TransacaoPostgres } from '../../src/adaptadores/saida/postgres/transacao-postgres.js';
+import { SegredosDoNode } from '../../src/adaptadores/saida/segredos/segredos-do-node.js';
+import { CadastrarPessoa } from '../../src/aplicacao/conta/cadastrar-pessoa.js';
+import { AbrirSessao } from '../../src/aplicacao/login/abrir-sessao.js';
+import { ConcluirLogin } from '../../src/aplicacao/login/concluir-login.js';
 import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
+import { RelogioFalso } from '../fakes/relogio-falso.js';
 import { type BancoDeTeste, iniciarBancoDeTeste } from './banco-de-teste.js';
 
 const AGORA = new Date('2026-12-19T12:00:00Z');
@@ -122,6 +128,36 @@ describe('Conta com o Postgres', () => {
 
       expect(await teste.banco.atual().select().from(tabelaSessoes)).toEqual([]);
     });
+  });
+
+  it('dois cadastros ao mesmo tempo criam uma conta e abrem duas sessões', async () => {
+    const relogio = new RelogioFalso('2026-12-19T12:00:00Z');
+    const segredos = new SegredosDoNode('s'.repeat(32));
+    const abrirSessao = new AbrirSessao({ relogio, sessoes, segredos });
+    const cadastrar = new CadastrarPessoa({
+      relogio,
+      transacao: new TransacaoPostgres(teste.banco),
+      pessoas,
+      segredos,
+      concluirLogin: new ConcluirLogin({ relogio, pessoas, segredos, abrirSessao }),
+    });
+    const pedido = {
+      tokenDeCadastro: segredos.assinarCadastro(
+        { email: 'ana@exemplo.com', googleSub: 'google-ana', nomeSugerido: null },
+        AMANHA,
+      ),
+      nome: 'Ana Souza',
+      telefone: '49999999999',
+      dataDeNascimento: '1995-05-10',
+      altura: '',
+      versaoDosTermos: 'teste-2026-12',
+    };
+
+    const entradas = await Promise.all([cadastrar.executar(pedido), cadastrar.executar(pedido)]);
+
+    expect(entradas.map(({ situacao }) => situacao)).toEqual(['dentro', 'dentro']);
+    expect(await teste.banco.atual().select().from(tabelaPessoas)).toHaveLength(1);
+    expect(await teste.banco.atual().select().from(tabelaSessoes)).toHaveLength(2);
   });
 
   describe('erro do banco não leva os dados da consulta', () => {
