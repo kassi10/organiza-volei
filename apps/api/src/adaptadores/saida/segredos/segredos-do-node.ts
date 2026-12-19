@@ -1,9 +1,12 @@
-import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { DadosDoCadastro, Segredos } from '../../../aplicacao/portas/segredos.js';
 import { iguaisEmTempoConstante } from '../../iguais-em-tempo-constante.js';
 
 const BYTES_DO_TOKEN = 32;
 const DIGITOS_DO_CODIGO = 6;
+const LETRAS_DO_LINK = 10;
+/** Sem i, l, o, 0 e 1, que se confundem quando alguém digita o link. */
+const ALFABETO_DO_LINK = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 /** Separa os usos do mesmo segredo: a assinatura de um nunca serve para outro. */
 type Uso = 'codigo' | 'ip' | 'cadastro';
@@ -15,6 +18,17 @@ interface ConteudoDoCadastro {
 
 export class SegredosDoNode implements Segredos {
   constructor(private readonly segredo: string) {}
+
+  novoId(): string {
+    return randomUUID();
+  }
+
+  codigoDoLink(): string {
+    return Array.from(
+      { length: LETRAS_DO_LINK },
+      () => ALFABETO_DO_LINK[randomInt(ALFABETO_DO_LINK.length)],
+    ).join('');
+  }
 
   novoToken(): string {
     return randomBytes(BYTES_DO_TOKEN).toString('base64url');

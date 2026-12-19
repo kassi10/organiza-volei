@@ -16,6 +16,13 @@ export class PessoasEmMemoria implements Pessoas {
     return this.achar((pessoa) => pessoa.googleSub === sub);
   }
 
+  async nomesDe(ids: readonly string[]): Promise<Map<string, string>> {
+    const achadas = this.todas.filter((pessoa) => ids.includes(pessoa.id));
+    return new Map(achadas.map(({ id, nome }) => [id, nome]));
+  }
+
+  async travar(): Promise<void> {}
+
   async criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null> {
     const repetida = this.todas.some(
       (pessoa) =>

@@ -1,4 +1,4 @@
-import { eq, getTableColumns, type SQL } from 'drizzle-orm';
+import { eq, getTableColumns, inArray, type SQL } from 'drizzle-orm';
 import type { EdicaoDePessoa, Pessoas } from '../../../aplicacao/portas/pessoas.js';
 import type { Pessoa } from '../../../dominio/pessoa/pessoa.js';
 import type { BancoPostgres } from './banco-postgres.js';
@@ -19,6 +19,27 @@ export class PessoasPostgres implements Pessoas {
 
   porGoogleSub(sub: string): Promise<Pessoa | null> {
     return this.achar(eq(pessoas.googleSub, sub));
+  }
+
+  async nomesDe(ids: readonly string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+    const linhas = await this.banco
+      .atual()
+      .select({ id: pessoas.id, nome: pessoas.nome })
+      .from(pessoas)
+      .where(inArray(pessoas.id, [...ids]));
+    return new Map(linhas.map(({ id, nome }) => [id, nome]));
+  }
+
+  async travar(id: string): Promise<void> {
+    await this.banco
+      .atual()
+      .select({ id: pessoas.id })
+      .from(pessoas)
+      .where(eq(pessoas.id, id))
+      .for('update');
   }
 
   async criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null> {

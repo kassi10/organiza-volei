@@ -64,4 +64,11 @@ describe('SegredosDoNode', () => {
       expect(comOutroSegredo.abrirCadastro(token, AGORA)).toBeNull();
     });
   });
+
+  it('o código do link tem 10 letras ou números que não se confundem, e não se repete', () => {
+    const codigos = Array.from({ length: 1000 }, () => segredos.codigoDoLink());
+
+    expect(codigos.every((codigo) => /^[a-hjkmnp-z2-9]{10}$/.test(codigo))).toBe(true);
+    expect(new Set(codigos).size).toBe(1000);
+  });
 });
