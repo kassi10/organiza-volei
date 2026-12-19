@@ -13,6 +13,11 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
       <h2>O que guardamos</h2>
       <p>Nome, e-mail, WhatsApp, data de nascimento e, se você quiser, sua altura.</p>
 
+      <p class="mais">
+        Quando você pede um código por e-mail, guardamos por 24 horas um registro embaralhado do seu
+        endereço de internet (IP), para evitar abuso.
+      </p>
+
       <h2>Para quê</h2>
       <p>
         O e-mail é para você entrar. O nome e o WhatsApp são para organizar os jogos. A data de

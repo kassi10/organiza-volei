@@ -96,6 +96,10 @@ export class CodigoPage {
   protected async entrar(): Promise<void> {
     const campo = this.campo().nativeElement;
     this.aviso.set('');
+    if (campo.value.length < DIGITOS) {
+      this.formulario.mostrarErro('codigo', 'Digite os 6 números do código.');
+      return;
+    }
     await this.formulario.enviar(async () => {
       try {
         const resposta = await this.api.conferirCodigo(this.pedido().email, campo.value);

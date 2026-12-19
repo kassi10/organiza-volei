@@ -92,6 +92,7 @@ describe('Perfil', () => {
         altura: '',
       });
       expect(tela.botao('Salvar').disabled).toBe(true);
+      expect(tela.botao('Cancelar').disabled).toBe(true);
       pedido.flush(pessoaDeTeste({ nome: 'Ana Lima', alturaCm: null }));
       await tela.pronta();
 

@@ -198,7 +198,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 - **Código por e-mail** **[ESCOLHA DO CLAUDE]**:
   - vale por 10 minutos e aceita até 5 tentativas;
   - é guardado só em forma de hash;
-  - tem limite de pedidos, para ninguém usar o app para disparar e-mails e esgotar a cota: 1 por minuto e 5 por hora para o mesmo e-mail, 30 por hora para o mesmo endereço IP e 200 em 24 horas no total. O limite por IP é alto porque as operadoras de celular põem muita gente no mesmo endereço;
+  - tem limite de pedidos, para ninguém usar o app para disparar e-mails e esgotar a cota: 1 por minuto, 5 por hora e 10 em 24 horas para o mesmo e-mail, 30 por hora e 60 em 24 horas para o mesmo endereço IP e 200 em 24 horas no total. O limite por IP é alto porque as operadoras de celular põem muita gente no mesmo endereço;
   - depois de 24 horas, o e-mail e os hashes são apagados. Ficam só as datas, para medir quem pede o código e não entra (D-36).
 - **Sessão** **[ESCOLHA DO CLAUDE]**:
   - um token aleatório, guardado em hash no banco, enviado no cabeçalho de cada chamada, e não em cookie. Antes do domínio, o site e a API ficam em endereços diferentes, e o Safari bloqueia cookies entre eles;

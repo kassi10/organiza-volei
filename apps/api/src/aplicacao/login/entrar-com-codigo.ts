@@ -7,6 +7,7 @@ import type { Transacao } from '../portas/transacao.js';
 import type { ConcluirLogin, ResultadoDoLogin } from './concluir-login.js';
 
 const MAXIMO_DE_TENTATIVAS = 5;
+const SEIS_DIGITOS = /^\d{6}$/;
 
 interface Dependencias {
   relogio: Relogio;
@@ -22,6 +23,10 @@ export class EntrarComCodigo {
   async executar(dados: { email: string; codigo: string }): Promise<ResultadoDoLogin> {
     const email = lerEmail(dados.email);
     const codigo = dados.codigo.replace(/\D/g, '');
+    // Um código incompleto é um engano, e não um palpite: não gasta tentativa.
+    if (!SEIS_DIGITOS.test(codigo)) {
+      throw new ErroDeRegra('CODIGO_ERRADO');
+    }
 
     const desfecho = await this.deps.transacao.executar(() => this.conferir(email, codigo));
     // O erro só é lançado aqui, depois de salvar. Lançado dentro da transação, ele desfaria a

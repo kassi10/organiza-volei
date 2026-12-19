@@ -15,8 +15,11 @@ const DIA_MS = 24 * HORA_MS;
 
 const VALIDADE_MS = 10 * MINUTO_MS;
 const POR_EMAIL_POR_HORA = 5;
+const POR_EMAIL_POR_DIA = 10;
 /** Alto, porque as operadoras de celular põem muita gente no mesmo IP. */
 const POR_IP_POR_HORA = 30;
+/** Sem este, um IP sozinho acabaria com o total do dia, e ninguém mais entraria por e-mail. */
+const POR_IP_POR_DIA = 60;
 /** Menor que a cota do Brevo, de 300 por dia, para sobrar para os avisos das partidas. */
 const TOTAL_POR_DIA = 200;
 
@@ -70,6 +73,7 @@ export class PedirCodigo {
   private async conferirLimites(email: string, hashDoIp: string, agora: Date): Promise<void> {
     const { codigos } = this.deps;
     const umaHoraAtras = depois(agora, -HORA_MS);
+    const umDiaAtras = depois(agora, -DIA_MS);
 
     if ((await codigos.contar({ desde: depois(agora, -MINUTO_MS), email })) > 0) {
       throw new ErroDeRegra('AGUARDE_PARA_REENVIAR');
@@ -80,7 +84,13 @@ export class PedirCodigo {
     if ((await codigos.contar({ desde: umaHoraAtras, hashDoIp })) >= POR_IP_POR_HORA) {
       throw new ErroDeRegra('MUITOS_CODIGOS');
     }
-    if ((await codigos.contar({ desde: depois(agora, -DIA_MS) })) >= TOTAL_POR_DIA) {
+    if ((await codigos.contar({ desde: umDiaAtras, email })) >= POR_EMAIL_POR_DIA) {
+      throw new ErroDeRegra('MUITOS_CODIGOS_HOJE');
+    }
+    if ((await codigos.contar({ desde: umDiaAtras, hashDoIp })) >= POR_IP_POR_DIA) {
+      throw new ErroDeRegra('MUITOS_CODIGOS_HOJE');
+    }
+    if ((await codigos.contar({ desde: umDiaAtras })) >= TOTAL_POR_DIA) {
       throw new ErroDeRegra('EMAIL_LOTADO');
     }
   }

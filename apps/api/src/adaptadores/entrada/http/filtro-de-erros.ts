@@ -8,6 +8,7 @@ import { type CodigoDeErro, ErroDeRegra } from '../../../dominio/comum/erro-de-r
 const HTTP_DIFERENTE: Partial<Record<CodigoDeErro, HttpStatus>> = {
   AGUARDE_PARA_REENVIAR: HttpStatus.TOO_MANY_REQUESTS,
   MUITOS_CODIGOS: HttpStatus.TOO_MANY_REQUESTS,
+  MUITOS_CODIGOS_HOJE: HttpStatus.TOO_MANY_REQUESTS,
   EMAIL_LOTADO: HttpStatus.TOO_MANY_REQUESTS,
   EMAIL_NAO_ENVIADO: HttpStatus.SERVICE_UNAVAILABLE,
 };

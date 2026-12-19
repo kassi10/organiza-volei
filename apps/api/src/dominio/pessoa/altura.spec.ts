@@ -26,4 +26,14 @@ describe('lerAltura (RN-120)', () => {
       );
     },
   );
+
+  it('recusa na hora um texto enorme, sem travar a API para os outros', () => {
+    const inicio = performance.now();
+
+    expect(() => lerAltura(`1${' '.repeat(99_000)}x`)).toThrow(
+      expect.objectContaining({ codigo: 'ALTURA_INVALIDA' }),
+    );
+
+    expect(performance.now() - inicio).toBeLessThan(200);
+  });
 });

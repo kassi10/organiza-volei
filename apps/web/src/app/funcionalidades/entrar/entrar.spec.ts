@@ -81,6 +81,44 @@ describe('Entrar', () => {
       expect(tela.router.url).toBe('/entrar/codigo');
     });
 
+    it('se o código já tinha sido enviado sem o site saber, abre a tela do código', async () => {
+      const tela = await abrir('/entrar');
+      tela.campo('email').value = ANA;
+      await tela.enviar();
+      tela.chamada('/login/codigo').error(new ProgressEvent('error'));
+      await tela.pronta();
+      expect(tela.elemento.textContent).toContain('Sem conexão. Tente de novo.');
+
+      await tela.enviar();
+      await tela.recusar(
+        '/login/codigo',
+        'AGUARDE_PARA_REENVIAR',
+        'Espere um minuto para pedir outro código.',
+        429,
+      );
+
+      expect(tela.router.url).toBe('/entrar/codigo');
+      expect(tela.elemento.textContent).toContain(ANA);
+    });
+
+    it('quem fechou o app para ler o e-mail volta para o código que já recebeu', async () => {
+      pedirCodigo(Date.now() - 9 * 60_000);
+      const tela = await abrir('/entrar');
+      expect(tela.campo('email').value).toBe(ANA);
+
+      tela.link('Já tenho o código').click();
+      await tela.pronta();
+
+      tela.semChamada('/login/codigo');
+      expect(tela.router.url).toBe('/entrar/codigo');
+    });
+
+    it('depois de 10 minutos, o código não vale mais, e a tela não o oferece', async () => {
+      pedirCodigo(Date.now() - 10 * 60_000);
+
+      expect((await abrir('/entrar')).link('Já tenho o código')).toBeUndefined();
+    });
+
     it('quem já está logado e abre /entrar vai para /jogos', async () => {
       localStorage.setItem('vk.token', '"token"');
 
@@ -131,6 +169,18 @@ describe('Entrar', () => {
       const pedido = tela.chamada('/login/codigo/conferir');
       expect(pedido.request.body).toEqual({ email: ANA, codigo: '482913' });
       expect(tela.campo('codigo').value).toBe('482913');
+    });
+
+    it('Entrar com o código incompleto avisa, sem chamar a API', async () => {
+      pedirCodigo();
+      const tela = await abrir('/entrar/codigo');
+      await tela.digitar('codigo', '48291');
+
+      await tela.enviar();
+
+      tela.semChamada('/login/codigo/conferir');
+      expect(tela.elemento.textContent).toContain('Digite os 6 números do código.');
+      expect(tela.campo('codigo').value).toBe('48291');
     });
 
     it('código errado mostra a mensagem, limpa o campo e mantém a pessoa na tela', async () => {

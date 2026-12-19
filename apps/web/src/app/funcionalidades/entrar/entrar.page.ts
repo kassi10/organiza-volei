@@ -1,19 +1,27 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
 import { EntradaDirective } from '../../compartilhado/campo/entrada.directive';
 import { Formulario } from '../../compartilhado/formulario/formulario';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
+import { codigoDe } from '../../nucleo/api/erro-da-api';
 import { BotaoGoogleComponent } from './botao-google.component';
 import { LoginEmAndamentoService } from './login-em-andamento.service';
 import { AMBIENTE_DO_GOOGLE, podeUsarGoogle } from './pode-usar-google';
-import { ESPERA_PARA_REENVIAR_MS } from './reenvio';
+import { ESPERA_PARA_REENVIAR_MS, VALIDADE_DO_CODIGO_MS } from './reenvio';
 
 @Component({
   selector: 'vk-entrar',
-  imports: [BotaoComponent, BotaoGoogleComponent, CampoComponent, EntradaDirective, TelaComponent],
+  imports: [
+    BotaoComponent,
+    BotaoGoogleComponent,
+    CampoComponent,
+    EntradaDirective,
+    RouterLink,
+    TelaComponent,
+  ],
   template: `
     <vk-tela alto voltarPara="/jogos">
       <h1>Entrar no Voleka</h1>
@@ -37,9 +45,13 @@ import { ESPERA_PARA_REENVIAR_MS } from './reenvio';
             name="email"
             autocomplete="email"
             placeholder="voce@exemplo.com"
+            [value]="pedido?.email ?? ''"
           />
         </vk-campo>
         <button vkBotao type="submit" [ocupado]="formulario.ocupado()">Receber código</button>
+        @if (temCodigo) {
+          <a vkBotao secundario routerLink="/entrar/codigo">Já tenho o código</a>
+        }
       </form>
 
       @if (dentroDeOutroApp) {
@@ -60,6 +72,14 @@ export class EntrarPage {
   protected readonly dentroDeOutroApp =
     this.google.clientId !== '' && !this.googleTermina && !this.google.standalone;
 
+  /**
+   * O último pedido deste aparelho. No iPhone, o app pode fechar enquanto a pessoa lê o e-mail, e
+   * ela volta para cá com um código que ainda vale.
+   */
+  protected readonly pedido = this.login.pedido();
+  protected readonly temCodigo =
+    this.pedido !== null && Date.now() - this.pedido.pedidoEm < VALIDADE_DO_CODIGO_MS;
+
   /** Qualquer erro aparece no e-mail, que é o caminho que sempre funciona. */
   protected readonly formulario = new Formulario('email');
 
@@ -67,11 +87,22 @@ export class EntrarPage {
     const email = texto.trim().toLowerCase();
     await this.formulario.enviar(async () => {
       if (!this.acabouDePedir(email)) {
-        await this.api.pedirCodigo(email);
+        await this.enviarCodigo(email);
         this.login.guardarPedido(email);
       }
       await this.router.navigateByUrl('/entrar/codigo');
     });
+  }
+
+  /** Se a resposta de um pedido se perdeu, o código foi enviado mesmo assim: falta só digitar. */
+  private async enviarCodigo(email: string): Promise<void> {
+    try {
+      await this.api.pedirCodigo(email);
+    } catch (erro) {
+      if (codigoDe(erro) !== 'AGUARDE_PARA_REENVIAR') {
+        throw erro;
+      }
+    }
   }
 
   protected async entrarComGoogle(credencial: string): Promise<void> {

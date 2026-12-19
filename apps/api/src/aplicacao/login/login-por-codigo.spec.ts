@@ -139,6 +139,27 @@ describe('Login com código por e-mail (D-30)', () => {
       await pedir(ANA, '203.0.113.8');
     });
 
+    it('dez em 24 horas para o mesmo e-mail', async () => {
+      for (let i = 0; i < 10; i++) {
+        await pedir();
+        relogio.avancarMinutos(20);
+      }
+      await expect(pedir()).rejects.toThrow(erro('MUITOS_CODIGOS_HOJE'));
+
+      relogio.definir('2026-12-20T12:00:00Z');
+      await pedir();
+    });
+
+    it('sessenta em 24 horas do mesmo IP, para uma pessoa só não acabar com a cota de todos', async () => {
+      for (let i = 0; i < 60; i++) {
+        await pedir(`pessoa${i}@exemplo.com`);
+        relogio.avancarMinutos(3);
+      }
+      await expect(pedir()).rejects.toThrow(erro('MUITOS_CODIGOS_HOJE'));
+
+      await pedir(ANA, '203.0.113.8');
+    });
+
     it('duzentos em 24 horas no total', async () => {
       for (let i = 0; i < 200; i++) {
         await pedir(`pessoa${i}@exemplo.com`, `203.0.113.${i}`);
@@ -227,6 +248,18 @@ describe('Login com código por e-mail (D-30)', () => {
 
       await expect(entrar(email.ultimoCodigo())).rejects.toThrow(erro('CODIGO_VENCIDO'));
     });
+
+    it.each(['', '48291', '4829130'])(
+      'código incompleto (%j) não gasta uma das 5 tentativas',
+      async (incompleto) => {
+        await pedir();
+        for (let i = 0; i < 5; i++) {
+          await expect(entrar(incompleto)).rejects.toThrow(erro('CODIGO_ERRADO'));
+        }
+
+        expect(await entrar(email.ultimoCodigo())).toMatchObject({ situacao: 'cadastro' });
+      },
+    );
 
     it('o código de uma pessoa não serve para outra', async () => {
       await pedir();

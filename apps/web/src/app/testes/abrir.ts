@@ -23,6 +23,7 @@ export interface TelaAberta {
   /** Responde com o erro de uma regra. */
   recusar(rota: string, codigo: string, mensagem: string, status?: number): Promise<void>;
   botao(texto: string): HTMLButtonElement;
+  link(texto: string): HTMLAnchorElement;
   campo(id: string): HTMLInputElement;
   digitar(id: string, texto: string): Promise<void>;
   enviar(): Promise<void>;
@@ -66,10 +67,8 @@ export async function abrir(
       chamada(daRota).flush({ codigo, mensagem }, { status, statusText: 'Recusado' });
       await pronta();
     },
-    botao: (texto) =>
-      [...elemento.querySelectorAll('button')].find(
-        (botao) => botao.textContent?.trim() === texto,
-      )!,
+    botao: (texto) => comTexto(elemento.querySelectorAll('button'), texto),
+    link: (texto) => comTexto(elemento.querySelectorAll('a'), texto),
     campo,
     async digitar(id, texto) {
       campo(id).value = texto;
@@ -81,4 +80,8 @@ export async function abrir(
       await pronta();
     },
   };
+}
+
+function comTexto<T extends HTMLElement>(elementos: NodeListOf<T>, texto: string): T {
+  return [...elementos].find((elemento) => elemento.textContent?.trim() === texto)!;
 }

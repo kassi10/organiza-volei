@@ -14,7 +14,8 @@ const MENSAGENS = {
   CONFIRME_POR_CODIGO: 'Para proteger sua conta, confirme este e-mail com um código.',
   AGUARDE_PARA_REENVIAR: 'Espere um minuto para pedir outro código.',
   MUITOS_CODIGOS: 'Muitos pedidos de código. Tente de novo em uma hora.',
-  EMAIL_LOTADO: 'O login por e-mail chegou ao limite de hoje. Entre com o Google.',
+  MUITOS_CODIGOS_HOJE: 'Muitos pedidos de código hoje. Tente de novo amanhã.',
+  EMAIL_LOTADO: 'O login por e-mail chegou ao limite de hoje. Tente de novo amanhã.',
   EMAIL_NAO_ENVIADO: 'Não conseguimos enviar o código. Tente de novo.',
 } as const;
 

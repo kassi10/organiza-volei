@@ -76,7 +76,8 @@ Mensagens de erro, iguais na API e na tela:
 | `CONFIRME_POR_CODIGO` | 422 | Para proteger sua conta, confirme este e-mail com um código. |
 | `AGUARDE_PARA_REENVIAR` | 429 | Espere um minuto para pedir outro código. |
 | `MUITOS_CODIGOS` | 429 | Muitos pedidos de código. Tente de novo em uma hora. |
-| `EMAIL_LOTADO` | 429 | O login por e-mail chegou ao limite de hoje. Entre com o Google. |
+| `MUITOS_CODIGOS_HOJE` | 429 | Muitos pedidos de código hoje. Tente de novo amanhã. |
+| `EMAIL_LOTADO` | 429 | O login por e-mail chegou ao limite de hoje. Tente de novo amanhã. |
 | `EMAIL_NAO_ENVIADO` | 503 | Não conseguimos enviar o código. Tente de novo. |
 
 ## Restrições globais
@@ -86,7 +87,7 @@ Valem as [restrições da fundação](2026-12-03-fundacao.md#restrições-globai
 - **O repositório é público (D-86).** O e-mail do root, chaves e segredos nunca entram em arquivo, teste, commit ou descrição de pull request. Os testes usam `@exemplo.com`.
 - **Registros do servidor, `ultimo_erro` e mensagens de erro nunca têm** e-mail, telefone, nome, código, token ou endereço IP.
 - **Código por e-mail:** 6 dígitos, vale 10 minutos, 5 tentativas, guardado só como HMAC. Só o último pedido vale.
-- **Limites do código:** 1 por minuto e 5 por hora por e-mail, 30 por hora por IP (as operadoras de celular põem muita gente no mesmo IP) e 200 em 24 horas no total (a cota do Brevo é 300 por dia).
+- **Limites do código:** 1 por minuto, 5 por hora e 10 em 24 horas por e-mail, 30 por hora e 60 em 24 horas por IP (as operadoras de celular põem muita gente no mesmo IP) e 200 em 24 horas no total (a cota do Brevo é 300 por dia).
 - **Sessão:** token aleatório de 32 bytes, guardado só como SHA-256, no cabeçalho `Authorization: Bearer`. Dura 90 dias e renova no uso, no máximo uma vez por dia.
 - **Pedir um código responde igual** para e-mail com conta e sem conta.
 - **E-mail só por HTTP.** O Render grátis bloqueia as portas de SMTP (25, 465 e 587).

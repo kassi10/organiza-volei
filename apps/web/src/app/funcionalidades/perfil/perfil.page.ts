@@ -59,7 +59,15 @@ import { SessaoService } from '../../nucleo/sessao/sessao.service';
             <vk-erro>{{ mensagem }}</vk-erro>
           }
           <div class="lado-a-lado">
-            <button vkBotao secundario type="button" (click)="editando.set(false)">Cancelar</button>
+            <button
+              vkBotao
+              secundario
+              type="button"
+              [ocupado]="formulario.ocupado()"
+              (click)="editando.set(false)"
+            >
+              Cancelar
+            </button>
             <button vkBotao type="submit" [ocupado]="formulario.ocupado()">Salvar</button>
           </div>
         </form>
