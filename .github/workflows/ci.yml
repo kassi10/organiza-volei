@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run arquitetura
+      - run: npm test -w @voleka/api
+      # O Testcontainers usa o Docker que já vem no runner.
+      - run: npm run test:integracao -w @voleka/api
+      - run: npm run test:e2e -w @voleka/api
+      - run: npm run test:ci -w @voleka/web
+      - run: npm run build

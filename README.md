@@ -19,3 +19,19 @@ Rede de jogadores avulsos para completar partidas de vôlei de quadra, vôlei de
 13. [Roteiro: conversa com organizadores](docs/13-roteiro-conversa-organizadores.md): perguntas para validar os fluxos com organizadores de outros grupos antes de programar
 14. [Requisitos técnicos](docs/14-requisitos-tecnicos.md): site, servidor, banco, relógio dos prazos, avisos, login, LGPD, arquitetura hexagonal, custos e riscos
 15. [Plano de desenvolvimento](docs/15-plano-de-desenvolvimento.md): ordem das funcionalidades, passo a passo de cada uma, definição de pronto e marcos. O plano detalhado de cada funcionalidade fica em `docs/superpowers/plans/`
+16. [Publicação](docs/publicacao.md): onde fica cada peça em produção, as variáveis e a ordem para publicar
+
+## Rodar no computador
+
+Precisa do Node 24 (`nvm install 24`) e do Docker.
+
+```bash
+npm install
+docker compose up -d --wait postgres
+cp apps/api/.env.exemplo apps/api/.env         # preencha o RELOGIO_SEGREDO: openssl rand -hex 32
+npm run migracao:aplicar -w @voleka/api        # cria as tabelas
+npm run start:dev -w @voleka/api               # API em http://localhost:3000/saude
+npm start -w @voleka/web                       # site em http://localhost:8100
+```
+
+Antes de enviar código: `npm run lint && npm run arquitetura && npm test && npm run build`. Os testes com banco sobem o próprio Postgres: `npm run test:integracao -w @voleka/api` e `npm run test:e2e -w @voleka/api`.

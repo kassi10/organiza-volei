@@ -1,0 +1,9 @@
+.git
+.superpowers
+docs
+**/node_modules
+**/dist
+**/www
+**/coverage
+**/*.tsbuildinfo
+**/.env

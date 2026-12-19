@@ -1,2 +1,14 @@
 # Configuração local da ferramenta Compozy (tem o caminho da pasta neste computador)
 .compozy/
+
+# Dependências e arquivos gerados
+node_modules/
+dist/
+www/
+coverage/
+*.tsbuildinfo
+
+# Senhas e cópias do banco
+.env
+*.dump
+*.age

@@ -1,0 +1,19 @@
+// Base visual do Voleka (D-70). Os componentes usam estas variáveis, nunca a cor direto.
+:root {
+  // Marca
+  --vk-azul: #1d4ed8; // botões, links e aba ativa
+  --vk-azul-noite: #0b1f4d; // cabeçalho
+  --vk-amarelo: #facc15; // só a bola do logo
+  --vk-fundo: #f8fafc;
+
+  // Situação: cores fixas, que nunca viram cor da marca
+  --vk-sucesso: #15803d; // confirmado
+  --vk-atencao: #b45309; // prazo e lista de espera
+  --vk-perigo: #b91c1c; // cancelada e falta
+  --vk-neutro: #475569;
+
+  --vk-whatsapp: #25d366; // só o botão de compartilhar
+
+  --vk-texto: #0f172a;
+  --vk-linha: #e2e8f0;
+}
