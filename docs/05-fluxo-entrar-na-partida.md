@@ -71,7 +71,7 @@ Vôlei de quadra · 6x6 · Misto · Intermediário a avançado · Posições def
 - Partida lotada aparece como "Lotada — entrar na lista de espera" (RN-55).
 - **Filtros** por modalidade, categoria, nível e data/horário (RN-54). Uma partida com faixa de nível aparece no filtro de qualquer nível dentro da faixa (RN-09).
 - O cartão mostra o formato (RN-115). Quando a partida pede posição, mostra também o jeito de jogar. Formato e jeito de jogar não são filtro (RN-54, RN-107 e RN-115).
-  - **[DEFINIDO]** Data: "Hoje", "Amanhã", "Próximos 7 dias" ou uma data escolhida. Horário: "Manhã" (até 12h), "Tarde" (das 12h às 18h) e "Noite" (depois das 18h).
+  - **[DEFINIDO]** Data: "Hoje", "Amanhã", "Próximos 7 dias" ou uma data escolhida. Horário: "Manhã" (antes das 12h), "Tarde" (das 12h às 17h59) e "Noite" (a partir das 18h) (D-96).
 - **[DEFINIDO]** Se nenhuma partida aparecer, a tela mostra "Nenhum jogo com vaga para esses filtros", um botão **Limpar filtros** e um convite para quem organiza: "Organiza um jogo? **Criar partida**".
 - Tocar num cartão abre a página da partida.
 

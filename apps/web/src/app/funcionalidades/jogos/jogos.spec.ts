@@ -96,6 +96,65 @@ describe('Jogos', () => {
     expect(tela.router.url).toBe('/jogos?dia=amanha');
   });
 
+  it('mudar a data pelo teclado só troca o filtro quando ela fica completa', async () => {
+    const tela = await abrir('/jogos?dia=2026-12-24');
+    tela.botao('Filtros (1)').click();
+    await tela.pronta();
+
+    await tela.digitar('data', '0002-12-24');
+    expect(tela.router.url).toBe('/jogos?dia=2026-12-24');
+    expect(tela.campo('data').value).toBe('0002-12-24');
+
+    // Com o dia apagado, o navegador informa valor vazio e badInput.
+    const validade = vi
+      .spyOn(tela.campo('data'), 'validity', 'get')
+      .mockReturnValue({ badInput: true } as ValidityState);
+    await tela.digitar('data', '');
+    expect(tela.router.url).toBe('/jogos?dia=2026-12-24');
+
+    validade.mockRestore();
+    await tela.digitar('data', '');
+    expect(tela.router.url).toBe('/jogos');
+    expect(tela.campo('data')).not.toBeNull();
+  });
+
+  it('tirar a data desmarca Escolher data', async () => {
+    const tela = await abrir('/jogos');
+    tela.botao('Filtros').click();
+    await tela.pronta();
+    await tela.escolher('dia', 'Escolher data');
+    await tela.digitar('data', '2026-12-24');
+    await responder(tela, '/partidas?dia=2026-12-24');
+
+    tela.botao('Limpar filtros').click();
+    await tela.pronta();
+    expect(tela.opcoes('dia', '[aria-pressed=true]')).toEqual([]);
+
+    await tela.escolher('dia', 'Escolher data');
+    await tela.digitar('data', '2026-12-24');
+    tela.botao('Ver jogos').click();
+    await tela.pronta();
+    tela.elemento.querySelector<HTMLElement>('[aria-label="Tirar o filtro qui, 24/12"]')!.click();
+    await tela.pronta();
+    tela.botao('Filtros').click();
+    await tela.pronta();
+    expect(tela.opcoes('dia', '[aria-pressed=true]')).toEqual([]);
+  });
+
+  it('tirar ou limpar os filtros leva o foco ao botão Filtros', async () => {
+    const tela = await abrir('/jogos?modalidade=areia&dia=hoje');
+    await responder(tela, '/partidas?modalidade=areia&dia=hoje');
+
+    tela.elemento.querySelector<HTMLElement>('[aria-label="Tirar o filtro Areia"]')!.click();
+    await tela.pronta();
+    expect(document.activeElement).toBe(tela.botao('Filtros (1)'));
+
+    await responder(tela, '/partidas?dia=hoje');
+    tela.botao('Limpar filtros').click();
+    await tela.pronta();
+    expect(document.activeElement).toBe(tela.botao('Filtros'));
+  });
+
   it('Ver jogos fecha os filtros e devolve o foco ao botão', async () => {
     const tela = await abrirFiltros();
 
@@ -142,6 +201,13 @@ describe('Jogos', () => {
     atrasada.flush([partidaDeTeste({ codigo: 'areia23456' })]);
     await tela.pronta();
 
+    expect(cartoes(tela)).toEqual(['/p/futevolei2']);
+
+    // Nem é a que aparece ao voltar de uma partida.
+    await tela.router.navigateByUrl('/p/futevolei2');
+    await tela.pronta();
+    TestBed.inject(Location).back();
+    await tela.pronta();
     expect(cartoes(tela)).toEqual(['/p/futevolei2']);
   });
 

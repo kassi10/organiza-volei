@@ -153,6 +153,7 @@ describe('Partidas com o Postgres', () => {
       null,
       { de: 'iniciante', ate: 'iniciante' },
       { de: 'iniciante', ate: 'intermediario' },
+      { de: 'iniciante', ate: 'avancado' },
       { de: 'intermediario', ate: 'avancado' },
       { de: 'avancado', ate: 'avancado' },
     ];

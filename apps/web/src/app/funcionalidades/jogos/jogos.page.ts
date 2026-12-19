@@ -17,7 +17,7 @@ import { ListaAnteriorService } from './lista-anterior.service';
   imports: [BotaoComponent, CartaoDaPartidaComponent, ErroComponent, FiltrosComponent, RouterLink],
   template: `
     <h1>Jogos</h1>
-    <vk-filtros [filtro]="filtro()" (mudou)="filtrar($event)" />
+    <vk-filtros #filtros [filtro]="filtro()" (mudou)="filtrar($event)" />
 
     @if (busca.falha(); as falha) {
       <vk-erro>{{ falha.mensagem }}</vk-erro>
@@ -28,7 +28,7 @@ import { ListaAnteriorService } from './lista-anterior.service';
         <vk-cartao-da-partida [class.esperando]="busca.carregando()" [partida]="jogo" />
       }
       @if (vazia() && temFiltro()) {
-        <button vkBotao secundario type="button" (click)="filtrar({})">Limpar filtros</button>
+        <button vkBotao secundario type="button" (click)="filtros.limpar()">Limpar filtros</button>
       }
     }
 
@@ -108,7 +108,9 @@ export class JogosPage {
 
   private async buscar(filtro: FiltroDaLista): Promise<ResumoDaPartida[]> {
     const jogos = await this.api.jogos(filtro);
-    this.listaAnterior.guardar(filtro, jogos);
+    if (filtro === this.filtro()) {
+      this.listaAnterior.guardar(filtro, jogos);
+    }
     return jogos;
   }
 

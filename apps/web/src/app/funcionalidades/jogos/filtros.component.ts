@@ -24,7 +24,7 @@ import { ehData, filtrosMarcados, NOME_DO_DIA, NOME_DO_PERIODO } from './filtros
       secundario
       type="button"
       [attr.aria-expanded]="aberto()"
-      (click)="aberto.set(!aberto())"
+      (click)="mostrar(!aberto())"
     >
       {{ marcados().length > 0 ? 'Filtros (' + marcados().length + ')' : 'Filtros' }}
     </button>
@@ -46,7 +46,7 @@ import { ehData, filtrosMarcados, NOME_DO_DIA, NOME_DO_PERIODO } from './filtros
               type="date"
               [min]="hoje"
               [value]="ehData(filtro().dia) ? filtro().dia : ''"
-              (input)="escolherData(data.value)"
+              (input)="escolherData(data)"
             />
           </vk-campo>
         }
@@ -86,7 +86,7 @@ import { ehData, filtrosMarcados, NOME_DO_DIA, NOME_DO_PERIODO } from './filtros
           <button
             type="button"
             [attr.aria-label]="'Tirar o filtro ' + marcado.nome"
-            (click)="mudar(marcado.campo, undefined)"
+            (click)="tirar(marcado.campo)"
           >
             {{ marcado.nome }}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
@@ -185,13 +185,39 @@ export class FiltrosComponent {
     this.tocar('dia', dia);
   }
 
-  protected escolherData(data: string): void {
+  /** Com a data pela metade, vale a de antes: o navegador informa valor vazio ou um ano como 0002. */
+  protected escolherData({ value, validity }: HTMLInputElement): void {
     this.pedindoData.set(true);
-    this.mudar('dia', ehData(data) ? data : undefined);
+    if (ehData(value)) {
+      this.mudar('dia', value);
+    } else if (value === '' && !validity.badInput) {
+      this.mudar('dia', undefined);
+    }
+  }
+
+  protected mostrar(aberto: boolean): void {
+    this.aberto.set(aberto);
+    this.pedindoData.set(false);
   }
 
   protected fechar(): void {
-    this.aberto.set(false);
+    this.mostrar(false);
+    this.focar();
+  }
+
+  protected tirar(campo: keyof FiltroDaLista): void {
+    this.mudar(campo, undefined);
+    this.focar();
+  }
+
+  limpar(): void {
+    this.pedindoData.set(false);
+    this.mudou.emit({});
+    this.focar();
+  }
+
+  /** O botão tocado some da tela. Sem isso, quem usa leitor de tela perde o lugar. */
+  private focar(): void {
     this.botaoDeAbrir().nativeElement.focus();
   }
 }
