@@ -1,0 +1,49 @@
+name: Cópia do banco
+
+# Cópia diária e criptografada do banco (documento 14, seção 5.11). Para restaurar, veja
+# infra/restaurar-copia.md. Segredos: SUPABASE_DB_URL (Session pooler) e AGE_CHAVE_PUBLICA.
+on:
+  schedule:
+    - cron: '0 6 * * *' # 3h em Chapecó
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Com "bash" explícito, o GitHub liga o pipefail: se o pg_dump falhar, o passo falha, em vez
+    # de guardar uma cópia vazia.
+    shell: bash
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Instalar o pg_dump 17 e o age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Copiar e criptografar
+        id: copia
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_CHAVE_PUBLICA: ${{ secrets.AGE_CHAVE_PUBLICA }}
+        run: |
+          dia=$(date -u +%F)
+          echo "dia=$dia" >> "$GITHUB_OUTPUT"
+          # Só o que é do Voleka: as tabelas (public) e o registro das migrações (drizzle). Os
+          # outros schemas são do próprio Supabase e não abrem num Postgres comum.
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --schema=public --schema=drizzle \
+            "$SUPABASE_DB_URL" | age -r "$AGE_CHAVE_PUBLICA" > "voleka-$dia.dump.age"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: copia-${{ steps.copia.outputs.dia }}
+          path: voleka-${{ steps.copia.outputs.dia }}.dump.age
+          retention-days: 30
+          if-no-files-found: error
