@@ -1,0 +1,38 @@
+/* Fontes hospedadas com o site, sem chamadas ao Google Fonts */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/fredoka/latin-600.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--vk-fundo);
+  color: var(--vk-texto);
+  font-family: Inter, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--vk-azul);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vk-azul);
+  outline-offset: 2px;
+}
