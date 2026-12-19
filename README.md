@@ -28,7 +28,7 @@ Precisa do Node 24 (`nvm install 24`) e do Docker.
 ```bash
 npm install
 docker compose up -d --wait postgres
-cp apps/api/.env.exemplo apps/api/.env         # preencha o RELOGIO_SEGREDO: openssl rand -hex 32
+cp apps/api/.env.exemplo apps/api/.env         # preencha os segredos: openssl rand -hex 32
 npm run migracao:aplicar -w @voleka/api        # cria as tabelas
 npm run start:dev -w @voleka/api               # API em http://localhost:3000/saude
 npm start -w @voleka/web                       # site em http://localhost:8100

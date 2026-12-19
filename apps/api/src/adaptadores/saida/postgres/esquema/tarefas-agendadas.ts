@@ -37,4 +37,4 @@ export const tarefasAgendadas = pgTable(
       sql`situacao IN ('pendente', 'feita', 'falhou', 'cancelada')`,
     ),
   ],
-);
+).enableRLS();

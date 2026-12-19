@@ -53,6 +53,7 @@
   - Faltas e desistências tardias sem justificativa não entram, porque não têm prazo. Elas ficam no histórico.
 - **RN-105 [DEFINIDO]** No perfil, nome, telefone e altura podem ser editados. O e-mail vem do login. A **data de nascimento não pode ser editada**, para proteger a regra dos 18 anos (RN-05).
 - **RN-120 [DEFINIDO]** O cadastro também pergunta a **altura**, em metros. Ela é **opcional** e pode ser posta, mudada ou apagada no perfil. Por enquanto só a própria pessoa vê (pendência P-11).
+- **RN-119 [DEFINIDO]** Existe um usuário **root**: o dono do produto. Ele entra pelo login normal, sem senha especial, e é reconhecido pelo e-mail confirmado. Por enquanto o root **não tem nenhum poder a mais** e segue as mesmas regras de visibilidade de todos (RN-04, RN-06 e RN-52). Cada poder entra com a funcionalidade que ele controla, por decisão nova (D-87).
 - **RN-106 [DEFINIDO]** Ao **excluir a conta**, o app mostra as consequências e pede confirmação:
   - a pessoa sai de todas as partidas futuras, sem registro de desistência, e as vagas vão para a lista de espera;
   - os pedidos pendentes são cancelados, e ela sai das listas de espera;

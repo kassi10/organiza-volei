@@ -3,7 +3,6 @@ import { RelogioController } from '../adaptadores/entrada/relogio/relogio.contro
 import { MonitorHealthchecks } from '../adaptadores/saida/monitor/monitor-healthchecks.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { FilaPostgres } from '../adaptadores/saida/postgres/fila-postgres.js';
-import { RelogioDoSistema } from '../adaptadores/saida/relogio/relogio-do-sistema.js';
 import {
   type ExecutorDeTarefa,
   EXECUTORES_DE_TAREFA,
@@ -21,7 +20,6 @@ import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
 @Module({
   controllers: [RelogioController],
   providers: [
-    { provide: RELOGIO, useClass: RelogioDoSistema },
     {
       provide: FILA_DE_TAREFAS,
       inject: [BancoPostgres],
@@ -50,6 +48,5 @@ import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
       ) => new ProcessarRelogio({ relogio, transacao, fila, executores, monitor }),
     },
   ],
-  exports: [RELOGIO],
 })
 export class RelogioModule {}

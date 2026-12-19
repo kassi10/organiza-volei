@@ -131,7 +131,7 @@ Celular
 ### 5.4 Banco de dados
 
 - **[DECIDIDO]** Postgres no Supabase, usado só como banco: sem o login do Supabase e sem o acesso direto do site ao banco.
-- **[ESCOLHA DO CLAUDE]** A Data API do Supabase fica **desligada**, ou as tabelas ficam fora do schema que ela expõe. Senão, alguém com a chave pública do projeto poderia ler as tabelas.
+- **[ESCOLHA DO CLAUDE]** A Data API do Supabase fica **desligada**, ou as tabelas ficam fora do schema que ela expõe. Senão, alguém com a chave pública do projeto poderia ler as tabelas. Como segunda proteção, toda tabela tem a segurança por linha (RLS) ligada e sem nenhuma permissão: só a API, que é dona das tabelas, lê os dados.
 - **Conexão pelo pooler do Supabase (Supavisor), no modo sessão.** No plano grátis, a conexão direta é só por IPv6, e o Render e o GitHub Actions podem não ter IPv6. O modo sessão mantém as transações e as travas funcionando como num Postgres comum.
 - Mudanças no banco por migrações versionadas no repositório.
 - Datas e horas em `timestamptz`, em UTC. As regras de calendário, como a madrugada das 23h às 7h, são calculadas no horário de Chapecó.

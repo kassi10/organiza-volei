@@ -4,6 +4,8 @@ export interface Configuracao {
   urlDoMonitor: string | null;
   porta: number;
   origemDoSite: string;
+  segredoDoLogin: string;
+  emailsRoot: string[];
 }
 
 export const CONFIGURACAO = Symbol('Configuracao');
@@ -12,20 +14,32 @@ const TAMANHO_MINIMO_DO_SEGREDO = 32;
 
 /** Lê e confere as variáveis de ambiente. Lança erro se algo obrigatório faltar. */
 export function carregarConfiguracao(env: NodeJS.ProcessEnv): Configuracao {
-  const segredoDoRelogio = obrigatoria(env, 'RELOGIO_SEGREDO');
-  if (segredoDoRelogio.length < TAMANHO_MINIMO_DO_SEGREDO) {
-    throw new Error(
-      `Configuração inválida: RELOGIO_SEGREDO precisa ter pelo menos ${TAMANHO_MINIMO_DO_SEGREDO} caracteres`,
-    );
-  }
-
   return {
     urlDoBanco: obrigatoria(env, 'DATABASE_URL'),
-    segredoDoRelogio,
+    segredoDoRelogio: segredo(env, 'RELOGIO_SEGREDO'),
     urlDoMonitor: env.HEALTHCHECKS_URL || null,
     porta: Number(env.PORT || 3000),
     origemDoSite: obrigatoria(env, 'ORIGEM_DO_SITE'),
+    segredoDoLogin: segredo(env, 'LOGIN_SEGREDO'),
+    emailsRoot: listaDeEmails(env.EMAILS_ROOT ?? ''),
   };
+}
+
+function listaDeEmails(texto: string): string[] {
+  return texto
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => email !== '');
+}
+
+function segredo(env: NodeJS.ProcessEnv, nome: string): string {
+  const valor = obrigatoria(env, nome);
+  if (valor.length < TAMANHO_MINIMO_DO_SEGREDO) {
+    throw new Error(
+      `Configuração inválida: ${nome} precisa ter pelo menos ${TAMANHO_MINIMO_DO_SEGREDO} caracteres`,
+    );
+  }
+  return valor;
 }
 
 function obrigatoria(env: NodeJS.ProcessEnv, nome: string): string {

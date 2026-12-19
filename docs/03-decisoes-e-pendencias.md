@@ -92,6 +92,7 @@
 | D-84 | Mudar formato ou regras combinadas gera só um aviso. Mudar o formato não altera o total de vagas sozinho | A pessoa continua no mesmo jogo. O total de vagas pode ter sido ajustado de propósito (RN-118) |
 | D-85 | O site é feito em **Angular, sem Ionic**. Cabeçalho, abas e os outros componentes de tela são do próprio projeto, em cima da base visual (D-70). Muda a tecnologia do site prevista na D-71; o resto da D-71 continua | Escolha do dono do produto em 19/12/2026, durante a fundação. O Capacitor, se um dia for preciso, não depende do Ionic |
 | D-86 | O repositório no GitHub **continua público**, inclusive com as cópias do banco guardadas como artefatos do GitHub Actions | Qualquer conta do GitHub pode baixar as cópias, mas elas são criptografadas, e só o criador tem a chave. No plano grátis, um repositório privado perde a proteção da `main`. Decidido em 19/12/2026 |
+| D-87 | **Existe um usuário root: o dono do produto** (RN-119). O e-mail dele fica na variável `EMAILS_ROOT` do Render, nunca no repositório nem no banco. Por enquanto, sem poder a mais | Escolha do dono do produto em 19/12/2026. Fora do banco, ninguém vira root por uma falha do app, e tirar o e-mail do Render tira o poder na hora |
 | D-90 | O cadastro também pede a **altura**, opcional e editável no perfil. Por enquanto só a própria pessoa vê | Pedido do dono do produto em 19/12/2026. Opcional, para ninguém desistir da conta por causa dela, e porque a LGPD pede só o necessário (RN-120) |
 
 ## 2. Login

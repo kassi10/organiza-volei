@@ -1,0 +1,53 @@
+import type { EdicaoDePessoa, Pessoas } from '../../src/aplicacao/portas/pessoas.js';
+import type { Pessoa } from '../../src/dominio/pessoa/pessoa.js';
+
+export class PessoasEmMemoria implements Pessoas {
+  readonly todas: Pessoa[] = [];
+
+  async porId(id: string): Promise<Pessoa | null> {
+    return this.achar((pessoa) => pessoa.id === id);
+  }
+
+  async porEmail(email: string): Promise<Pessoa | null> {
+    return this.achar((pessoa) => pessoa.email === email);
+  }
+
+  async porGoogleSub(sub: string): Promise<Pessoa | null> {
+    return this.achar((pessoa) => pessoa.googleSub === sub);
+  }
+
+  async criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null> {
+    const repetida = this.todas.some(
+      (pessoa) =>
+        pessoa.email === nova.email ||
+        (nova.googleSub !== null && pessoa.googleSub === nova.googleSub),
+    );
+    if (repetida) {
+      return null;
+    }
+    const pessoa = { ...nova, id: `pessoa-${this.todas.length + 1}` };
+    this.todas.push(pessoa);
+    return { ...pessoa };
+  }
+
+  async ligarGoogle(id: string, sub: string): Promise<void> {
+    this.alterar(id, { googleSub: sub });
+  }
+
+  async editar(id: string, dados: EdicaoDePessoa): Promise<Pessoa> {
+    return this.alterar(id, dados);
+  }
+
+  private achar(condicao: (pessoa: Pessoa) => boolean): Pessoa | null {
+    const pessoa = this.todas.find(condicao);
+    return pessoa ? { ...pessoa } : null;
+  }
+
+  private alterar(id: string, dados: Partial<Pessoa>): Pessoa {
+    const pessoa = this.todas.find((candidata) => candidata.id === id);
+    if (!pessoa) {
+      throw new Error(`Pessoa ${id} não existe`);
+    }
+    return { ...Object.assign(pessoa, dados) };
+  }
+}

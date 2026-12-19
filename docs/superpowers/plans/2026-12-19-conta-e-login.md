@@ -50,8 +50,8 @@ Aprovar este plano aprova o conteúdo e os textos. O visual pronto passa pelo do
 4. PERFIL  /perfil              5. EDITAR  (na mesma tela)      6. /termos e /privacidade
    Ana Souza        [root]         Nome      [ Ana Souza    ]      Texto simples, com "Versão
    WhatsApp (49) 99999-9999        WhatsApp  [ (49) 9...    ]      de teste" no alto
-   E-mail   ana@exemplo.com        [ Salvar ] [ Cancelar ]
-   Nascimento 10/05/1995        Altura    [ 1,78 ] m
+   E-mail   ana@exemplo.com        Altura    [ 1,78 ] m
+   Nascimento 10/05/1995           [ Cancelar ] [ Salvar ]
    Altura   1,78 m
    [Editar]                     O selo [root] só aparece para o root.
    Termos · Privacidade
@@ -200,7 +200,7 @@ interface Pessoas {
   porId(id: string): Promise<Pessoa | null>;
   porEmail(email: string): Promise<Pessoa | null>;
   porGoogleSub(sub: string): Promise<Pessoa | null>;
-  criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null>;          // null: o e-mail já tem conta
+  criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null>;          // null: e-mail ou Google já têm conta
   ligarGoogle(id: string, sub: string): Promise<void>;
   editar(id: string, dados: { nome: string; telefone: string; alturaCm: number | null }): Promise<Pessoa>;
 }
@@ -240,7 +240,7 @@ interface ErroDaApi { codigo: string; mensagem: string }
 - `pessoas`: `id`, `email` (único), `google_sub` (único, opcional), `nome`, `telefone`, `data_de_nascimento` (`date`), `altura_cm` (opcional), `versao_dos_termos`, `termos_aceitos_em`, `criada_em`.
 - `sessoes`: `id`, `pessoa_id` (apaga junto com a pessoa), `hash` (único), `criada_em`, `usada_em`, `expira_em`.
 
-- [ ] **Passo 1: escrever os testes unitários que falham** (com fakes e `RelogioFalso`)
+- [x] **Passo 1: escrever os testes unitários que falham** (com fakes e `RelogioFalso`)
 
 - `a sessão dura 90 dias sem uso`: aberta em `2026-01-01T12:00Z`, identifica em `2026-04-01T11:59Z` e devolve `null` em `2026-04-01T12:00Z`.
 - `usar a sessão renova os 90 dias, no máximo uma vez por dia`: com 23 horas, `expiraEm` não muda. Com 25 horas, vira agora + 90 dias.
@@ -250,7 +250,7 @@ interface ErroDaApi { codigo: string; mensagem: string }
 - `configuração`: `EMAILS_ROOT=' Dono@Exemplo.com , '` → `['dono@exemplo.com']`. Ausente → `[]`. `LOGIN_SEGREDO` com 31 caracteres → erro.
 - `token de cadastro`: abre com os mesmos dados antes do prazo. Devolve `null` vencido, com uma letra trocada ou assinado com outro segredo.
 
-- [ ] **Passo 2: escrever os testes de integração e ponta a ponta que falham**
+- [x] **Passo 2: escrever os testes de integração e ponta a ponta que falham**
 
 - `criar com e-mail repetido devolve null e mantém a conta original`.
 - `erro do banco não leva os dados da consulta`: um `INSERT` inválido com `ana@exemplo.com`, dentro e fora de transação, gera um erro cuja `message` e `stack` não contêm `ana@exemplo.com`.
@@ -259,11 +259,11 @@ interface ErroDaApi { codigo: string; mensagem: string }
 - `POST /sair`: 204, e o `GET /eu` seguinte dá 401.
 - `erro inesperado responde 500 sem detalhes`, e o registro do servidor não contém o e-mail usado.
 
-- [ ] **Passo 3: rodar e ver falhar.** `npm test`, `npm run test:integracao` e `npm run test:e2e`, com `-w @voleka/api`.
-- [ ] **Passo 4: implementar.** O Drizzle põe os parâmetros da consulta na mensagem do erro. `BancoPostgres` troca esse erro por `ErroDeBanco`, só com a mensagem e o código do Postgres. `FiltroDeErros` (global) transforma `ErroDeRegra` em `ErroDaApi` com o HTTP da tabela, e o resto em 500. Gere a migração com `npm run migracao:gerar -w @voleka/api`.
-- [ ] **Passo 5: rodar e ver passar**, com `npm run lint && npm run arquitetura`.
-- [ ] **Passo 6: documentos.** RN-119 no documento 02 e D-87 no documento 03.
-- [ ] **Passo 7: commit.** `Conta: pessoas, sessões e usuário root (D-87)`
+- [x] **Passo 3: rodar e ver falhar.** `npm test`, `npm run test:integracao` e `npm run test:e2e`, com `-w @voleka/api`.
+- [x] **Passo 4: implementar.** O Drizzle põe os parâmetros da consulta na mensagem do erro. `BancoPostgres` troca esse erro por `ErroDeBanco`, só com a mensagem e o código do Postgres. `FiltroDeErros` (global) transforma `ErroDeRegra` em `ErroDaApi` com o HTTP da tabela, e o resto em 500. Gere a migração com `npm run migracao:gerar -w @voleka/api`.
+- [x] **Passo 5: rodar e ver passar**, com `npm run lint && npm run arquitetura`.
+- [x] **Passo 6: documentos.** RN-119 no documento 02 e D-87 no documento 03.
+- [x] **Passo 7: commit.** `Conta: pessoas, sessões e usuário root (D-87)`
 
 ---
 
