@@ -101,6 +101,9 @@
 | D-93 | **[ESCOLHA DO CLAUDE]** **O endereço é opcional** quando a pessoa informa o nome da quadra. O link "Abrir no mapa" procura pelo endereço, ou pelo nome da quadra em Chapecó | Quem é do grupo conhece a quadra pelo nome, e parar para procurar o endereço atrasa a criação |
 | D-94 | **[ESCOLHA DO CLAUDE]** **As páginas das partidas pedem para não aparecer no Google** | A partida privada só chega em quem recebe o link (RN-12) |
 | D-95 | **[ESCOLHA DO CLAUDE]** **A partida pela metade fica guardada no aparelho por 24 horas.** Ela some quando a pessoa sai da conta ou quando outra pessoa entra no mesmo aparelho. Se o horário do jogo ou um prazo venceu nesse tempo, o app abre no passo dele, com a mensagem | Quem cria costuma sair no meio para ver a data no grupo. Mas as orientações podem ter o Pix ou o telefone de quem escreveu, e o próximo a usar o celular não pode ver |
+| D-96 | **[ESCOLHA DO CLAUDE]** **Os limites dos filtros de jogos:** manhã é antes das 12h, tarde é das 12h às 17h59 e noite é a partir das 18h, pelo horário em que o jogo começa. "Próximos 7 dias" vai de hoje até o mesmo dia da semana que vem | O jogo das 18h é o da noite para quem trabalha. No sábado, a pessoa quer ver também o sábado seguinte |
+| D-97 | **[ESCOLHA DO CLAUDE]** **Partida de nível livre aparece em todo filtro de nível** | Ela aceita todos (RN-09) |
+| D-98 | **[ESCOLHA DO CLAUDE]** **Os filtros ficam no endereço da página** | Abrir uma partida e voltar mantém os filtros, e dá para mandar a lista já filtrada no grupo |
 
 ## 2. Login
 

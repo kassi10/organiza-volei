@@ -344,7 +344,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 ## 7. Busca de partidas
 
 - **RN-53 [DEFINIDO]** O jogador não cadastra disponibilidade. Ele consulta as partidas publicadas.
-- **RN-54 [DEFINIDO]** Filtros disponíveis: modalidade, categoria, nível e data/horário.
+- **RN-54 [DEFINIDO]** Filtros disponíveis: modalidade, categoria, nível e data/horário. Os limites de cada um estão nas D-96 e D-97.
 - **RN-55 [DEFINIDO]** A lista mostra só partidas **públicas** e futuras com situação Aberta, Confirmada ou Aguardando decisão, ordenadas pela data mais próxima. As lotadas aparecem marcadas como "Lotada — entrar na lista de espera".
 - **RN-56 [DEFINIDO]** Cada partida mostra quantas vagas restam e quantos jogadores faltam para o mínimo.
 
