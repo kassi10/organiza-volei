@@ -60,7 +60,7 @@ const LUGAR: Record<NonNullable<PessoaAchada['lugar']>, string> = {
           <vk-campo
             nome="busca"
             rotulo="Nome ou telefone"
-            dica="Pelo nome, aparece quem já jogou com você. Pelo telefone com DDD, qualquer pessoa cadastrada."
+            dica="Pelo nome, aparece quem já esteve numa partida com você. Pelo telefone com DDD, qualquer pessoa cadastrada."
           >
             <input
               #campo
@@ -89,7 +89,7 @@ const LUGAR: Record<NonNullable<PessoaAchada['lugar']>, string> = {
               {{
                 resultado.texto
                   ? 'Se a pessoa ainda não tem conta, peça para ela se cadastrar pelo link da partida.'
-                  : 'Quem jogar com você vai aparecer aqui. Por enquanto, procure pelo telefone, ou peça para a pessoa se cadastrar pelo link da partida.'
+                  : 'Quem entrar numa partida com você vai aparecer aqui. Por enquanto, procure pelo telefone, ou peça para a pessoa se cadastrar pelo link da partida.'
               }}
             </p>
             <vk-copiar [textos]="link()" />
@@ -215,7 +215,7 @@ export class AdicionarPage implements OnInit {
   protected readonly titulo = computed(() => {
     const { texto, achadas } = this.busca.dados()!;
     if (!texto) {
-      return achadas.length > 0 ? 'Jogaram com você' : 'Ninguém para mostrar ainda';
+      return achadas.length > 0 ? 'Pessoas das suas partidas' : 'Ninguém para mostrar ainda';
     }
     if (achadas.length === 0) {
       return 'Ninguém encontrado';

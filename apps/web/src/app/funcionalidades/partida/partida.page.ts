@@ -33,6 +33,7 @@ import { ApiService } from '../../nucleo/api/api.service';
 import { AcaoPendenteService } from '../../nucleo/sessao/acao-pendente.service';
 import { SessaoService } from '../../nucleo/sessao/sessao.service';
 import { OrganizacaoComponent } from '../time/organizacao.component';
+import { impedimentoPara } from '../time/pode-adicionar';
 import { CompartilharComponent } from './compartilhar.component';
 import { ConviteComponent } from './convite.component';
 import { MeuLugarComponent } from './meu-lugar.component';
@@ -131,6 +132,7 @@ export class PartidaPage implements OnInit {
     return deFora && partida.situacao !== 'encerrada' && jaComecou(partida);
   });
 
+  protected readonly impedimentoPara = impedimentoPara;
   protected readonly podePedir = podePedir;
   protected readonly SITUACAO = SITUACAO;
   protected readonly formatarPreco = formatarPreco;

@@ -13,6 +13,13 @@
       <p class="leve">Agora chame o pessoal.</p>
       }
       <vk-compartilhar [partida]="partida" />
+      <nav>
+        @if (!impedimentoPara('fixo', partida)) {
+        <a [routerLink]="['/p', partida.codigo, 'fixos']">Adicionar fixos</a>
+        } @if (!impedimentoPara('co-organizador', partida)) {
+        <a [routerLink]="['/p', partida.codigo, 'organizadores']">Adicionar co-organizador</a>
+        }
+      </nav>
     </section>
     }
 

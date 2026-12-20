@@ -47,6 +47,18 @@ section,
   vk-compartilhar {
     margin-top: 0.75rem;
   }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  nav a {
+    font-weight: 500;
+    padding: 0.625rem 0;
+  }
 }
 
 .vagas {

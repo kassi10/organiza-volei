@@ -88,7 +88,7 @@ describe('Fixos e co-organizadores', () => {
     it('começa com quem jogou junto, e convida as pessoas marcadas', async () => {
       const tela = await abrirBusca(FIXOS, [BIA, CAIO]);
       expect(tela.elemento.querySelector('h1')!.textContent).toContain('Adicionar fixos');
-      expect(texto(tela)).toContain('Jogaram com você');
+      expect(texto(tela)).toContain('Pessoas das suas partidas');
       expect(linhas(tela)[0]).toBe('Bia Lima Último jogo juntos: sex, 11/12');
       expect(tela.botao('Convidar (0)').disabled).toBe(true);
 
@@ -183,7 +183,7 @@ describe('Fixos e co-organizadores', () => {
 
     it('sem ninguém, explica e copia o link da partida', async () => {
       const tela = await abrirBusca(FIXOS, []);
-      expect(texto(tela)).toContain('Quem jogar com você vai aparecer aqui.');
+      expect(texto(tela)).toContain('Quem entrar numa partida com você vai aparecer aqui.');
       await procurar(tela, 'zeca', []);
       expect(texto(tela)).toContain('Ninguém encontrado');
       expect(texto(tela)).toContain('peça para ela se cadastrar pelo link da partida');
@@ -269,6 +269,19 @@ describe('Fixos e co-organizadores', () => {
       return tela;
     }
 
+    it('quem acabou de criar já pode chamar os fixos e quem ajuda (documento 04, 5.2)', async () => {
+      const tela = await abrir('/termos');
+      const criada = { ...partidaDeTeste(), comOutrosDados: false };
+      await tela.router.navigateByUrl(PARTIDA, { state: { criada } });
+      await tela.pronta();
+      const links = [...tela.elemento.querySelectorAll('.criada a')].map(textoDe);
+      expect(links).toEqual([
+        'Compartilhar no grupo',
+        'Adicionar fixos',
+        'Adicionar co-organizador',
+      ]);
+    });
+
     it('o admin vê os convites pendentes, e cancela um (RN-83)', async () => {
       const tela = await abrirPartida({
         vagasRestantes: 9,
@@ -303,6 +316,8 @@ describe('Fixos e co-organizadores', () => {
       tela.botao('Remover').click();
       await tela.pronta();
       expect(texto(tela)).toContain('Remover Bia Lima da organização?');
+      // O foco no grupo inteiro traz os botões para a tela.
+      expect(document.activeElement?.textContent).toContain('a vaga dela continua');
       tela.botao('Voltar').click();
       await tela.pronta();
       expect(texto(tela)).not.toContain('da organização?');

@@ -53,8 +53,8 @@ import { impedimentoPara } from './pode-adicionar';
         </li>
         @for (um of partida().coOrganizadores; track um.pessoa) {
           @if (tirando() === um.pessoa) {
-            <li class="pergunta">
-              <h3 vkFoco>
+            <li class="pergunta" vkFoco>
+              <h3>
                 {{ um.eu ? 'Sair da organização?' : 'Remover ' + um.nome + ' da organização?' }}
               </h3>
               <p class="leve">

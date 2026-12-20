@@ -131,15 +131,15 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 
 **Arquivos:** criar `funcionalidades/time/{adicionar.page,organizacao.component}.ts`; modificar `partida.page`, `app.routes.ts`, `api.service.ts`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - `/p/:codigo/fixos` começa com quem jogou junto por último. A busca espera a pessoa parar de digitar, e uma resposta atrasada não cobre a mais nova. Dá para marcar várias pessoas, até o número de vagas, e o botão conta as marcadas.
   - Quem já está na partida aparece com a situação, e sem marcar. Ninguém encontrado: "Peça para a pessoa se cadastrar pelo link da partida", com **Copiar link**.
   - Sem vaga, a tela diz isso, e a página da partida não oferece **Adicionar fixos**.
   - `/p/:codigo/organizadores` só abre para o organizador, e adiciona uma pessoa por vez.
   - Na partida, o admin vê os convites pendentes com **Cancelar convite**, e a organização, com **Remover** para o organizador e **Sair da organização** para o próprio co-organizador, os dois com confirmação.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
-- [ ] **Passo 5:** percorrer no Chrome em 360 px: buscar, convidar, confirmar, cancelar e aprovar como co-organizador.
-- [ ] **Passo 6: commit** `Site: adicionar fixos e co-organizadores`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
+- [x] **Passo 5:** percorrer no Chrome em 360 px: buscar, convidar, confirmar, cancelar e aprovar como co-organizador.
+- [x] **Passo 6: commit** `Site: adicionar fixos e co-organizadores`
 
 ### Tarefa 7: Revisão e publicação
 
