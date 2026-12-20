@@ -80,6 +80,7 @@ export class ParticipacoesPostgres implements Participacoes {
           desde: sql`excluded.desde`,
           convidadoPor: sql`excluded.convidado_por`,
           convidadoEm: sql`excluded.convidado_em`,
+          convites: sql`excluded.convites`,
         },
       });
   }

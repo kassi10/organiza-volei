@@ -60,7 +60,7 @@ const LUGAR: Record<NonNullable<PessoaAchada['lugar']>, string> = {
           <vk-campo
             nome="busca"
             rotulo="Nome ou telefone"
-            dica="Pelo nome, aparece quem já esteve numa partida com você. Pelo telefone com DDD, qualquer pessoa cadastrada."
+            dica="Pelo nome, aparece quem já esteve numa partida com você ou pediu para entrar nesta. Pelo telefone com DDD, qualquer pessoa cadastrada."
           >
             <input
               #campo
@@ -114,19 +114,21 @@ const LUGAR: Record<NonNullable<PessoaAchada['lugar']>, string> = {
           </ul>
         }
 
-        @if (formulario.erroEm('geral'); as mensagem) {
-          <vk-erro>{{ mensagem }}</vk-erro>
-        }
-        @if (deFixos()) {
+        @if (deFixos() || formulario.erroEm('geral')) {
           <div class="pe">
-            <button
-              vkBotao
-              type="button"
-              [ocupado]="formulario.ocupado() || marcadas().size === 0"
-              (click)="convidar()"
-            >
-              Convidar ({{ marcadas().size }})
-            </button>
+            @if (formulario.erroEm('geral'); as mensagem) {
+              <vk-erro>{{ mensagem }}</vk-erro>
+            }
+            @if (deFixos()) {
+              <button
+                vkBotao
+                type="button"
+                [ocupado]="formulario.ocupado() || marcadas().size === 0"
+                (click)="convidar()"
+              >
+                Convidar ({{ marcadas().size }})
+              </button>
+            }
           </div>
         }
       } @else if (partida.falha(); as falha) {
@@ -248,7 +250,12 @@ export class AdicionarPage implements OnInit {
 
   protected procurar(texto: string): void {
     clearTimeout(this.espera);
-    this.texto = texto.trim();
+    const novo = texto.trim();
+    // A pausa e o botão de buscar mandam o mesmo texto, e cada telefone conta no limite (D-106).
+    if (novo === this.texto && !this.busca.falha()) {
+      return;
+    }
+    this.texto = novo;
     void this.busca.carregar();
   }
 

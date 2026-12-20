@@ -372,6 +372,30 @@ describe('Página da partida', () => {
       expect(texto(await abrirPartida(DE_FORA))).not.toContain('reservada');
     });
 
+    describe.each<[string, Partial<PartidaDaApi>]>([
+      ['com posição', {}],
+      ['no rodízio', { jeitoDeJogar: 'rodizio' }],
+    ])('quem virou co-organizador enquanto esperava, %s', (_nome, jogo) => {
+      const ajudante = { ...jogo, souAdmin: true, souOrganizador: false };
+
+      it('continua vendo o pedido, e pode cancelar (RN-32)', async () => {
+        const tela = await abrirPartida({ ...meu({}), ...ajudante });
+        expect(texto(tela)).toContain('Aguardando aprovação Pedido enviado hoje, às 18h02.');
+        tela.botao('Cancelar pedido').click();
+        tela.chamada('/partidas/abcde23456/pedido').flush(partidaDeTeste());
+      });
+
+      it('continua vendo o lugar na fila, e pode sair (RN-72 e RN-73)', async () => {
+        const tela = await abrirPartida({
+          ...meu({ situacao: 'espera', lugarNaEspera: 2 }),
+          ...LOTADA,
+          ...ajudante,
+        });
+        expect(texto(tela)).toContain('Lista de espera: 2º lugar');
+        expect(tela.botao('Sair da lista')).toBeDefined();
+      });
+    });
+
     it('quem está na partida muda a posição (RN-110)', async () => {
       const tela = await abrirPartida(meu({}));
       expect(texto(tela)).toContain('Sua posição: Central');

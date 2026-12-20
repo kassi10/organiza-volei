@@ -188,6 +188,7 @@ describe('Participações com o Postgres', () => {
       pedidoEm: null,
       convidadoPor: ana,
       convidadoEm: AGORA,
+      convites: 2,
     });
     await participacoes.salvar([
       convite,

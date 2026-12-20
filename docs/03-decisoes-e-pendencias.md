@@ -110,13 +110,14 @@
 | D-102 | **[ESCOLHA DO CLAUDE]** **A mensagem do pedido tem até 200 letras, e cada pessoa faz até 20 pedidos em 24 horas, sendo até 3 na mesma partida** (RN-122) | É uma mensagem curta. Os cancelados contam porque cada pedido pode mandar um e-mail: sem isso, cancelar e pedir de novo gastava os e-mails do dia e incomodava quem organiza |
 | D-103 | **[ESCOLHA DO CLAUDE]** **Quem organiza não pede na própria partida** | Quem criou sem marcar "vou jogar" entra pela edição, na funcionalidade 11 |
 | D-104 | **[ESCOLHA DO CLAUDE]** **Sair da conta apaga a inscrição de notificação daquele aparelho** | O próximo a usar o celular não pode receber os avisos de outra pessoa |
-| D-105 | **[ESCOLHA DO CLAUDE]** **Pelo nome, o organizador só encontra quem já esteve numa partida com ele. Pelo telefone completo, encontra qualquer pessoa cadastrada** | Com a busca por nome aberta, qualquer conta nova poderia listar o nome de todo mundo. Quem tem o telefone já conhece a pessoa |
+| D-105 | **[ESCOLHA DO CLAUDE]** **Pelo nome, o organizador só encontra quem já esteve numa partida com ele, e quem pediu ou foi chamado nesta. Pelo telefone completo, encontra qualquer pessoa cadastrada** | Com a busca por nome aberta, qualquer conta nova poderia listar o nome de todo mundo. Quem tem o telefone já conhece a pessoa. Os nomes desta partida o organizador já viu, e sem eles não acharia quem recusou por engano |
 | D-106 | **[ESCOLHA DO CLAUDE]** **A busca mostra o nome e o último jogo junto, nunca o telefone.** Cada pessoa procura até 30 telefones por hora | O último jogo separa duas pessoas com o mesmo nome. O limite impede descobrir nomes tentando telefones em sequência |
 | D-107 | **[ESCOLHA DO CLAUDE]** **O convite vence sozinho pelo relógio**, no prazo para fechar, ou 2 horas antes do jogo se foi feito depois. Feito nas últimas 2 horas, vale até o jogo começar | RN-27. As últimas 2 horas não estavam na regra |
 | D-108 | **[ESCOLHA DO CLAUDE]** **Só vira fixo quem está fora da partida.** Quem tem pedido esperando é aprovado no pedido, e quem está na lista de espera continua na ordem dela | Um convite não pode furar a fila de quem pediu antes |
 | D-109 | **[ESCOLHA DO CLAUDE]** **O co-organizador pode sair da organização sozinho** | Ele é adicionado sem confirmar, e sem isso receberia avisos sem ter como parar |
 | D-110 | **[ESCOLHA DO CLAUDE]** **Um admin que não joga pode se adicionar como fixo** | É o caminho para o admin entrar no jogo até a edição existir (funcionalidade 11) |
 | D-111 | **[ESCOLHA DO CLAUDE]** **Cada partida tem até 5 co-organizadores** | Todos recebem os avisos de pedidos, e os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
+| D-112 | **[ESCOLHA DO CLAUDE]** **Cada pessoa pode ser chamada até 3 vezes para a mesma partida** | Cada convite cancelado manda um aviso. Chamar e cancelar sem parar encheria a pessoa de e-mails e gastaria os 100 do dia |
 
 ## 2. Login
 

@@ -108,6 +108,20 @@ describe('BuscarPessoas', () => {
     }
   });
 
+  it.each<SituacaoDaParticipacao>([
+    'pendente',
+    'recusado',
+    'cancelado',
+    'convidado',
+    'convite-recusado',
+    'convite-cancelado',
+    'convite-expirado',
+  ])('quem pediu ou foi chamado nesta partida aparece pelo nome: %s', async (situacao) => {
+    await estar('partida-1', situacao, EVA);
+    expect(await nomesDe('bia de')).toEqual(['Bia de Fora']);
+    expect(await nomesDe('')).toContain('Bia de Fora');
+  });
+
   it('vale também a partida que o admin só jogou, e quem organizou', async () => {
     await estar('alheio', 'confirmado', ANA);
     const [eva] = await buscar.executar(ANA, CODIGO, 'bia de fora');

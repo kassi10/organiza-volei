@@ -164,6 +164,31 @@ describe('Fixos e co-organizadores', () => {
       .expect(200);
   });
 
+  it('o que foi buscado nunca aparece nos registros', async () => {
+    const registro: string[] = [];
+    const anotar = (texto: unknown) => registro.push(String(texto)) > 0;
+    const espioes = [
+      vi.spyOn(process.stdout, 'write').mockImplementation(anotar),
+      vi.spyOn(process.stderr, 'write').mockImplementation(anotar),
+    ];
+    const buscar = (caminho: string, busca: unknown) =>
+      api.chamar('post', `${caminho}/pessoas`, ana).send({ busca });
+    const respostas = [
+      await buscar(rota, '(49) 98888-0000'),
+      await buscar(rota, ['(49) 98888-0000']),
+      await buscar('/partidas/naoexiste2', '(49) 98888-0000'),
+    ];
+    await api.teste.banco.atual().execute('ALTER TABLE pessoas RENAME TO pessoas_fora');
+    const quebrou = await buscar(rota, '(49) 98888-0000');
+    await api.teste.banco.atual().execute('ALTER TABLE pessoas_fora RENAME TO pessoas');
+    espioes.forEach((espiao) => espiao.mockRestore());
+
+    expect(respostas.map(({ status }) => status)).toEqual([200, 400, 404]);
+    expect(quebrou.status).toBe(500);
+    expect(registro.join('')).toContain('42P01');
+    expect(registro.join('')).not.toMatch(/98888/);
+  });
+
   it('no 31º telefone da hora, pede para esperar (D-106)', async () => {
     const busca = () =>
       api.chamar('post', `${rota}/pessoas`, ana).send({ busca: '(49) 98888-0000' });

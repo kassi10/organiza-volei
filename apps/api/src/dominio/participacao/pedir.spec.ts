@@ -31,6 +31,7 @@ describe('pedir', () => {
       desde: null,
       convidadoPor: null,
       convidadoEm: null,
+      convites: 0,
     });
   });
 

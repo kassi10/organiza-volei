@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject } from '@angular/core';
 
-/** Mensagem de erro que o leitor de tela lê assim que aparece. */
+/** Mensagem de erro que o leitor de tela lê assim que aparece, e que vem para a parte visível. */
 @Component({
   selector: 'vk-erro',
   host: { role: 'alert' },
@@ -18,6 +18,8 @@ import { Component } from '@angular/core';
       font-size: 0.9375rem;
       font-weight: 500;
       gap: 0.5rem;
+      /* O que fica preso no alto e no pé da tela não cobre a mensagem. */
+      scroll-margin: 5rem 0 7rem;
     }
 
     svg {
@@ -32,4 +34,10 @@ import { Component } from '@angular/core';
     }
   `,
 })
-export class ErroComponent {}
+export class ErroComponent {
+  constructor() {
+    const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // O botão tocado pode estar longe daqui. Se a mensagem já está à vista, nada se mexe.
+    afterNextRender(() => elemento.scrollIntoView({ block: 'nearest' }));
+  }
+}

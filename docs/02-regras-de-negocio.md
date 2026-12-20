@@ -198,9 +198,10 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 ### 4.1 Jogador fixo (adicionado pelo admin)
 
 - **RN-24 [DEFINIDO]** Só um jogador **já cadastrado** pode ser adicionado como fixo. O admin encontra a pessoa pelo nome ou pelo telefone.
-  - **[DEFINIDO]** Pelo nome, só aparece quem já esteve numa partida com ele. Pelo telefone completo, aparece qualquer pessoa cadastrada (D-105). A busca nunca mostra o telefone (D-106).
+  - **[DEFINIDO]** Pelo nome, só aparece quem já esteve numa partida com ele, e quem pediu ou foi chamado nesta partida, até quem foi recusado. Pelo telefone completo, aparece qualquer pessoa cadastrada (D-105). A busca nunca mostra o telefone (D-106).
   - **[DEFINIDO]** Só vira fixo quem está fora da partida. Quem tem pedido pendente é aprovado no pedido, e quem está na lista de espera continua na ordem dela (D-108).
 - **RN-25 [DEFINIDO]** O admin só pode adicionar um fixo se houver vaga. O convite já ocupa a vaga.
+- **RN-123 [DEFINIDO]** Cada pessoa pode ser chamada até **3 vezes** para a mesma partida, contando os convites cancelados (D-112).
 - **RN-26 [DEFINIDO]** O fixo não passa por aprovação. Ele confirma a presença ao abrir o link da partida, que o admin compartilha no grupo do WhatsApp. O app gera uma mensagem pronta com o link para facilitar.
 - **RN-27 [DEFINIDO]** O convite reserva a vaga até o prazo para fechar. Se o fixo não confirmar até lá, ou recusar o convite, a vaga é liberada e oferecida à lista de espera. Recusar o convite não gera registro de desistência.
   - **[DEFINIDO]** Se o convite for feito depois do prazo para fechar, a vaga fica reservada até 2 horas antes do jogo. Se for feito nas últimas 2 horas, até o jogo começar (D-107).

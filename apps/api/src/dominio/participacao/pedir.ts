@@ -48,6 +48,7 @@ export function pedir(
     desde: null,
     convidadoPor: null,
     convidadoEm: null,
+    convites: atual?.convites ?? 0,
   };
 }
 

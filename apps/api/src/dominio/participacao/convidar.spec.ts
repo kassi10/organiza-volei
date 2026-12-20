@@ -49,6 +49,7 @@ describe('convidar', () => {
         desde: null,
         convidadoPor: ANA,
         convidadoEm: AGORA,
+        convites: 1,
       },
     ]);
     expect(vagasRestantes(partida)).toBe(1);

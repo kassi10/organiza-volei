@@ -8,6 +8,7 @@ import {
 } from './participacao.js';
 import { exigirAdmin } from './responder.js';
 
+const CONVITES_POR_PESSOA = 3; // RN-123
 const DUAS_HORAS_MS = 2 * 60 * 60_000;
 const NA_PARTIDA: readonly SituacaoDaParticipacao[] = ['pendente', 'espera', 'confirmado'];
 
@@ -32,6 +33,10 @@ export function convidar(
   if (novas.length > vagasRestantes(partida)) {
     throw new ErroDeRegra('SEM_VAGA');
   }
+  const convitesDe = (pessoaId: string) => atuais.get(pessoaId)?.convites ?? 0;
+  if (novas.some((id) => convitesDe(id) >= CONVITES_POR_PESSOA)) {
+    throw new ErroDeRegra('MUITOS_CONVITES');
+  }
   return novas.map((pessoaId) => ({
     partidaId: partida.id,
     pessoaId,
@@ -45,6 +50,7 @@ export function convidar(
     desde: null,
     convidadoPor: quem,
     convidadoEm: agora,
+    convites: convitesDe(pessoaId) + 1,
   }));
 }
 

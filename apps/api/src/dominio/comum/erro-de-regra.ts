@@ -43,6 +43,8 @@ const MENSAGENS = {
   PARTIDA_ENCERRADA: 'Esta partida já terminou.',
   SEM_VAGA: 'Não há vaga para todas as pessoas escolhidas.',
   JA_ESTA_NA_PARTIDA: 'Esta pessoa já está na partida ou já pediu para entrar.',
+  MUITOS_CONVITES:
+    'Uma das pessoas já foi chamada 3 vezes para esta partida. Mande o link para ela pedir.',
   MUITAS_BUSCAS: 'Você procurou muitos telefones. Tente de novo em uma hora.',
   JA_CONFIRMOU: 'Esta pessoa já confirmou a presença.',
   CONVITE_NAO_VALE: 'Este convite não vale mais. Você pode pedir para participar.',

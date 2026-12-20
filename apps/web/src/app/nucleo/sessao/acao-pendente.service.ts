@@ -28,11 +28,9 @@ export class AcaoPendenteService {
   /** Vai para onde a pessoa estava, sem deixar a tela de login no caminho do botão voltar. */
   async continuar(): Promise<void> {
     const { rota, acao } = this.tirar() ?? { rota: ROTA_INICIAL };
-    const destino = this.router.parseUrl(rota);
-    if (acao) {
-      destino.queryParams = { ...destino.queryParams, acao };
-    }
-    await this.router.navigateByUrl(destino, { replaceUrl: true });
+    // Fora do endereço: quem recebe o link copiado não pode fazer a ação sem tocar em nada.
+    const state = acao ? { acao } : undefined;
+    await this.router.navigateByUrl(rota, { replaceUrl: true, state });
   }
 
   private tirar(): AcaoPendente | null {

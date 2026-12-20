@@ -220,6 +220,30 @@ describe('Fixos e co-organizadores', () => {
       expect(await montar.executar(BIA, aviso, relogio.agora())).toBeNull();
     });
 
+    it('chamar e cancelar sem parar não enche a pessoa de avisos (RN-123)', async () => {
+      await convites.cancelar(ANA, CODIGO, BIA);
+      for (let i = 0; i < 2; i++) {
+        await convites.convidar(ANA, CODIGO, [BIA]);
+        await convites.cancelar(ANA, CODIGO, BIA);
+      }
+      await expect(convites.convidar(ANA, CODIGO, [CAIO, BIA])).rejects.toEqual(
+        erro('MUITOS_CONVITES'),
+      );
+      expect(avisados()).toHaveLength(3);
+      expect(await situacaoDe(CAIO)).toBeUndefined();
+    });
+
+    it('pedir no meio do caminho não zera a conta dos convites', async () => {
+      for (let i = 0; i < 2; i++) {
+        await convites.cancelar(ANA, CODIGO, BIA);
+        await convites.convidar(ANA, CODIGO, [BIA]);
+      }
+      await convites.cancelar(ANA, CODIGO, BIA);
+      await minha.pedir(BIA, CODIGO, { posicoes: ['central'], mensagem: '' });
+      await minha.sair(BIA, CODIGO);
+      await expect(convites.convidar(ANA, CODIGO, [BIA])).rejects.toEqual(erro('MUITOS_CONVITES'));
+    });
+
     it('quem recusou sozinho, ou nunca foi convidado, não recebe aviso', async () => {
       await minha.recusarConvite(BIA, CODIGO);
       await convites.cancelar(ANA, CODIGO, BIA);

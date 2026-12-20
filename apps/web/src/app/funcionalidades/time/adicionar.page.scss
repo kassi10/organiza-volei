@@ -77,4 +77,14 @@ vk-erro {
 
 .pe {
   margin-top: 1.5rem;
+
+  // Já está sempre à vista
+  vk-erro {
+    margin: 0 0 0.75rem;
+    scroll-margin: 0;
+
+    &:last-child {
+      margin: 0;
+    }
+  }
 }

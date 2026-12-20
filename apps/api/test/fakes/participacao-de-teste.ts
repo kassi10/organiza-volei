@@ -15,6 +15,7 @@ export function participacaoDeTeste(mudancas: Partial<Participacao> = {}): Parti
     desde: null,
     convidadoPor: null,
     convidadoEm: null,
+    convites: 0,
     ...mudancas,
   };
 }

@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import type {
   MotivoDaRecusa,
   SituacaoDaParticipacao,
@@ -29,6 +38,7 @@ export const participacoes = pgTable(
     desde: timestamp('desde', { withTimezone: true }),
     convidadoPor: uuid('convidado_por').references(() => pessoas.id),
     convidadoEm: timestamp('convidado_em', { withTimezone: true }),
+    convites: integer('convites').notNull().default(0),
   },
   (tabela) => [
     primaryKey({ columns: [tabela.partidaId, tabela.pessoaId] }),

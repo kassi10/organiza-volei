@@ -16,7 +16,7 @@ Todas são **[ESCOLHA DO CLAUDE]** e o dono do produto pode mudar.
 
 | # | Decisão | Motivo |
 |---|---|---|
-| D-105 | **Pelo nome, o organizador só encontra quem já esteve numa partida com ele. Pelo telefone completo, encontra qualquer pessoa cadastrada** | Com a busca por nome aberta, qualquer conta nova poderia listar o nome de todo mundo. Quem tem o telefone já conhece a pessoa |
+| D-105 | **Pelo nome, o organizador só encontra quem já esteve numa partida com ele, e quem pediu ou foi chamado nesta. Pelo telefone completo, encontra qualquer pessoa cadastrada** | Com a busca por nome aberta, qualquer conta nova poderia listar o nome de todo mundo. Quem tem o telefone já conhece a pessoa |
 | D-106 | **A busca mostra o nome e o último jogo junto, nunca o telefone.** Cada pessoa procura até 30 telefones por hora | O último jogo separa duas pessoas com o mesmo nome. O limite impede descobrir nomes tentando telefones em sequência |
 | D-107 | **O convite vence sozinho pelo relógio**, no prazo para fechar, ou 2 horas antes do jogo se foi feito depois. Feito nas últimas 2 horas, vale até o jogo começar | RN-27. As últimas 2 horas não estavam na regra |
 | D-108 | **Só vira fixo quem está fora da partida.** Quem tem pedido esperando é aprovado no pedido, e quem está na lista de espera continua na ordem dela | Um convite não pode furar a fila de quem pediu antes |
@@ -143,7 +143,7 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 
 ### Tarefa 7: Revisão e publicação
 
-- [ ] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
+- [x] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste. Entraram o limite de 3 convites (D-112), a busca por quem já está nesta partida (D-105) e a ação depois do login fora do endereço.
 - [ ] **Passo 2 (dono do produto):** ver os prints e aprovar.
 - [ ] **Passo 3 (dono do produto):** merge, depois de pedir e aprovar, e teste no celular com outra pessoa do grupo.
 - [ ] **Passo 4:** conferir em produção e marcar como pronta no documento 15.

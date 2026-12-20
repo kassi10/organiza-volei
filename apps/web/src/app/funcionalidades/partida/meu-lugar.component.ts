@@ -10,13 +10,14 @@ import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
 import { ApiService } from '../../nucleo/api/api.service';
 import { codigoDe, mensagemDe } from '../../nucleo/api/erro-da-api';
+import { esperaVaga } from './pode-pedir';
 
 /** O lugar de quem está vendo a partida, e o que dá para fazer com ele (documento 05, 5.2). */
 @Component({
   selector: 'vk-meu-lugar',
   imports: [BotaoComponent, ErroComponent, FocoDirective, PosicoesComponent],
   template: `
-    @if (!partida().souAdmin) {
+    @if (!partida().souAdmin || podeSair()) {
       @switch (meu().situacao) {
         @case ('pendente') {
           <h2>Aguardando aprovação</h2>
@@ -104,9 +105,7 @@ export class MeuLugarComponent {
   protected readonly temPosicao = computed(
     () => this.meu().situacao !== 'recusado' && posicoesPossiveis(this.partida()).length > 0,
   );
-  protected readonly podeSair = computed(() =>
-    ['pendente', 'espera'].includes(this.meu().situacao),
-  );
+  protected readonly podeSair = computed(() => esperaVaga(this.meu()));
 
   protected readonly nomeDasPosicoes = nomeDasPosicoes;
 

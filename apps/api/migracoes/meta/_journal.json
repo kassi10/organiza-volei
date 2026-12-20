@@ -64,6 +64,13 @@
       "when": 1797786308357,
       "tag": "0008_fixos_e_co_organizadores",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797787909747,
+      "tag": "0009_convites_por_pessoa",
+      "breakpoints": true
     }
   ]
 }

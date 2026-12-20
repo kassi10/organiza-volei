@@ -205,9 +205,18 @@ describe('Fixos e co-organizadores', () => {
       tela.chamada(PESSOAS).flush([pessoa({ lugar: 'pendente' }), CAIO]);
       await tela.pronta();
 
-      expect(texto(tela)).toContain(mensagem);
+      expect(textoDe(tela.elemento.querySelector('.pe')!)).toBe(`${mensagem} Convidar (1)`);
       expect(texto(tela)).toContain('Há 1 vaga.');
-      expect(tela.botao('Convidar (1)')).toBeDefined();
+    });
+
+    it('tocar em buscar depois da pausa não gasta outra busca de telefone (D-106)', async () => {
+      const tela = await abrirBusca(FIXOS, [BIA]);
+      await procurar(tela, '(49) 98888-0004', [DUDA]);
+      await tela.enviar();
+      tela.semChamada(PESSOAS);
+
+      await procurar(tela, '(49) 98888-0005', []);
+      await procurar(tela, '(49) 98888-0004', [DUDA]);
     });
 
     it('a falha da busca deixa tentar de novo, e não apaga as marcadas', async () => {
@@ -241,6 +250,15 @@ describe('Fixos e co-organizadores', () => {
       chamada.flush(partidaDeTeste());
       await tela.pronta();
       expect(tela.router.url).toBe(PARTIDA);
+    });
+
+    it('o erro fica no pé da tela, à vista em qualquer ponto da lista', async () => {
+      const tela = await abrirBusca(ORGANIZADORES, [BIA]);
+      expect(tela.elemento.querySelector('.pe')).toBeNull();
+      tela.elemento.querySelector<HTMLElement>('[aria-label="Adicionar Bia Lima"]')!.click();
+      tela.chamada(`${API}/organizadores`).error(new ProgressEvent('error'));
+      await tela.pronta();
+      expect(textoDe(tela.elemento.querySelector('.pe')!)).toBe('Sem conexão. Tente de novo.');
     });
   });
 
@@ -297,6 +315,22 @@ describe('Fixos e co-organizadores', () => {
       await tela.pronta();
       expect(texto(tela)).toContain('Convites pendentes (1)');
       expect(texto(tela)).not.toContain('Bia Lima');
+    });
+
+    it('sem conexão, o erro vem para a tela, longe do botão tocado', async () => {
+      const convidados = Array.from({ length: 8 }, (_, i) =>
+        naPartida({ pessoa: `p${i}`, nome: `Pessoa ${i}` }),
+      );
+      const tela = await abrirPartida({ convidados });
+      const rolou = vi.spyOn(Element.prototype, 'scrollIntoView');
+      const botao = '[aria-label="Cancelar convite de Pessoa 7"]';
+      tela.elemento.querySelector<HTMLElement>(botao)!.click();
+      tela.chamada(`${API}/convites/p7`).error(new ProgressEvent('error'));
+      await tela.pronta();
+      const erro = tela.elemento.querySelector('vk-organizacao vk-erro');
+      expect(textoDe(erro!)).toBe('Sem conexão. Tente de novo.');
+      expect(rolou.mock.contexts).toEqual([erro]);
+      rolou.mockRestore();
     });
 
     it('cancelar o convite de quem acabou de confirmar mostra o que aconteceu', async () => {

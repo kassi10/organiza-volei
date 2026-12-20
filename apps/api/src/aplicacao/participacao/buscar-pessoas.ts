@@ -1,5 +1,9 @@
 import { ErroDeRegra } from '../../dominio/comum/erro-de-regra.js';
-import { exigirQueNaoComecou } from '../../dominio/participacao/participacao.js';
+import {
+  exigirQueNaoComecou,
+  SITUACOES_DA_PARTICIPACAO,
+  type SituacaoDaParticipacao,
+} from '../../dominio/participacao/participacao.js';
 import { exigirAdmin } from '../../dominio/participacao/responder.js';
 import { ehAdmin } from '../../dominio/partida/partida.js';
 import { lerTelefone } from '../../dominio/pessoa/telefone.js';
@@ -12,6 +16,7 @@ import type { Relogio } from '../portas/relogio.js';
 
 const MAXIMO = 20;
 const NA_PARTIDA = ['confirmado', 'convidado', 'pendente', 'espera'] as const;
+type Lugar = (typeof NA_PARTIDA)[number];
 
 /** Quem pode virar fixo ou co-organizador. Nunca leva telefone nem e-mail (D-106). */
 export interface PessoaAchada {
@@ -20,7 +25,7 @@ export interface PessoaAchada {
   /** Quando jogou com quem busca pela última vez. Separa duas pessoas com o mesmo nome. */
   ultimoJogo: Date | null;
   /** O lugar dela nesta partida. */
-  lugar: (typeof NA_PARTIDA)[number] | null;
+  lugar: Lugar | null;
   admin: boolean;
   /** É quem está buscando. */
   eu: boolean;
@@ -35,8 +40,8 @@ interface Dependencias {
 }
 
 /**
- * Pelo nome, acha só quem já esteve numa partida com o admin. Pelo telefone completo, qualquer
- * pessoa cadastrada (D-105).
+ * Pelo nome, acha quem já esteve numa partida com o admin, e quem pediu ou foi chamado nesta, até
+ * quem foi recusado por engano. Pelo telefone completo, qualquer pessoa cadastrada (D-105).
  */
 export class BuscarPessoas {
   constructor(private readonly deps: Dependencias) {}
@@ -53,11 +58,11 @@ export class BuscarPessoas {
     if (telefone && !this.deps.limite.contar(admin, agora)) {
       throw new ErroDeRegra('MUITAS_BUSCAS');
     }
+    const daqui = await participacoes.nasPartidas([partida.id], SITUACOES_DA_PARTICIPACAO);
+    const situacoes = new Map(daqui.map(({ pessoaId, situacao }) => [pessoaId, situacao]));
     const nomes = telefone
       ? await pessoas.porTelefone(telefone)
-      : await pessoas.nomesDe([admin, ...companheiros.keys()]);
-    const presentes = await participacoes.nasPartidas([partida.id], NA_PARTIDA);
-    const lugares = new Map(presentes.map(({ pessoaId, situacao }) => [pessoaId, situacao]));
+      : await pessoas.nomesDe([...new Set([admin, ...companheiros.keys(), ...situacoes.keys()])]);
 
     const achadas = [...nomes]
       .filter(([, nome]) => telefone || combina(nome, busca))
@@ -65,7 +70,7 @@ export class BuscarPessoas {
         pessoaId,
         nome,
         ultimoJogo: companheiros.get(pessoaId) ?? null,
-        lugar: (lugares.get(pessoaId) ?? null) as PessoaAchada['lugar'],
+        lugar: lugarDe(situacoes.get(pessoaId)),
         admin: ehAdmin(partida, pessoaId),
         eu: pessoaId === admin,
       }));
@@ -74,6 +79,10 @@ export class BuscarPessoas {
     // Quem busca só aparece se ainda puder se adicionar (D-110).
     return [...quemBusca.filter(({ lugar }) => lugar === null), ...outras].slice(0, MAXIMO);
   }
+}
+
+function lugarDe(situacao?: SituacaoDaParticipacao): Lugar | null {
+  return NA_PARTIDA.find((lugar) => lugar === situacao) ?? null;
 }
 
 function telefoneEm(busca: string): string | null {

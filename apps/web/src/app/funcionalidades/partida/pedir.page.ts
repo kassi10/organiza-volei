@@ -14,6 +14,7 @@ import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/po
 import { VoltaParaAPartida } from '../../compartilhado/partida/volta-para-a-partida';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
+import { tirarDoEstado } from '../../nucleo/navegacao/tirar-do-estado';
 import { podePedir, QUERO_JOGAR } from './pode-pedir';
 
 /** O pedido de quem quer jogar (documento 05, seção 5.3). O login já passou quando ela abre. */
@@ -94,9 +95,11 @@ export class PedirPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly tela = inject(DestroyRef);
 
-  /** Vêm do endereço: /p/abcde23456/pedir?acao=jogar. */
+  /** Vem do endereço: /p/abcde23456/pedir. */
   readonly codigo = input.required<string>();
-  readonly acao = input<string>();
+
+  /** Só vem de quem acabou de entrar (D-31). */
+  private readonly acao = tirarDoEstado<string>('acao');
 
   protected readonly volta = new VoltaParaAPartida(this.codigo);
   protected readonly busca = new Carregamento(() => this.api.verPartida(this.codigo()));
@@ -134,7 +137,7 @@ export class PedirPage implements OnInit {
    */
   private async confirmarSozinho(partida: PartidaDaApi): Promise<void> {
     if (
-      this.acao() === QUERO_JOGAR &&
+      this.acao === QUERO_JOGAR &&
       !this.tela.destroyed &&
       partida.minha?.situacao === 'convidado' &&
       posicoesPossiveis(partida).length === 0

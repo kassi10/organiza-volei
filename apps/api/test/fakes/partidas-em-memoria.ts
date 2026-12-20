@@ -43,6 +43,7 @@ export class PartidasEmMemoria implements Partidas {
         motivo: null,
         convidadoPor: null,
         convidadoEm: null,
+        convites: 0,
       });
     }
   }
