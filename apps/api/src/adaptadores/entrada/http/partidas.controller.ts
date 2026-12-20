@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import type {
+  MeuHorario,
   MinhasPartidas as MinhasPartidasDaApi,
   PartidaCriada,
   PartidaDaApi,
@@ -8,11 +9,13 @@ import type {
 import { CriarPartida } from '../../../aplicacao/partida/criar-partida.js';
 import { ListarJogos } from '../../../aplicacao/partida/listar-jogos.js';
 import { MinhasPartidas } from '../../../aplicacao/partida/minhas-partidas.js';
+import { VerMeuHorario } from '../../../aplicacao/partida/ver-meu-horario.js';
 import { VerPartida } from '../../../aplicacao/partida/ver-partida.js';
 import type { Pessoa } from '../../../dominio/pessoa/pessoa.js';
+import { lerTextos } from './ler-corpo.js';
 import { lerFiltro } from './ler-filtro.js';
 import { lerNovaPartida } from './ler-nova-partida.js';
-import { paraPartidaDaApi, paraResumoDaApi } from './para-partida-da-api.js';
+import { paraMeuHorario, paraPartidaDaApi, paraResumoDaApi } from './para-partida-da-api.js';
 import { QuemEstaLogado, QuemEstaVendo } from './pessoa-logada.decorator.js';
 import { SessaoGuard } from './sessao.guard.js';
 import { SessaoOpcionalGuard } from './sessao-opcional.guard.js';
@@ -24,6 +27,7 @@ export class PartidasController {
     private readonly listarJogos: ListarJogos,
     private readonly verPartida: VerPartida,
     private readonly minhasPartidas: MinhasPartidas,
+    private readonly verMeuHorario: VerMeuHorario,
   ) {}
 
   @Post('partidas')
@@ -48,6 +52,18 @@ export class PartidasController {
     @Param('codigo') codigo: string,
   ): Promise<PartidaDaApi> {
     return paraPartidaDaApi(await this.verPartida.executar(codigo, pessoa?.id ?? null));
+  }
+
+  /** Para a tela de criar: ?data=2026-12-24&hora=20:00&duracaoMin=120. */
+  @Get('meu-horario')
+  @UseGuards(SessaoGuard)
+  async meuHorario(
+    @QuemEstaLogado() pessoa: Pessoa,
+    @Query() consulta: Record<string, unknown>,
+  ): Promise<MeuHorario> {
+    const { data, hora, duracaoMin } = lerTextos(consulta, 'data', 'hora', 'duracaoMin');
+    const horario = { data, hora, duracaoMin: Number(duracaoMin) };
+    return paraMeuHorario(await this.verMeuHorario.executar(pessoa.id, horario));
   }
 
   @Get('minhas-partidas')

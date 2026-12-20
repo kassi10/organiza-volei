@@ -47,7 +47,7 @@ export class MontarAviso {
 
   async executar(
     pessoaId: string,
-    { tipo, codigo }: Aviso,
+    { tipo, codigo, saiuDe = [] }: Aviso,
     agora: Date,
   ): Promise<ConteudoDoAviso | null> {
     const { partidas, participacoes } = this.deps;
@@ -60,11 +60,12 @@ export class MontarAviso {
     }
 
     const minha = await participacoes.da(partida.id, pessoaId);
-    const esperada = tipo === 'partida-confirmada' ? 'confirmado' : tipo;
+    const comVaga = tipo === 'partida-confirmada' || tipo === 'saiu-das-outras';
+    const esperada = comVaga ? 'confirmado' : tipo;
     if (minha?.situacao !== esperada) {
       return null;
     }
-    const jogo = `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
+    const jogo = jogoEHora(partida);
     const montar = (titulo: string, resto: Partial<ConteudoDoAviso>): ConteudoDoAviso => ({
       assunto: `${titulo}: ${jogo}`,
       titulo,
@@ -78,10 +79,23 @@ export class MontarAviso {
     switch (tipo) {
       case 'confirmado':
         return montar('Sua vaga está confirmada', {
-          paragrafos: partida.orientacoes
-            ? [localDa(partida), 'As orientações do jogo estão na página da partida.']
-            : [localDa(partida)],
+          paragrafos: [
+            localDa(partida),
+            ...(partida.orientacoes ? ['As orientações do jogo estão na página da partida.'] : []),
+            ...(saiuDe.length > 0
+              ? [`Por ser no mesmo horário, você saiu de: ${await this.quais(saiuDe)}.`]
+              : []),
+          ],
         });
+      case 'saiu-das-outras': {
+        const titulo = `Você saiu de ${contar(saiuDe.length, 'partida', 'partidas')}`;
+        const outras = await this.quais(saiuDe);
+        return montar(titulo, {
+          assunto: `${titulo}: ${outras}`,
+          jogo: outras,
+          paragrafos: [`Você está confirmado em ${jogo}, no mesmo horário.`],
+        });
+      }
       case 'espera':
         return montar('Você está na lista de espera', {
           paragrafos: [
@@ -108,6 +122,14 @@ export class MontarAviso {
           botao: { texto: 'Ver jogos', rota: '/jogos' },
         });
     }
+  }
+
+  /** 'Vôlei de areia, qui 24/12 às 19h; Futevôlei, qui 24/12 às 20h' */
+  private async quais(codigos: readonly string[]): Promise<string> {
+    const achadas = await Promise.all(
+      codigos.map((codigo) => this.deps.partidas.porCodigo(codigo)),
+    );
+    return achadas.flatMap((partida) => (partida ? [jogoEHora(partida)] : [])).join('; ');
   }
 
   private async dosPedidos(partida: Partida, agora: Date): Promise<ConteudoDoAviso | null> {
@@ -151,6 +173,11 @@ export class MontarAviso {
         rota: `/p/${jogo.codigo}`,
       }));
   }
+}
+
+/** 'Vôlei de quadra, qui 24/12 às 20h' */
+function jogoEHora(partida: Partida): string {
+  return `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
 }
 
 function localDa({ local }: Partida): string {

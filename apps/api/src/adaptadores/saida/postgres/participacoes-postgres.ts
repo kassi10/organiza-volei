@@ -1,6 +1,7 @@
 import { and, asc, count, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Participacoes } from '../../../aplicacao/portas/participacoes.js';
+import type { LugarEmPartida } from '../../../dominio/participacao/outras.js';
 import type {
   Participacao,
   SituacaoDaParticipacao,
@@ -57,6 +58,29 @@ export class ParticipacoesPostgres implements Participacoes {
         ),
       )
       .orderBy(asc(participacoes.pedidoEm), asc(participacoes.pessoaId));
+  }
+
+  async emAberto(pessoaIds: readonly string[], agora: Date): Promise<LugarEmPartida[]> {
+    if (pessoaIds.length === 0) {
+      return [];
+    }
+    const { id, codigo, modalidade, formato, inicio, duracaoMin, prazoParaFechar } = partidas;
+    return this.banco
+      .atual()
+      .select({
+        partida: { id, codigo, modalidade, formato, inicio, duracaoMin, prazoParaFechar },
+        minha: participacoes,
+      })
+      .from(participacoes)
+      .innerJoin(partidas, eq(partidas.id, participacoes.partidaId))
+      .where(
+        and(
+          inArray(participacoes.pessoaId, [...pessoaIds]),
+          inArray(participacoes.situacao, ['confirmado', 'pendente', 'espera', 'convidado']),
+          gt(FIM_DA_PARTIDA, agora),
+        ),
+      )
+      .orderBy(asc(inicio), asc(id), asc(participacoes.pessoaId));
   }
 
   async salvar(novas: readonly Participacao[]): Promise<void> {

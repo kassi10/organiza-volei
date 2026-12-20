@@ -1,3 +1,4 @@
+import { sairPorOutra } from '../../dominio/participacao/outras.js';
 import type { MotivoDaRecusa, Participacao } from '../../dominio/participacao/participacao.js';
 import { aprovar, exigirAdmin, recusar } from '../../dominio/participacao/responder.js';
 import type { Partida } from '../../dominio/partida/partida.js';
@@ -12,6 +13,7 @@ import type { Pessoas } from '../portas/pessoas.js';
 import type { Relogio } from '../portas/relogio.js';
 import type { Transacao } from '../portas/transacao.js';
 import { quemEspera } from './quem-espera.js';
+import { outrasNoHorario, tirarDasOutras } from './tirar-das-outras.js';
 
 interface Dependencias {
   relogio: Relogio;
@@ -20,6 +22,14 @@ interface Dependencias {
   participacoes: Participacoes;
   pessoas: Pessoas;
   avisos: Avisos;
+}
+
+/** O que uma resposta muda. */
+interface Mudancas {
+  /** Só quem mudou. */
+  mudaram: Participacao[];
+  /** Os códigos de onde cada confirmado saiu (RN-37). */
+  saiuDe?: ReadonlyMap<string, string[]>;
 }
 
 /** O que o admin vê para decidir. O telefone só aparece aqui (RN-04). */
@@ -63,9 +73,27 @@ export class PedidosDaPartida {
   }
 
   aprovar(admin: string, codigo: string, pessoaIds: readonly string[]): Promise<PedidosVistos> {
-    return this.responder(admin, codigo, pessoaIds, (partida, escolhidas, agora) =>
-      aprovar(partida, escolhidas, admin, agora),
-    );
+    const { participacoes } = this.deps;
+    return this.responder(admin, codigo, pessoaIds, async (partida, escolhidas, agora) => {
+      const pediram = escolhidas.filter(({ situacao }) => situacao === 'pendente');
+      const ids = pediram.map(({ pessoaId }) => pessoaId);
+      const horarios = await outrasNoHorario(participacoes, partida, ids, agora);
+      const jaJoga = ({ pessoaId }: Participacao) => horarios.get(pessoaId)!.joga !== null;
+
+      const respondidas = aprovar(
+        partida,
+        pediram.filter((pedido) => !jaJoga(pedido)),
+        admin,
+        agora,
+      );
+      const saiuDe = new Map<string, string[]>();
+      for (const { pessoaId, situacao } of respondidas) {
+        if (situacao === 'confirmado') {
+          saiuDe.set(pessoaId, await tirarDasOutras(participacoes, horarios.get(pessoaId)!));
+        }
+      }
+      return { mudaram: [...respondidas, ...pediram.filter(jaJoga).map(sairPorOutra)], saiuDe };
+    });
   }
 
   recusar(
@@ -74,24 +102,29 @@ export class PedidosDaPartida {
     pessoaId: string,
     motivo: MotivoDaRecusa | null,
   ): Promise<PedidosVistos> {
-    return this.responder(admin, codigo, [pessoaId], (partida, escolhidas, agora) =>
-      escolhidas
+    return this.responder(admin, codigo, [pessoaId], (partida, escolhidas, agora) => ({
+      mudaram: escolhidas
         .map((escolhida) => recusar(partida, escolhida, motivo, admin, agora))
         .filter((recusada) => !escolhidas.includes(recusada)),
-    );
+    }));
   }
 
-  /** A regra devolve só quem mudou. */
   private async responder(
     admin: string,
     codigo: string,
     pessoaIds: readonly string[],
-    regra: (partida: Partida, escolhidas: Participacao[], agora: Date) => Participacao[],
+    regra: (
+      partida: Partida,
+      escolhidas: Participacao[],
+      agora: Date,
+    ) => Mudancas | Promise<Mudancas>,
   ): Promise<PedidosVistos> {
-    const { relogio, transacao, partidas, participacoes } = this.deps;
+    const { relogio, transacao, partidas, participacoes, pessoas } = this.deps;
     const agora = relogio.agora();
 
     const { partida, respostas } = await transacao.executar(async () => {
+      // Sempre nesta ordem, primeiro as pessoas e depois a partida (documento 14, seção 5.8).
+      await pessoas.travar(pessoaIds);
       const travada = await acharPartida(codigo, (valido) => partidas.travar(valido));
       exigirAdmin(travada, admin);
       const todas = await participacoes.nasPartidas(
@@ -99,10 +132,10 @@ export class PedidosDaPartida {
         ['pendente', 'confirmado', 'espera', 'recusado', 'cancelado'],
       );
       const escolhidas = todas.filter(({ pessoaId }) => pessoaIds.includes(pessoaId));
-      const mudaram = regra(travada, escolhidas, agora);
+      const { mudaram, saiuDe } = await regra(travada, escolhidas, agora);
       await participacoes.salvar(mudaram);
       const atual = await acharPartida(codigo, (valido) => partidas.porCodigo(valido));
-      await this.avisar(travada, atual, mudaram, admin, agora);
+      await this.avisar(travada, atual, { mudaram, saiuDe }, admin, agora);
 
       const depois = new Map(mudaram.map((uma) => [uma.pessoaId, uma]));
       return {
@@ -119,7 +152,7 @@ export class PedidosDaPartida {
   private async avisar(
     antes: Partida,
     depois: Partida,
-    mudaram: readonly Participacao[],
+    { mudaram, saiuDe }: Mudancas,
     admin: string,
     agora: Date,
   ): Promise<void> {
@@ -127,7 +160,8 @@ export class PedidosDaPartida {
     const { codigo } = depois;
     for (const { pessoaId, situacao } of mudaram) {
       if (situacao === 'confirmado' || situacao === 'espera' || situacao === 'recusado') {
-        await avisos.avisar([pessoaId], { tipo: situacao, codigo }, agora);
+        const aviso = { tipo: situacao, codigo, saiuDe: saiuDe?.get(pessoaId) };
+        await avisos.avisar([pessoaId], aviso, agora);
       }
     }
     await avisarSeFechou(avisos, antes, depois, admin, agora);

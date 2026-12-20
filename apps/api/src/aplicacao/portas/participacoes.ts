@@ -1,3 +1,4 @@
+import type { LugarEmPartida } from '../../dominio/participacao/outras.js';
 import type {
   Participacao,
   SituacaoDaParticipacao,
@@ -12,7 +13,12 @@ export interface Participacoes {
     partidaIds: readonly string[],
     situacoes: readonly SituacaoDaParticipacao[],
   ): Promise<Participacao[]>;
-  /** Cria ou muda. Quem muda trava a partida antes (Partidas.travar). */
+  /**
+   * Onde cada pessoa está confirmada, espera resposta ou vaga, ou foi convidada, nas partidas que
+   * ainda não terminaram. Da mais perto para a mais longe.
+   */
+  emAberto(pessoaIds: readonly string[], agora: Date): Promise<LugarEmPartida[]>;
+  /** Cria ou muda. Quem muda trava antes a pessoa e a partida (Pessoas.travar e Partidas.travar). */
   salvar(participacoes: readonly Participacao[]): Promise<void>;
   /** A partida de cada pedido que a pessoa fez depois deste instante, até os cancelados. */
   pedidosFeitos(pessoaId: string, desde: Date): Promise<string[]>;

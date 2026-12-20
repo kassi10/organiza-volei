@@ -22,7 +22,7 @@ Todas são **[ESCOLHA DO CLAUDE]** e o dono do produto pode mudar.
 | D-116 | **O aviso da saída vai num envio só:** junto com o da vaga, quando o pedido é aprovado, ou sozinho, quando a própria pessoa confirma ou cria | Os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
 | D-117 | **Para o organizador, o pedido de quem foi confirmado em outro jogo aparece só como cancelado** | O motivo diria onde a pessoa vai jogar |
 
-**Fica para depois:** aceitar a oferta de vaga, que é o terceiro jeito de ficar confirmado, e oferecer à lista de espera a vaga de um convite que acabou assim (7); desistir da partida em que está confirmada (9); mudar o horário de uma partida que já tem gente (11).
+**Fica para depois:** aceitar a oferta de vaga, que é mais um jeito de ficar confirmado, e oferecer à lista de espera a vaga de um convite que acabou assim (7); desistir da partida em que está confirmada (9); mudar o horário de uma partida que já tem gente (11).
 
 ## Restrições globais
 
@@ -55,8 +55,8 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 - `sairPorOutra(minha: Participacao): Participacao`: pedido e lista de espera viram `cancelado`, e convite vira `convite-recusado`.
 - Erro `JA_JOGA_NO_HORARIO`: "Você já está confirmado em outra partida nesse horário."
 
-- [ ] **Passo 1: testes:** sobrepõe por um minuto, uma dentro da outra, coladas (não), a que atravessa a meia-noite, dias diferentes (não); a própria partida não conta; pedido em jogo que já começou e convite vencido não entram em `sai`.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
+- [x] **Passo 1: testes:** sobrepõe por um minuto, uma dentro da outra, coladas (não), a que atravessa a meia-noite, dias diferentes (não); a própria partida não conta; pedido em jogo que já começou e convite vencido não entram em `sai`.
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
 
 ### Tarefa 2: Banco, casos de uso e avisos
 
@@ -65,28 +65,28 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 **Produz:**
 - `Pessoas.travar(ids: readonly string[]): Promise<void>`, sempre na ordem do id.
 - `Participacoes.emAberto(pessoaIds, agora): Promise<LugarEmPartida[]>`: confirmado, pendente, espera ou convidado em partidas que ainda não terminaram, da mais perto para a mais longe.
-- `tirarDasOutras(participacoes, partida, pessoaIds, agora): Promise<Map<string, string[]>>`: os códigos de onde cada pessoa saiu.
+- `outrasNoHorario(participacoes, partida, pessoaIds, agora): Promise<Map<string, NoHorario>>`, uma consulta para todas as pessoas, e `tirarDasOutras(participacoes, horario): Promise<string[]>`: os códigos de onde a pessoa saiu.
 - Pedir, confirmar como fixo e criar jogando recusam com `JA_JOGA_NO_HORARIO`. Aprovar quem já joga em outra cancela o pedido.
 - Convidar, cancelar convite, vencer convite, aprovar e recusar também travam a pessoa.
 - `Aviso` ganha `saiuDe?: string[]`, e o tipo novo `saiu-das-outras`.
 - `PartidaVista.outroJogo: LugarEmPartida | null` e `vaiSairDe: LugarEmPartida[]`, só para quem pode entrar: quem está fora, ou foi convidado.
 - `VerMeuHorario.executar(pessoaId, { data, hora, duracaoMin })`.
 
-- [ ] **Passo 1: testes de caso de uso:** os três jeitos de confirmar tiram das outras e avisam uma vez; ir para a lista de espera não tira de nenhuma; criar sem jogar não tira de nenhuma; mudar a posição não tira de nenhuma.
-- [ ] **Passo 2: testes de integração:** os três pontos de atenção do começo, cada um repetido; o mesmo caso de `emAberto` nos dois repositórios.
-- [ ] **Passo 3:** ver falhar. **Passo 4:** implementar. **Passo 5:** ver passar.
+- [x] **Passo 1: testes de caso de uso:** os três jeitos de confirmar tiram das outras e avisam uma vez; ir para a lista de espera não tira de nenhuma; criar sem jogar não tira de nenhuma; mudar a posição não tira de nenhuma.
+- [x] **Passo 2: testes de integração:** os três pontos de atenção do começo, cada um repetido; o mesmo caso de `emAberto` nos dois repositórios.
+- [x] **Passo 3:** ver falhar. **Passo 4:** implementar. **Passo 5:** ver passar.
 
 ### Tarefa 3: Rotas
 
-**Arquivos:** criar `horario.controller.ts`; modificar `para-partida-da-api.ts`, `packages/contratos/src/partida.ts`.
+**Arquivos:** modificar `partidas.controller.ts`, `para-partida-da-api.ts`, `packages/contratos/src/partida.ts`.
 
 **Produz:**
 - `OutroJogo { codigo, modalidade, formato, inicio, duracaoMin, situacao }`; `PartidaDaApi` ganha `outroJogo: OutroJogo | null` e `vaiSairDe: OutroJogo[]`.
 - `GET /meu-horario?data=&hora=&duracaoMin=` → `MeuHorario { outroJogo, vaiSairDe }`, para o passo 3 da criação.
 
-- [ ] **Passo 1: testes e2e:** pedir, confirmar e criar com outro jogo no horário; a resposta para o organizador não fala do outro jogo; sem login, 401.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
-- [ ] **Passo 5: commit** `Uma partida por horário: regras, banco e rotas`
+- [x] **Passo 1: testes e2e:** pedir, confirmar e criar com outro jogo no horário; a resposta para o organizador não fala do outro jogo; sem login, 401.
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
+- [x] **Passo 5: commit** `Uma partida por horário: regras, banco e rotas`
 
 ### Tarefa 4: Site
 

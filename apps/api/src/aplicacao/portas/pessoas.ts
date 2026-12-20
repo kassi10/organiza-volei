@@ -13,8 +13,11 @@ export interface Pessoas {
   porTelefone(telefone: string): Promise<Map<string, string>>;
   /** Só para os admins das partidas em que a pessoa está ou pediu para entrar (RN-04). */
   contatosDe(ids: readonly string[]): Promise<Map<string, Contato>>;
-  /** Até o fim da transação, as ações desta pessoa acontecem uma de cada vez. */
-  travar(id: string): Promise<void>;
+  /**
+   * Até o fim da transação, as ações destas pessoas acontecem uma de cada vez. Quem muda o lugar de
+   * alguém numa partida trava antes a pessoa, e só depois a partida (documento 14, seção 5.8).
+   */
+  travar(ids: readonly string[]): Promise<void>;
   /** Devolve null quando o e-mail ou a conta Google já são de alguém. */
   criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null>;
   ligarGoogle(id: string, sub: string): Promise<void>;

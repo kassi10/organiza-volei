@@ -30,7 +30,7 @@ export class ConvitesDaPartida {
   /** O convite não manda aviso: o admin compartilha o link no grupo (RN-26). */
   convidar(admin: string, codigo: string, pessoaIds: readonly string[]): Promise<PartidaVista> {
     const { agenda, participacoes, pessoas } = this.deps;
-    return this.mudar(admin, codigo, async (partida, agora) => {
+    return this.mudar(admin, codigo, pessoaIds, async (partida, agora) => {
       const existem = [...(await pessoas.nomesDe(pessoaIds)).keys()];
       const atuais = await this.atuais(partida, existem);
       const novas = convidar(partida, atuais, existem, admin, agora);
@@ -48,7 +48,7 @@ export class ConvitesDaPartida {
 
   cancelar(admin: string, codigo: string, pessoaId: string): Promise<PartidaVista> {
     const { avisos, participacoes } = this.deps;
-    return this.mudar(admin, codigo, async (partida, agora) => {
+    return this.mudar(admin, codigo, [pessoaId], async (partida, agora) => {
       exigirAdmin(partida, admin);
       const atual = await participacoes.da(partida.id, pessoaId);
       const nova = atual && cancelarConvite(partida, atual, admin, agora);
@@ -83,11 +83,14 @@ export class ConvitesDaPartida {
   private async mudar(
     admin: string,
     codigo: string,
+    pessoaIds: readonly string[],
     acao: (partida: Partida, agora: Date) => Promise<void>,
   ): Promise<PartidaVista> {
-    const { relogio, transacao, partidas } = this.deps;
+    const { relogio, transacao, partidas, pessoas } = this.deps;
     const agora = relogio.agora();
     const partida = await transacao.executar(async () => {
+      // Sempre nesta ordem, primeiro as pessoas e depois a partida (documento 14, seção 5.8).
+      await pessoas.travar(pessoaIds);
       await acao(await acharPartida(codigo, (valido) => partidas.travar(valido)), agora);
       return acharPartida(codigo, (valido) => partidas.porCodigo(valido));
     });

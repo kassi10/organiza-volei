@@ -32,6 +32,7 @@ const MENSAGENS = {
   MUITAS_PARTIDAS: 'Você já criou muitas partidas hoje. Tente de novo amanhã.',
   PARTIDA_NAO_ENCONTRADA: 'Não achamos essa partida. Confira o link.',
   PARTIDA_JA_COMECOU: 'Este jogo já começou.',
+  JA_JOGA_NO_HORARIO: 'Você já está confirmado em outra partida nesse horário.',
   NAO_PODE_PEDIR_DE_NOVO: 'Você não pode pedir de novo nesta partida.',
   VOCE_ORGANIZA: 'Você organiza esta partida.',
   PEDIDO_JA_RESPONDIDO: 'Seu pedido já foi respondido.',

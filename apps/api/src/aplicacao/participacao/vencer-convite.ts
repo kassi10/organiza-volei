@@ -3,6 +3,7 @@ import type { Agenda } from '../portas/agenda.js';
 import type { ExecutorDeTarefa } from '../portas/executor-de-tarefa.js';
 import type { Participacoes } from '../portas/participacoes.js';
 import type { Partidas } from '../portas/partidas.js';
+import type { Pessoas } from '../portas/pessoas.js';
 
 export const VENCER_CONVITE = 'vencer-convite';
 
@@ -10,6 +11,7 @@ interface Dependencias {
   agenda: Agenda;
   partidas: Partidas;
   participacoes: Participacoes;
+  pessoas: Pessoas;
 }
 
 /** Libera a vaga do fixo que não respondeu até o limite (RN-27). */
@@ -19,9 +21,11 @@ export class VencerConvite implements ExecutorDeTarefa {
   constructor(private readonly deps: Dependencias) {}
 
   async executar(dados: Record<string, unknown>, agora: Date): Promise<void> {
-    const { agenda, partidas, participacoes } = this.deps;
+    const { agenda, partidas, participacoes, pessoas } = this.deps;
+    const pessoaId = String(dados.pessoaId);
+    await pessoas.travar([pessoaId]);
     const partida = await partidas.travar(String(dados.codigo));
-    const atual = partida && (await participacoes.da(partida.id, String(dados.pessoaId)));
+    const atual = partida && (await participacoes.da(partida.id, pessoaId));
     if (!partida || atual?.situacao !== 'convidado') {
       return;
     }

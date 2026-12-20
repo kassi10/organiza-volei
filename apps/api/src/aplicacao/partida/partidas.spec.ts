@@ -1,3 +1,5 @@
+import { AgendaFalsa } from '../../../test/fakes/agenda-falsa.js';
+import { InscricoesEmMemoria } from '../../../test/fakes/inscricoes-em-memoria.js';
 import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { dadosDaPartida, partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
@@ -9,6 +11,7 @@ import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import { SegredosDoNode } from '../../adaptadores/saida/segredos/segredos-do-node.js';
 import type { DadosDaPartida } from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
+import { Avisos } from '../avisos/avisos.js';
 import { CriarPartida } from './criar-partida.js';
 import { ListarJogos } from './listar-jogos.js';
 import { MinhasPartidas } from './minhas-partidas.js';
@@ -37,7 +40,12 @@ describe('Partidas', () => {
     const transacao = new TransacaoFalsa();
     const participacoes = new ParticipacoesEmMemoria(partidas);
     const deps = { relogio, partidas, participacoes, pessoas };
-    criar = new CriarPartida({ ...deps, transacao, segredos });
+    const avisos = new Avisos({
+      agenda: new AgendaFalsa(),
+      inscricoes: new InscricoesEmMemoria(),
+      comNotificacao: false,
+    });
+    criar = new CriarPartida({ ...deps, transacao, segredos, avisos });
     ver = new VerPartida(deps);
     minhas = new MinhasPartidas(deps);
   });
@@ -47,7 +55,7 @@ describe('Partidas', () => {
   describe('CriarPartida', () => {
     it('guarda a partida e mostra a quem criou, com um código novo para o link (RN-14)', async () => {
       const criada = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
-      const outra = await criar.executar(ANA, dadosDaPartida(), 'chave-2');
+      const outra = await criar.executar(ANA, dadosDaPartida({ data: '2026-12-25' }), 'chave-2');
 
       expect(criada).toMatchObject({
         souAdmin: true,
@@ -100,18 +108,19 @@ describe('Partidas', () => {
     });
 
     it('RN-121: 20 partidas em 24 horas, e repetir uma já criada não conta', async () => {
+      const semJogar = dadosDaPartida({ organizadorJoga: false, posicoes: [] });
       for (let i = 1; i <= 20; i++) {
-        await criar.executar(ANA, dadosDaPartida(), `chave-${i}`);
+        await criar.executar(ANA, semJogar, `chave-${i}`);
       }
 
-      await expect(criar.executar(ANA, dadosDaPartida(), 'chave-21')).rejects.toEqual(
+      await expect(criar.executar(ANA, semJogar, 'chave-21')).rejects.toEqual(
         erro('MUITAS_PARTIDAS'),
       );
-      await expect(criar.executar(ANA, dadosDaPartida(), 'chave-20')).resolves.toBeDefined();
-      await expect(criar.executar(BIA, dadosDaPartida(), 'chave-21')).resolves.toBeDefined();
+      await expect(criar.executar(ANA, semJogar, 'chave-20')).resolves.toBeDefined();
+      await expect(criar.executar(BIA, semJogar, 'chave-21')).resolves.toBeDefined();
 
       relogio.avancarMinutos(24 * 60);
-      await expect(criar.executar(ANA, dadosDaPartida(), 'chave-21')).resolves.toBeDefined();
+      await expect(criar.executar(ANA, semJogar, 'chave-21')).resolves.toBeDefined();
     });
   });
 
