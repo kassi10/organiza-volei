@@ -50,6 +50,13 @@
       "when": 1797715395248,
       "tag": "0006_inscricoes_de_aviso",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797785288927,
+      "tag": "0007_pedidos_feitos",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { Location } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
 import type { PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
 import { partidaDeTeste } from '../../testes/partida-de-teste';
@@ -53,6 +55,25 @@ describe('Pedir para participar', () => {
     expect(tela.router.url).toBe(PARTIDA);
   });
 
+  it('voltar durante o envio não tira a pessoa da partida quando a resposta chega', async () => {
+    const tela = await abrir('/termos');
+    await tela.router.navigateByUrl(PARTIDA);
+    await tela.pronta();
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    const jogo = partidaDeTeste({ ...DE_FORA, jeitoDeJogar: 'rodizio' });
+    tela.chamadas('/partidas/abcde23456').at(-1)!.flush(jogo);
+    await tela.pronta();
+    await tela.enviar();
+    TestBed.inject(Location).back();
+    await tela.pronta();
+    expect(tela.router.url).toBe(PARTIDA);
+
+    tela.chamada('/partidas/abcde23456/pedido').flush(jogo);
+    await tela.pronta();
+    expect(tela.router.url).toBe(PARTIDA);
+  });
+
   it('sem marcar a posição, o erro aparece nela, e nada é enviado (RN-108)', async () => {
     const tela = await abrirPedido();
     await tela.enviar();
@@ -91,7 +112,7 @@ describe('Pedir para participar', () => {
     await tela.recusar(
       '/partidas/abcde23456/pedido',
       'MUITOS_PEDIDOS',
-      'Você já pediu para entrar em muitas partidas hoje. Tente de novo amanhã.',
+      'Você já fez muitos pedidos hoje. Tente de novo amanhã.',
       429,
     );
 

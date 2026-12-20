@@ -220,7 +220,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-63 [DEFINIDO]** Os avisos de novos pedidos para os admins chegam **agrupados**, por exemplo: "5 novos pedidos".
   - **[DEFINIDO]** O primeiro pedido gera um aviso na hora. Os pedidos seguintes da mesma partida, nos próximos 15 minutos, chegam juntos num único aviso com o total de pendentes.
 - **RN-66 [DEFINIDO]** O pedido pode levar uma **mensagem curta e opcional** para os admins. Ela ajuda a aprovar quem o organizador não conhece, já que o nível do jogador ficou fora do MVP.
-- **RN-122 [DEFINIDO]** A mensagem do pedido tem até **200 letras**, e cada pessoa pede para participar de no máximo **20 partidas em 24 horas** (D-102).
+- **RN-122 [DEFINIDO]** A mensagem do pedido tem até **200 letras**, e cada pessoa faz no máximo **20 pedidos em 24 horas**, sendo **até 3 na mesma partida**. Os cancelados também contam (D-102).
 - **RN-67 [DEFINIDO]** Cada vaga é de uma pessoa com conta própria. Não existe "+1": quem quer levar alguém manda o link, e a pessoa pede para participar (P-08).
 - **RN-68 [DEFINIDO]** Quem foi **removido** por um admin segue a mesma regra de quem foi recusado: não pode pedir de novo na mesma partida (RN-33).
 - **RN-69 [DEFINIDO]** Antes de recusar, o app pede **confirmação**, porque a recusa não tem volta (RN-33). Na mesma tela, o admin escolhe o que a pessoa recebe:

@@ -14,6 +14,7 @@ import type { Transacao } from '../portas/transacao.js';
 
 // RN-122
 const LIMITE = 20;
+const LIMITE_POR_PARTIDA = 3;
 const JANELA_MS = 24 * 60 * 60_000;
 
 interface Dependencias {
@@ -33,7 +34,7 @@ export class MinhaParticipacao {
     return this.mudar(pessoaId, codigo, async (partida, atual, agora) => {
       const pedido = pedir(partida, atual, pessoaId, dados, agora);
       if (pedido !== atual) {
-        await this.conferirLimite(pessoaId, agora);
+        await this.contarPedido(pessoaId, partida.id, agora);
         await this.deps.avisosDosPedidos.aoPedir(partida, agora);
       }
       return pedido;
@@ -84,10 +85,17 @@ export class MinhaParticipacao {
     return vista;
   }
 
-  private async conferirLimite(pessoaId: string, agora: Date): Promise<void> {
-    const desde = new Date(agora.getTime() - JANELA_MS);
-    if ((await this.deps.participacoes.quantasPediu(pessoaId, desde)) >= LIMITE) {
+  /** Cada pedido pode mandar um e-mail a quem organiza, por isso os cancelados também contam. */
+  private async contarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void> {
+    const { participacoes } = this.deps;
+    const feitos = await participacoes.pedidosFeitos(
+      pessoaId,
+      new Date(agora.getTime() - JANELA_MS),
+    );
+    const nesta = feitos.filter((id) => id === partidaId);
+    if (feitos.length >= LIMITE || nesta.length >= LIMITE_POR_PARTIDA) {
       throw new ErroDeRegra('MUITOS_PEDIDOS');
     }
+    await participacoes.registrarPedido(pessoaId, partidaId, agora);
   }
 }

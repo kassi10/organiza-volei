@@ -78,7 +78,9 @@ export class MontarAviso {
     switch (tipo) {
       case 'confirmado':
         return montar('Sua vaga está confirmada', {
-          paragrafos: [localDa(partida), 'As orientações do jogo estão na página da partida.'],
+          paragrafos: partida.orientacoes
+            ? [localDa(partida), 'As orientações do jogo estão na página da partida.']
+            : [localDa(partida)],
         });
       case 'espera':
         return montar('Você está na lista de espera', {

@@ -100,6 +100,33 @@ describe('MinhaParticipacao', () => {
     expect((await minha.pedir(BIA, 'partidau22', PEDIDO)).minha?.situacao).toBe('pendente');
   });
 
+  it('cancelar e pedir de novo conta: são até 3 por partida em 24 horas (RN-122)', async () => {
+    await partidas.criar(partidaDeTeste({ id: 'outra', codigo: 'outra22222' }), 'outra');
+    for (let i = 1; i <= 3; i++) {
+      await minha.pedir(BIA, CODIGO, PEDIDO);
+      await minha.sair(BIA, CODIGO);
+    }
+
+    await expect(minha.pedir(BIA, CODIGO, PEDIDO)).rejects.toThrow(erro('MUITOS_PEDIDOS'));
+    expect((await minha.pedir(CAIO, CODIGO, PEDIDO)).minha?.situacao).toBe('pendente');
+    expect((await minha.pedir(BIA, 'outra22222', PEDIDO)).minha?.situacao).toBe('pendente');
+
+    relogio.definir('2026-12-20T12:00:00Z');
+    expect((await minha.pedir(BIA, CODIGO, PEDIDO)).minha?.situacao).toBe('pendente');
+  });
+
+  it('os repetidos entram na conta dos 20 (RN-122)', async () => {
+    for (let i = 1; i <= 10; i++) {
+      const codigo = `partida${String.fromCharCode(96 + i)}22`;
+      await partidas.criar(partidaDeTeste({ id: `outra-${i}`, codigo }), `outra-${i}`);
+      await minha.pedir(BIA, codigo, PEDIDO);
+      await minha.sair(BIA, codigo);
+      await minha.pedir(BIA, codigo, PEDIDO);
+    }
+
+    await expect(minha.pedir(BIA, CODIGO, PEDIDO)).rejects.toThrow(erro('MUITOS_PEDIDOS'));
+  });
+
   it('cancelar tira o pedido, e dá para pedir de novo (RN-32)', async () => {
     await minha.pedir(BIA, CODIGO, PEDIDO);
     expect((await minha.sair(BIA, CODIGO)).minha).toBeNull();

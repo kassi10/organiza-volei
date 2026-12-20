@@ -30,8 +30,13 @@ export class LembrarDosPedidos implements ExecutorDeTarefa {
     const esperando = await quemEspera(participacoes, partida, agora);
     const pedidos = esperando.flatMap(({ pedidoEm }) => pedidoEm ?? []);
     const venceEm = proximoLembrete(pedidos, lembradosEm, partida.inicio);
-    if (!venceEm || venceEm > agora) {
-      return; // Já responderam, ou outro lembrete falou deste. Os outros pedidos têm a tarefa deles.
+    if (!venceEm || lembradosEm?.getTime() === agora.getTime()) {
+      return; // Já responderam, ou o lembrete saiu nesta mesma passada do relógio.
+    }
+    if (venceEm > agora) {
+      // Esta tarefa era de um pedido já respondido, e pode ser a única que sobrou para os outros.
+      await avisosDosPedidos.agendarLembrete(partida, pedidos, lembradosEm);
+      return;
     }
     await avisos.avisar(adminsDa(partida), { tipo: 'pedidos', codigo: partida.codigo }, agora);
     await partidas.marcarAvisosDosPedidos(partida.id, { lembradosEm: agora });

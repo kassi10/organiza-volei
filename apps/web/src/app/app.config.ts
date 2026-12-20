@@ -7,6 +7,7 @@ import {
   LOCALE_ID,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
+  provideEnvironmentInitializer,
   isDevMode,
 } from '@angular/core';
 import {
@@ -18,6 +19,7 @@ import {
 } from '@angular/router';
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
+import { CaminhoService } from './nucleo/navegacao/caminho.service';
 import { SessaoService } from './nucleo/sessao/sessao.service';
 import { tokenInterceptor } from './nucleo/sessao/token.interceptor';
 
@@ -33,6 +35,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
+    provideEnvironmentInitializer(() => void inject(CaminhoService)),
     provideHttpClient(withInterceptors([tokenInterceptor])),
     provideAppInitializer(() => {
       // Sem esperar: o app abre na hora, e sem internet a pessoa continua logada.

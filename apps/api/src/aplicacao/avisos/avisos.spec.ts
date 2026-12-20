@@ -199,9 +199,60 @@ describe('Avisos', () => {
       await passarAte('2026-12-20T01:00:00Z');
       expect(recebidos()).toEqual([['ana', `1 pedido esperando resposta em ${JOGO}`]]);
     });
+
+    it('respondido o mais urgente, os outros continuam com lembrete', async () => {
+      const codigo = 'segunda222';
+      await criar({ id: 'segunda', codigo, inicio: new Date('2026-12-21T23:00:00Z') });
+      relogio.definir('2026-12-19T11:20:00Z');
+      await minha.pedir(BIA, codigo, PEDIDO);
+      await passarAte('2026-12-19T22:10:00Z');
+      await minha.pedir(CAIO, codigo, PEDIDO);
+      await passarAte('2026-12-19T23:20:00Z'); // O lembrete fala dos dois.
+      await passarAte('2026-12-20T02:40:00Z');
+      await pedidos.recusar(ANA, codigo, CAIO, null);
+      await passarAte();
+      envio.enviados.length = 0;
+
+      for (let hora = Date.parse('2026-12-20T02:50:00Z'); ; hora += 10 * 60_000) {
+        const iso = new Date(hora).toISOString();
+        await passarAte(iso);
+        if (envio.enviados.length > 0 || iso >= '2026-12-21T23:00') {
+          break;
+        }
+      }
+      expect(recebidos().map(([quem]) => quem)).toEqual(['ana']);
+      expect(relogio.agora()).toEqual(new Date('2026-12-20T23:20:00Z'));
+    });
+
+    it('os lembretes não se multiplicam', async () => {
+      await minha.pedir(BIA, CODIGO, PEDIDO);
+      relogio.definir('2026-12-19T13:00:00Z');
+      await minha.pedir(CAIO, CODIGO, PEDIDO);
+      for (const dia of ['20', '21', '22']) {
+        for (const hora of ['00', '01', '12']) {
+          await passarAte(`2026-12-${dia}T${hora}:00:00Z`);
+        }
+      }
+      expect(lembretes()).toHaveLength(3);
+      expect(agenda.tarefas).toHaveLength(1);
+    });
   });
 
   describe('a resposta', () => {
+    it.each([
+      ['Levar água', true],
+      [null, false],
+    ])('só fala nas orientações quando elas existem (%s)', async (orientacoes, fala) => {
+      await criar({ id: 'outra', codigo: 'outra22222', orientacoes });
+      await minha.pedir(BIA, 'outra22222', PEDIDO);
+      agenda.tarefas = [];
+      await pedidos.aprovar(ANA, 'outra22222', [BIA]);
+      await passarAte();
+
+      expect(envio.enviados).toHaveLength(1);
+      expect(envio.enviados[0].texto.includes('As orientações do jogo')).toBe(fala);
+    });
+
     it('cada um recebe a sua, e quem já estava sabe que o jogo fechou (RN-18 e RN-30)', async () => {
       await participacoes.salvar([
         participacaoDeTeste({ pessoaId: BIA, situacao: 'confirmado', desde: relogio.agora() }),

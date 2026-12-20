@@ -500,4 +500,31 @@ describe('Página da partida', () => {
     const voltar = tela.elemento.querySelector<HTMLAnchorElement>('a[aria-label=Voltar]')!;
     expect(voltar.getAttribute('href')).toBe('/jogos');
   });
+
+  it('de quem veio do app, a seta volta para a tela anterior', async () => {
+    const tela = await abrir('/termos');
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/termos');
+  });
+
+  it('depois de pedir, a seta de quem veio do WhatsApp ainda leva a Jogos', async () => {
+    const deFora = { souAdmin: false, souConfirmado: false, minha: null, jeitoDeJogar: 'rodizio' };
+    const tela = await abrirPartida(deFora as Partial<PartidaDaApi>);
+    tela.botao('Pedir para participar').click();
+    await tela.pronta();
+    tela.chamada('/partidas/abcde23456').flush(partidaDeTeste(deFora as Partial<PartidaDaApi>));
+    await tela.pronta();
+    await tela.enviar();
+    tela.chamada('/partidas/abcde23456/pedido').flush(partidaDeTeste());
+    await tela.pronta();
+    expect(tela.router.url).toBe(ROTA);
+
+    expect(tela.seta().getAttribute('href')).toBe('/jogos');
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/jogos');
+  });
 });

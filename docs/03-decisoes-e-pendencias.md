@@ -107,7 +107,7 @@
 | D-99 | **[ESCOLHA DO CLAUDE]** **Os avisos saem pelo relógio, em até 1 minuto** | O relógio já roda a cada minuto, tenta de novo quando falha e não perde aviso se o servidor reiniciar. Enviar na hora seria um segundo caminho para o mesmo trabalho |
 | D-100 | **[ESCOLHA DO CLAUDE]** **No máximo 100 e-mails de aviso em 24 horas.** Acima disso, o e-mail tenta de novo a cada hora, até o jogo começar. A notificação sai sempre | O Brevo dá 300 por dia, e o login pode usar 200. Um dia cheio de avisos não pode impedir ninguém de entrar |
 | D-101 | **[ESCOLHA DO CLAUDE]** **Até a funcionalidade 12, o histórico mostra só os jogos cumpridos**: os que terminaram com o mínimo de confirmados | Ninguém consegue marcar falta ainda. Mostrar "0 faltas" seria afirmar o que o app não sabe |
-| D-102 | **[ESCOLHA DO CLAUDE]** **A mensagem do pedido tem até 200 letras, e cada pessoa pede em até 20 partidas em 24 horas** (RN-122) | É uma mensagem curta, e o limite impede que alguém gaste os e-mails do dia |
+| D-102 | **[ESCOLHA DO CLAUDE]** **A mensagem do pedido tem até 200 letras, e cada pessoa faz até 20 pedidos em 24 horas, sendo até 3 na mesma partida** (RN-122) | É uma mensagem curta. Os cancelados contam porque cada pedido pode mandar um e-mail: sem isso, cancelar e pedir de novo gastava os e-mails do dia e incomodava quem organiza |
 | D-103 | **[ESCOLHA DO CLAUDE]** **Quem organiza não pede na própria partida** | Quem criou sem marcar "vou jogar" entra pela edição, na funcionalidade 11 |
 | D-104 | **[ESCOLHA DO CLAUDE]** **Sair da conta apaga a inscrição de notificação daquele aparelho** | O próximo a usar o celular não pode receber os avisos de outra pessoa |
 

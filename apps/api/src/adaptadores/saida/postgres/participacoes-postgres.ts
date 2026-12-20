@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Participacoes } from '../../../aplicacao/portas/participacoes.js';
 import type {
@@ -8,6 +8,9 @@ import type {
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
 import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
+import { pedidosFeitos } from './esquema/pedidos-feitos.js';
+
+const GUARDADOS_POR_MS = 2 * 24 * 60 * 60_000;
 
 export class ParticipacoesPostgres implements Participacoes {
   constructor(private readonly banco: BancoPostgres) {}
@@ -79,13 +82,23 @@ export class ParticipacoesPostgres implements Participacoes {
       });
   }
 
-  async quantasPediu(pessoaId: string, desde: Date): Promise<number> {
-    const [{ total }] = await this.banco
+  async pedidosFeitos(pessoaId: string, desde: Date): Promise<string[]> {
+    const linhas = await this.banco
       .atual()
-      .select({ total: count() })
-      .from(participacoes)
-      .where(and(eq(participacoes.pessoaId, pessoaId), gt(participacoes.pedidoEm, desde)));
-    return total;
+      .select({ partidaId: pedidosFeitos.partidaId })
+      .from(pedidosFeitos)
+      .where(and(eq(pedidosFeitos.pessoaId, pessoaId), gt(pedidosFeitos.feitoEm, desde)));
+    return linhas.map(({ partidaId }) => partidaId);
+  }
+
+  /** Aproveita para apagar os da pessoa que já não entram em nenhuma conta. */
+  async registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void> {
+    const antigos = new Date(agora.getTime() - GUARDADOS_POR_MS);
+    const banco = this.banco.atual();
+    await banco
+      .delete(pedidosFeitos)
+      .where(and(eq(pedidosFeitos.pessoaId, pessoaId), lt(pedidosFeitos.feitoEm, antigos)));
+    await banco.insert(pedidosFeitos).values({ pessoaId, partidaId, feitoEm: agora });
   }
 
   /** A mesma regra de foiCumprida, em SQL. */

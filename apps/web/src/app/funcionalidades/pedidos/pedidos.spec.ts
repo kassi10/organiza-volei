@@ -152,7 +152,76 @@ describe('Pedidos', () => {
     expect(marcas(tela).map((marca) => marca.checked)).toEqual([false, true, true]);
   });
 
-  it('com um só marcado, aprova sem perguntar', async () => {
+  it('o voltar do celular na confirmação volta para a lista, com as marcações', async () => {
+    const tela = await abrirPedidos();
+    marcas(tela)[0].click();
+    await tela.pronta();
+    tela.botao('Aprovar selecionados (2)').click();
+    await tela.pronta();
+    TestBed.inject(Location).back();
+    await tela.pronta();
+
+    expect(tela.router.url).toBe(ROTA);
+    expect(titulo(tela)).toBe('Pedidos (3)');
+    expect(marcas(tela).map((marca) => marca.checked)).toEqual([false, true, true]);
+    tela.semChamada(API);
+  });
+
+  it('recarregar na confirmação mostra a lista: as marcações se perderam', async () => {
+    const tela = await abrirPedidos([BIA, CAIO], 3, `${ROTA}?confirmar=sim`);
+    expect(titulo(tela)).toBe('Pedidos (2)');
+
+    tela.botao('Aprovar selecionados (2)').click();
+    await tela.pronta();
+    expect(titulo(tela)).toBe('Aprovar 2 pedidos?');
+  });
+
+  it('depois de aprovar na confirmação, o voltar do celular não cai nela de novo', async () => {
+    const tela = await abrir('/termos');
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    tela.chamada(API).flush(dados([BIA, CAIO]));
+    await tela.pronta();
+    tela.botao('Aprovar selecionados (2)').click();
+    await tela.pronta();
+    tela.botao('Confirmar').click();
+    tela
+      .chamada(`${API}/aprovar`)
+      .flush(dados([], 1, [resposta(BIA, 'confirmado'), resposta(CAIO, 'confirmado')]));
+    await tela.pronta();
+    expect(tela.router.url).toBe(ROTA);
+    expect(texto(tela)).toContain('Bia Lima: vaga confirmada.');
+
+    TestBed.inject(Location).back();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/termos');
+  });
+
+  it('aberta pela notificação, a seta leva à partida e depois a Jogos', async () => {
+    const tela = await abrirPedidos();
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/p/abcde23456');
+
+    expect(tela.seta().getAttribute('href')).toBe('/jogos');
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/jogos');
+  });
+
+  it('com um só marcado, aprova sem perguntar, e o foco vai para o resultado', async () => {
+    const tela = await abrirPedidos([BIA, CAIO]);
+    marcas(tela)[1].click();
+    await tela.pronta();
+    tela.botao('Aprovar selecionados (1)').click();
+    tela.chamada(`${API}/aprovar`).flush(dados([CAIO], 2, [resposta(BIA, 'confirmado')]));
+    await tela.pronta();
+
+    expect(titulo(tela)).toBe('Pedidos (1)');
+    expect(document.activeElement).toBe(tela.elemento.querySelector('h1'));
+  });
+
+  it('respondido o último pedido, a lista diz que acabou', async () => {
     const tela = await abrirPedidos([BIA]);
     tela.botao('Aprovar selecionados (1)').click();
     tela.chamada(`${API}/aprovar`).flush(dados([], 2, [resposta(BIA, 'confirmado')]));

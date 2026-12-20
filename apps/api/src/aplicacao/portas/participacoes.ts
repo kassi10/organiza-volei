@@ -14,8 +14,9 @@ export interface Participacoes {
   ): Promise<Participacao[]>;
   /** Cria ou muda. Quem muda trava a partida antes (Partidas.travar). */
   salvar(participacoes: readonly Participacao[]): Promise<void>;
-  /** Em quantas partidas a pessoa pediu para participar depois deste instante. */
-  quantasPediu(pessoaId: string, desde: Date): Promise<number>;
+  /** A partida de cada pedido que a pessoa fez depois deste instante, até os cancelados. */
+  pedidosFeitos(pessoaId: string, desde: Date): Promise<string[]>;
+  registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void>;
   /**
    * Quantas partidas terminaram com o mínimo e com a pessoa confirmada (RN-52 e D-101). Quem não
    * tem nenhuma fica de fora do mapa.

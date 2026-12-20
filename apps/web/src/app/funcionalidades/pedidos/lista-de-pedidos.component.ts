@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { PedidosDaPartida } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
@@ -14,7 +14,7 @@ import { previsao, textoDaResposta, textoDosJogos } from './textos';
   selector: 'vk-lista-de-pedidos',
   imports: [BotaoComponent, ErroComponent, FocoDirective, RouterLink],
   template: `
-    @if (confirmando()) {
+    @if (perguntando()) {
       <h1 vkFoco>Aprovar {{ marcados().length }} pedidos?</h1>
       <p>{{ previsao(marcados().length, vagas()) }}</p>
       @if (formulario().erroEm('geral'); as mensagem) {
@@ -26,7 +26,7 @@ import { previsao, textoDaResposta, textoDosJogos } from './textos';
           secundario
           type="button"
           [ocupado]="formulario().ocupado()"
-          (click)="confirmando.set(false); formulario().limpar()"
+          (click)="desistir.emit()"
         >
           Voltar
         </button>
@@ -109,9 +109,13 @@ import { previsao, textoDaResposta, textoDosJogos } from './textos';
 export class ListaDePedidosComponent {
   readonly dados = input.required<PedidosDaPartida>();
   readonly formulario = input.required<Formulario>();
+  /** Mostra a pergunta "Aprovar 3 pedidos?" no lugar da lista. */
+  readonly perguntando = input.required<boolean>();
   readonly desmarcados = model.required<ReadonlySet<string>>();
 
   readonly abriu = output<void>();
+  readonly perguntar = output<void>();
+  readonly desistir = output<void>();
   readonly aprovar = output<string[]>();
 
   protected readonly pedidos = computed(() => this.dados().pedidos);
@@ -128,8 +132,6 @@ export class ListaDePedidosComponent {
     }
     return vagas === 1 ? '1 vaga livre' : `${vagas} vagas livres`;
   });
-  /** A pergunta some quando a resposta da API chega. */
-  protected readonly confirmando = linkedSignal({ source: this.dados, computation: () => false });
 
   protected readonly formatarQuando = formatarQuando;
   protected readonly nomeDasPosicoes = nomeDasPosicoes;
@@ -151,7 +153,6 @@ export class ListaDePedidosComponent {
       this.aprovar.emit(this.marcados());
       return;
     }
-    this.formulario().limpar();
-    this.confirmando.set(true);
+    this.perguntar.emit();
   }
 }

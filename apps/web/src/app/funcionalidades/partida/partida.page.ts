@@ -52,8 +52,6 @@ export class PartidaPage implements OnInit {
   /** Vem do endereço: /p/abcde23456. */
   readonly codigo = input.required<string>();
 
-  /** Quem abriu pelo link do WhatsApp não tem tela anterior no app. */
-  protected readonly veioDoApp = Boolean(this.router.currentNavigation()?.previousNavigation);
   protected readonly recemCriada = this.tirarRecemCriada();
   protected readonly busca = new Carregamento<PartidaDaApi>(
     () => this.api.verPartida(this.codigo()),

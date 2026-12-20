@@ -19,7 +19,7 @@ Todas são **[ESCOLHA DO CLAUDE]** e o dono do produto pode mudar.
 | D-99 | **Os avisos saem pelo relógio, em até 1 minuto** | O relógio já roda a cada minuto, tenta de novo quando falha e não perde aviso se o servidor reiniciar. Enviar na hora seria um segundo caminho para o mesmo trabalho |
 | D-100 | **No máximo 100 e-mails de aviso em 24 horas.** Acima disso, o e-mail tenta de novo a cada hora, até o jogo começar. A notificação sai sempre | O Brevo dá 300 por dia, e o login pode usar 200. Um dia cheio de avisos não pode impedir ninguém de entrar |
 | D-101 | **Até a funcionalidade 12, o histórico mostra só os jogos cumpridos**: os que terminaram com o mínimo de confirmados | Ninguém consegue marcar falta ainda. Mostrar "0 faltas" seria afirmar o que o app não sabe |
-| D-102 | **A mensagem do pedido tem até 200 letras, e cada pessoa pede em até 20 partidas em 24 horas** (RN-122) | É uma mensagem curta, e o limite impede que alguém gaste os e-mails do dia |
+| D-102 | **A mensagem do pedido tem até 200 letras, e cada pessoa faz até 20 pedidos em 24 horas, sendo até 3 na mesma partida** (RN-122) | É uma mensagem curta, e o limite impede que alguém gaste os e-mails do dia |
 | D-103 | **Quem organiza não pede na própria partida** | Quem criou sem marcar "vou jogar" entra pela edição, na funcionalidade 11 |
 | D-104 | **Sair da conta apaga a inscrição de notificação daquele aparelho** | O próximo a usar o celular não pode receber os avisos de outra pessoa |
 
@@ -106,7 +106,7 @@ mudarPosicao(partida, atual: Participacao | null, posicoes, agora): Participacao
 - [x] **Passo 2:** rodar e ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
 - [x] **Passo 5: commit** `Participação: pedir, sair e mudar a posição`
 
-Mensagens: `NAO_PODE_PEDIR_DE_NOVO` "Você não pode pedir de novo nesta partida." · `VOCE_ORGANIZA` "Você organiza esta partida." · `PARTIDA_JA_COMECOU` "Este jogo já começou." · `PEDIDO_JA_RESPONDIDO` "Seu pedido já foi respondido." · `NAO_PARTICIPA` "Você não está nesta partida." · `MUITOS_PEDIDOS` (429) "Você já pediu para entrar em muitas partidas hoje. Tente de novo amanhã." · `SO_QUEM_ORGANIZA` (403) "Só quem organiza a partida pode fazer isso."
+Mensagens: `NAO_PODE_PEDIR_DE_NOVO` "Você não pode pedir de novo nesta partida." · `VOCE_ORGANIZA` "Você organiza esta partida." · `PARTIDA_JA_COMECOU` "Este jogo já começou." · `PEDIDO_JA_RESPONDIDO` "Seu pedido já foi respondido." · `NAO_PARTICIPA` "Você não está nesta partida." · `MUITOS_PEDIDOS` (429) "Você já fez muitos pedidos hoje. Tente de novo amanhã." · `SO_QUEM_ORGANIZA` (403) "Só quem organiza a partida pode fazer isso."
 
 ### Tarefa 2: Domínio: responder e lembrar
 
@@ -271,7 +271,7 @@ interface PedidosDaPartida {
 
 ### Tarefa 9: Revisão e publicação
 
-- [ ] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
+- [x] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
 - [ ] **Passo 2 (dono do produto):** ver os prints e aprovar.
 - [ ] **Passo 3 (dono do produto):** gerar as chaves VAPID e colocar no Render, seguindo `docs/publicacao.md`.
 - [ ] **Passo 4 (dono do produto):** merge, depois da lista de jogos, e teste no Android e no iPhone, com notificação e e-mail.

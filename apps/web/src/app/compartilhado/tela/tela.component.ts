@@ -1,5 +1,7 @@
+import { Location } from '@angular/common';
 import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
 import { LogoComponent } from '../logo/logo.component';
 
 /** Uma tela fora das abas: cabeçalho com o logo e, se a tela pedir, a seta de voltar. */
@@ -18,12 +20,16 @@ import { LogoComponent } from '../logo/logo.component';
           <path class="arco" d="M392 78C336 22 222 18 164 138" />
         </svg>
       }
-      @if (voltarPara(); as rota) {
-        <a class="voltar" [routerLink]="rota" aria-label="Voltar">
+      @if (fecha() && caminho.temAnterior()) {
+        <button type="button" class="voltar" aria-label="Voltar" (click)="location.back()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+      } @else if (voltarPara(); as rota) {
+        <a class="voltar" [routerLink]="rota" replaceUrl aria-label="Voltar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </a>
       } @else if (fecha()) {
-        <button type="button" class="voltar" aria-label="Voltar" (click)="fechar()">
+        <button type="button" class="voltar" aria-label="Voltar" (click)="fecharAba()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
       }
@@ -36,20 +42,18 @@ import { LogoComponent } from '../logo/logo.component';
 })
 export class TelaComponent {
   private readonly router = inject(Router);
+  protected readonly caminho = inject(CaminhoService);
+  protected readonly location = inject(Location);
 
   /** Cabeçalho alto, com a rede e a bola. */
   readonly alto = input(false, { transform: booleanAttribute });
-  /** A rota da seta de voltar. */
+  /** Para onde a seta sobe. Abre no lugar desta tela, para o voltar não ficar dando voltas. */
   readonly voltarPara = input<string>();
-  /** A seta volta para a tela anterior, qualquer que seja. */
+  /** A seta volta para a tela anterior, qualquer que seja. Se não há, vale voltarPara. */
   readonly fecha = input(false, { transform: booleanAttribute });
 
-  protected fechar(): void {
-    if (history.length > 1) {
-      history.back();
-      return;
-    }
-    // A tela abriu numa aba nova. Se o navegador não deixar fechar a aba, sobra ir para o começo.
+  /** A tela abriu numa aba nova. Se o navegador não deixar fechar a aba, sobra ir para o começo. */
+  protected fecharAba(): void {
     window.close();
     void this.router.navigateByUrl('/jogos');
   }

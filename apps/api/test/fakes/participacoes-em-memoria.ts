@@ -9,6 +9,8 @@ import type { PartidasEmMemoria } from './partidas-em-memoria.js';
 
 /** Como no banco: quem está confirmado na partida é quem tem uma participação confirmada. */
 export class ParticipacoesEmMemoria implements Participacoes {
+  private readonly feitos: { pessoaId: string; partidaId: string; feitoEm: Date }[] = [];
+
   constructor(private readonly partidas: PartidasEmMemoria) {}
 
   async da(partidaId: string, pessoaId: string): Promise<Participacao | null> {
@@ -45,10 +47,14 @@ export class ParticipacoesEmMemoria implements Participacoes {
     }
   }
 
-  async quantasPediu(pessoaId: string, desde: Date): Promise<number> {
-    return this.partidas.participacoes.filter(
-      (uma) => uma.pessoaId === pessoaId && uma.pedidoEm !== null && uma.pedidoEm > desde,
-    ).length;
+  async pedidosFeitos(pessoaId: string, desde: Date): Promise<string[]> {
+    return this.feitos
+      .filter((um) => um.pessoaId === pessoaId && um.feitoEm > desde)
+      .map(({ partidaId }) => partidaId);
+  }
+
+  async registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void> {
+    this.feitos.push({ pessoaId, partidaId, feitoEm: agora });
   }
 
   async jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>> {

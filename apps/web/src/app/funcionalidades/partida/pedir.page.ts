@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, input, type OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, type OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Posicao } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
@@ -29,7 +29,7 @@ import { podePedir } from './pode-pedir';
     TelaComponent,
   ],
   template: `
-    <vk-tela [fecha]="veioDaPartida()" [voltarPara]="veioDaPartida() ? undefined : rota()">
+    <vk-tela [fecha]="veioDaPartida()" [voltarPara]="rota()">
       @if (partida(); as partida) {
         <h1>
           {{
@@ -94,6 +94,7 @@ export class PedirPage implements OnInit {
   private readonly api = inject(ApiService);
   private readonly location = inject(Location);
   private readonly router = inject(Router);
+  private readonly tela = inject(DestroyRef);
 
   /** Vem do endereço: /p/abcde23456/pedir. */
   readonly codigo = input.required<string>();
@@ -144,6 +145,9 @@ export class PedirPage implements OnInit {
 
   /** Sem deixar esta tela no caminho do botão voltar. */
   private async irParaAPartida(): Promise<void> {
+    if (this.tela.destroyed) {
+      return; // A pessoa já saiu daqui enquanto a resposta vinha.
+    }
     if (this.veioDaPartida()) {
       this.location.back();
       return;

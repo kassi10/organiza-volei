@@ -122,16 +122,18 @@ describe('Participações com o Postgres', () => {
     expect(await participacoes.daPessoa(bia, [])).toEqual(new Map());
   });
 
-  it('conta em quantas partidas a pessoa pediu desde uma hora (RN-122)', async () => {
-    const [uma, outra, antiga] = [await nova(), await nova(), await nova()];
-    const limite = new Date('2026-12-18T15:00:00Z');
-    await participacoes.salvar([
-      pedido(uma, bia),
-      pedido(outra, bia, { situacao: 'cancelado' }),
-      pedido(antiga, bia, { pedidoEm: limite }),
-      pedido(uma, caio),
-    ]);
-    expect(await participacoes.quantasPediu(bia, limite)).toBe(2);
+  it('conta os pedidos da pessoa desde uma hora, e apaga os antigos (RN-122)', async () => {
+    const [uma, outra] = [await nova(), await nova()];
+    const ha = (horas: number) => new Date(AGORA.getTime() - horas * 60 * 60_000);
+    await participacoes.registrarPedido(bia, uma.id, ha(49));
+    await participacoes.registrarPedido(caio, uma.id, ha(49));
+    await participacoes.registrarPedido(bia, outra.id, ha(24));
+    await participacoes.registrarPedido(bia, uma.id, ha(1));
+    await participacoes.registrarPedido(bia, uma.id, AGORA);
+
+    expect(await participacoes.pedidosFeitos(bia, ha(24))).toEqual([uma.id, uma.id]);
+    expect(await participacoes.pedidosFeitos(bia, ha(100))).toHaveLength(3);
+    expect(await participacoes.pedidosFeitos(caio, ha(100))).toEqual([uma.id]);
   });
 
   it('Minhas partidas: quem espera resposta vê até o jogo começar, e quem saiu não vê', async () => {

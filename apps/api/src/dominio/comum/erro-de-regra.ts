@@ -36,7 +36,7 @@ const MENSAGENS = {
   VOCE_ORGANIZA: 'Você organiza esta partida.',
   PEDIDO_JA_RESPONDIDO: 'Seu pedido já foi respondido.',
   NAO_PARTICIPA: 'Você não está nesta partida.',
-  MUITOS_PEDIDOS: 'Você já pediu para entrar em muitas partidas hoje. Tente de novo amanhã.',
+  MUITOS_PEDIDOS: 'Você já fez muitos pedidos hoje. Tente de novo amanhã.',
   SO_QUEM_ORGANIZA: 'Só quem organiza a partida pode fazer isso.',
 } as const;
 
