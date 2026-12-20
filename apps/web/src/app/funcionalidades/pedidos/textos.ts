@@ -30,7 +30,8 @@ const AGORA: Record<RespostaDoPedido['situacao'], string> = {
 /** Quando outra pessoa respondeu antes, diz quem e quando (RN-71). */
 export function textoDaResposta({ nome, situacao, por, em, agora }: RespostaDoPedido): string {
   if (situacao === 'cancelado') {
-    return `${nome} cancelou o pedido.`;
+    // Pode ter sido a própria pessoa, ou uma vaga em outra partida no mesmo horário (D-117).
+    return `O pedido de ${nome} foi cancelado.`;
   }
   if (agora) {
     return `${nome}: ${AGORA[situacao]}.`;

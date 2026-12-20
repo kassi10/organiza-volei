@@ -90,16 +90,16 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 
 ### Tarefa 4: Site
 
-**Arquivos:** criar `compartilhado/partida/vai-sair.component.ts`; modificar `partida.page`, `convite.component.ts`, `pedir.page.ts`, `pode-pedir.ts`, `passo-vagas.component.ts`, `passo-detalhes.component.ts`, `rascunho.service.ts`, `criar-partida.page.ts`, `api.service.ts`, `pedidos/textos.ts`.
+**Arquivos:** criar `compartilhado/partida/outro-jogo.ts`, `ja-joga.component.ts` e `vai-sair.component.ts`, `criar-partida/aviso-do-horario.component.ts` e `nucleo/navegacao/uma-pagina-por-endereco.ts`; modificar `partida.page`, `convite.component.ts`, `pedir.page.ts`, `pode-pedir.ts`, `passo-vagas.component.ts`, `passo-detalhes.component.ts`, `rascunho.service.ts`, `criar-partida.page.ts`, `api.service.ts`, `pedidos/textos.ts`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Confirmado em outro jogo no horário: no lugar do botão, "Você já está confirmado em Vôlei de areia, qui, 24/12, às 19h, nesse horário", com o link para ele. O convidado só vê **Não vou**.
   - O fixo com pedido em outro jogo vê "Ao confirmar, você sai de:" com a lista, e os botões **Confirmar mesmo assim** e **Voltar**. Depois do login, a presença não é confirmada sozinha nesse caso (documento 05, seção 6).
   - Pedir com a tela velha volta para a partida, que mostra qual é o outro jogo.
   - Na criação, "Você vai jogar?" fica em Não e desligado, com o motivo, quando ela já joga no horário. Com pedidos no horário, o aviso aparece antes de **Criar partida**. Sem conexão para conferir, a criação segue, e a API decide.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
-- [ ] **Passo 5:** percorrer no Chrome em 360 px.
-- [ ] **Passo 6: commit** `Site: uma partida por horário`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
+- [x] **Passo 5:** percorrer no Chrome em 360 px.
+- [x] **Passo 6: commit** `Site: uma partida por horário`
 
 ### Tarefa 5: Revisão e publicação
 

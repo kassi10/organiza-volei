@@ -14,6 +14,7 @@ import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/po
 import { VoltaParaAPartida } from '../../compartilhado/partida/volta-para-a-partida';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
+import { codigoDe } from '../../nucleo/api/erro-da-api';
 import { tirarDoEstado } from '../../nucleo/navegacao/tirar-do-estado';
 import { podePedir, QUERO_JOGAR } from './pode-pedir';
 
@@ -133,13 +134,16 @@ export class PedirPage implements OnInit {
 
   /**
    * O fixo que tocou em Quero jogar e entrou não precisa tocar de novo (documento 05, seção 6). Se
-   * falta a posição, ou se a confirmação falha, a página da partida mostra o convite.
+   * falta a posição, se tem outra partida no horário ou se a confirmação falha, a página da partida
+   * mostra o convite.
    */
   private async confirmarSozinho(partida: PartidaDaApi): Promise<void> {
     if (
       this.acao === QUERO_JOGAR &&
       !this.tela.destroyed &&
       partida.minha?.situacao === 'convidado' &&
+      !partida.outroJogo &&
+      partida.vaiSairDe.length === 0 &&
       posicoesPossiveis(partida).length === 0
     ) {
       await this.api.confirmarPresenca(partida.codigo, []).catch(() => undefined);
@@ -152,7 +156,13 @@ export class PedirPage implements OnInit {
       return;
     }
     await this.formulario.enviar(async () => {
-      await this.api.pedirParaParticipar(this.codigo(), { posicoes: this.posicoes(), mensagem });
+      const pedido = { posicoes: this.posicoes(), mensagem };
+      await this.api.pedirParaParticipar(this.codigo(), pedido).catch((erro: unknown) => {
+        // A página da partida diz qual é a outra.
+        if (codigoDe(erro) !== 'JA_JOGA_NO_HORARIO') {
+          throw erro;
+        }
+      });
       await this.volta.ir();
     });
   }

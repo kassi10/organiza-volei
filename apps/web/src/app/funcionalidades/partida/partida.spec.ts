@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
 import { NavegadorDeTeste, simularIphone } from '../../testes/navegador-de-teste';
-import { lugarDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
+import { lugarDeTeste, outroJogoDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
 const ROTA = '/p/abcde23456';
@@ -25,6 +25,9 @@ const QUEM_SO_OLHA: Partial<PartidaDaApi> = {
   souConfirmado: false,
   orientacoes: null,
 };
+
+/** A linha que aparece no lugar do botão (RN-35). */
+const JA_JOGA = 'Você já está confirmado em Vôlei de areia, qui, 24/12, às 19h , nesse horário.';
 
 describe('Página da partida', () => {
   let copiar: ReturnType<typeof vi.fn<(texto: string) => Promise<void>>>;
@@ -215,6 +218,21 @@ describe('Página da partida', () => {
       }
     });
 
+    it('quem já joga em outra nesse horário vê qual é, no lugar do botão (RN-35)', async () => {
+      const tela = await abrirPartida({ ...DE_FORA, outroJogo: outroJogoDeTeste() });
+      expect(botoesDePedir(tela)).toEqual([]);
+      expect(texto(tela)).toContain(JA_JOGA);
+      const link = tela.link('Vôlei de areia, qui, 24/12, às 19h');
+      expect(link.getAttribute('href')).toBe('/p/areia22222');
+
+      // Abre a outra partida na mesma página, que precisa buscar de novo.
+      link.click();
+      await tela.pronta();
+      tela.chamada('/partidas/areia22222').flush(partidaDeTeste({ modalidade: 'areia' }));
+      await tela.pronta();
+      expect(tela.elemento.querySelector('h1')!.textContent).toContain('Vôlei de areia');
+    });
+
     it('se a sessão venceu com o app aberto, Quero jogar passa pelo login', async () => {
       const tela = await abrirPartida({ ...DE_FORA, ...SEM_LOGIN });
 
@@ -343,6 +361,93 @@ describe('Página da partida', () => {
         await tela.pronta();
         expect(texto(tela)).toContain(mensagem);
         expect(botoesDePedir(tela)).toEqual(['Pedir para participar']);
+      });
+
+      describe('com outra partida no mesmo horário (RN-35 e RN-37)', () => {
+        const SAI = [
+          outroJogoDeTeste({ situacao: 'pendente' }),
+          outroJogoDeTeste({ codigo: 'dupla22222', modalidade: 'futevolei', situacao: 'espera' }),
+        ];
+        const AVISO =
+          'Ao confirmar, você sai de: Vôlei de areia, qui, 24/12, às 19h (pedido pendente) Futevôlei, qui, 24/12, às 19h (lista de espera)';
+
+        it('antes de confirmar, diz de onde a pessoa sai', async () => {
+          const tela = await abrirPartida({ ...CONVITE, vaiSairDe: SAI });
+          expect(texto(tela)).not.toContain('você sai de');
+
+          tela.botao('Confirmar presença').click();
+          await tela.pronta();
+          expect(texto(tela)).toContain('Marque pelo menos uma posição.');
+          expect(texto(tela)).not.toContain('você sai de');
+
+          await tela.escolher('posicoes', 'Central');
+          tela.botao('Confirmar presença').click();
+          await tela.pronta();
+          expect(texto(tela)).toContain(AVISO);
+          expect(document.activeElement?.textContent).toContain('Ao confirmar, você sai de:');
+          expect(tela.botao('Não vou')).toBeUndefined();
+          tela.semChamada(PRESENCA);
+
+          tela.botao('Voltar').click();
+          await tela.pronta();
+          expect(tela.opcoes('posicoes', '[aria-pressed=true]')).toEqual(['Central']);
+          tela.botao('Confirmar presença').click();
+          await tela.pronta();
+          tela.botao('Confirmar mesmo assim').click();
+          const chamada = tela.chamada(PRESENCA);
+          expect(chamada.request.body).toEqual({ posicoes: ['central'] });
+          chamada.flush(partidaDeTeste(meu({ situacao: 'confirmado', posicoes: ['central'] })));
+          await tela.pronta();
+          expect(texto(tela)).toContain('Sua vaga está confirmada');
+          expect(texto(tela)).not.toContain('você sai de');
+        });
+
+        it('sem conexão, o erro aparece na pergunta, e dá para tentar de novo', async () => {
+          const tela = await abrirPartida({ ...CONVITE, jeitoDeJogar: 'rodizio', vaiSairDe: SAI });
+          tela.botao('Confirmar presença').click();
+          await tela.pronta();
+          tela.botao('Confirmar mesmo assim').click();
+          tela.chamada(PRESENCA).error(new ProgressEvent('error'));
+          await tela.pronta();
+          expect(texto(tela)).toContain(AVISO);
+          expect(texto(tela)).toContain('Sem conexão. Tente de novo.');
+
+          tela.botao('Confirmar mesmo assim').click();
+          expect(tela.chamada(PRESENCA).request.body).toEqual({ posicoes: [] });
+        });
+
+        it('quem já joga em outra só pode dizer que não vai', async () => {
+          const tela = await abrirPartida({ ...CONVITE, outroJogo: outroJogoDeTeste() });
+          expect(texto(tela)).toContain('Você foi convidado por Ana Souza');
+          expect(texto(tela)).toContain(JA_JOGA);
+          expect(texto(tela)).not.toContain('Confirme até');
+          expect(tela.opcoes('posicoes')).toEqual([]);
+          expect(tela.botao('Confirmar presença')).toBeUndefined();
+
+          tela.botao('Não vou').click();
+          tela
+            .chamada(PRESENCA)
+            .flush(partidaDeTeste({ ...DE_FORA, outroJogo: outroJogoDeTeste() }));
+          await tela.pronta();
+          expect(texto(tela)).not.toContain('Você foi convidado');
+          expect(texto(tela)).toContain(JA_JOGA);
+        });
+
+        it('se ela foi confirmada em outra com a tela aberta, a página mostra qual', async () => {
+          const tela = await abrirPartida({ ...CONVITE, jeitoDeJogar: 'rodizio', vaiSairDe: SAI });
+          tela.botao('Confirmar presença').click();
+          await tela.pronta();
+          tela.botao('Confirmar mesmo assim').click();
+          const mensagem = 'Você já está confirmado em outra partida nesse horário.';
+          await tela.recusar(PRESENCA, 'JA_JOGA_NO_HORARIO', mensagem);
+          tela
+            .chamada('/partidas/abcde23456')
+            .flush(partidaDeTeste({ ...CONVITE, outroJogo: outroJogoDeTeste() }));
+          await tela.pronta();
+          expect(texto(tela)).toContain(JA_JOGA);
+          expect(texto(tela)).not.toContain('você sai de');
+          expect(tela.botao('Não vou')).toBeDefined();
+        });
       });
 
       it('quem organiza e se convidou também confirma aqui (D-110)', async () => {

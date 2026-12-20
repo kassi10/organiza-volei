@@ -4,12 +4,19 @@ import type { Formulario } from '../../compartilhado/formulario/formulario';
 import { NumeroComponent } from '../../compartilhado/numero/numero.component';
 import { instanteDe } from '../../compartilhado/partida/horario';
 import { PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
+import { AvisoDoHorarioComponent } from './aviso-do-horario.component';
 import { PrazoComponent } from './prazo.component';
 import { RascunhoService } from './rascunho.service';
 
 @Component({
   selector: 'vk-passo-vagas',
-  imports: [EscolhaComponent, NumeroComponent, PosicoesComponent, PrazoComponent],
+  imports: [
+    AvisoDoHorarioComponent,
+    EscolhaComponent,
+    NumeroComponent,
+    PosicoesComponent,
+    PrazoComponent,
+  ],
   template: `
     <div class="dois">
       <vk-numero
@@ -32,13 +39,17 @@ import { RascunhoService } from './rascunho.service';
       />
     </div>
 
-    <vk-escolha
-      nome="organizadorJoga"
-      rotulo="Você vai jogar?"
-      [opcoes]="simOuNao"
-      [marcadas]="[valores().organizadorJoga]"
-      (tocada)="rascunho.mudar({ organizadorJoga: $event })"
-    />
+    <div>
+      <vk-escolha
+        nome="organizadorJoga"
+        rotulo="Você vai jogar?"
+        [opcoes]="jaJoga() ? soNao : simOuNao"
+        [marcadas]="[valores().organizadorJoga]"
+        [erro]="jaJoga() ? null : formulario().erroEm('organizadorJoga')"
+        (tocada)="rascunho.mudar({ organizadorJoga: $event })"
+      />
+      <vk-aviso-do-horario />
+    </div>
     @if (valores().organizadorJoga) {
       <vk-posicoes
         rotulo="Sua posição"
@@ -87,5 +98,8 @@ export class PassoVagasComponent {
   protected readonly valores = this.rascunho.valores;
   protected readonly inicio = computed(() => instanteDe(this.valores().data, this.valores().hora));
 
+  protected readonly jaJoga = computed(() => !!this.rascunho.meuHorario()?.outroJogo);
+
   protected readonly simOuNao = SIM_OU_NAO;
+  protected readonly soNao = SIM_OU_NAO.map((opcao) => ({ ...opcao, desligada: opcao.valor }));
 }

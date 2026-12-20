@@ -178,6 +178,8 @@
     <div class="pe">
       <button vkBotao type="button" (click)="pedir()">{{ convite() }}</button>
     </div>
+    } @else if (!partida.minha && partida.outroJogo) {
+    <div class="pe"><vk-ja-joga [jogo]="partida.outroJogo" /></div>
     } @else if (perdeuAHora()) {
     <p class="leve">Este jogo já começou.</p>
     } } @else if (busca.falha(); as falha) {

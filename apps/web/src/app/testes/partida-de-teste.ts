@@ -1,4 +1,17 @@
-import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
+import type { MeuLugar, OutroJogo, PartidaDaApi } from '@voleka/contratos';
+
+/** Outra partida no mesmo horário: areia, uma hora antes, e a pessoa está confirmada. */
+export function outroJogoDeTeste(dados: Partial<OutroJogo> = {}): OutroJogo {
+  return {
+    codigo: 'areia22222',
+    modalidade: 'areia',
+    formato: '2x2',
+    inicio: '2026-12-24T22:00:00.000Z',
+    duracaoMin: 120,
+    situacao: 'confirmado',
+    ...dados,
+  };
+}
 
 /** Confirmado, e sem informar a posição. */
 export function lugarDeTeste(dados: Partial<MeuLugar> = {}): MeuLugar {
@@ -48,6 +61,8 @@ export function partidaDeTeste(dados: Partial<PartidaDaApi> = {}): PartidaDaApi 
     pedidosPendentes: 0,
     convidados: [],
     coOrganizadores: [],
+    outroJogo: null,
+    vaiSairDe: [],
     ...dados,
   };
 }

@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { NovaPartida } from '@voleka/contratos';
+import type { MeuHorario, NovaPartida } from '@voleka/contratos';
 import { Subject } from 'rxjs';
+import { ApiService } from '../../nucleo/api/api.service';
 import { ArmazenamentoService, DA_PESSOA } from '../../nucleo/armazenamento/armazenamento.service';
 import { comSugestoes, type Falta, oQueFalta, paraEnviar, type Rascunho, VAZIO } from './rascunho';
 
@@ -20,15 +21,28 @@ interface Guardado {
  */
 @Injectable()
 export class RascunhoService {
+  private readonly api = inject(ApiService);
   private readonly armazenamento = inject(ArmazenamentoService);
   private readonly guardado = signal(this.ler());
   private readonly hora = signal(new Date());
+  private readonly conferido = signal<{ horario: string; meu: MeuHorario } | null>(null);
 
   /** A pessoa acabou de mudar alguma coisa. */
   readonly mudou = new Subject<void>();
   readonly agora = this.hora.asReadonly();
-  /** O que a pessoa escolheu, com a sugestão no que ela não escolheu. */
-  readonly valores = computed(() => comSugestoes(this.guardado().rascunho, this.agora()));
+  /** O que a pessoa já tem no horário escolhido, ou null enquanto não dá para saber. */
+  readonly meuHorario = computed(() => {
+    const conferido = this.conferido();
+    return conferido?.horario === horarioDe(this.guardado().rascunho) ? conferido.meu : null;
+  });
+  /**
+   * O que a pessoa escolheu, com a sugestão no que ela não escolheu. Quem já joga nesse horário cria
+   * sem jogar (RN-60), e o que ela tinha escolhido volta se o horário mudar.
+   */
+  readonly valores = computed(() => {
+    const valores = comSugestoes(this.guardado().rascunho, this.agora());
+    return this.meuHorario()?.outroJogo ? { ...valores, organizadorJoga: false } : valores;
+  });
 
   mudar(mudancas: Partial<Rascunho>): void {
     this.guardado.update(({ chave, rascunho }) => ({
@@ -43,6 +57,17 @@ export class RascunhoService {
   /** As sugestões e os prazos dependem da hora, que só anda quando a tela pede. */
   atualizarHora(): void {
     this.hora.set(new Date());
+  }
+
+  /** Se não der para conferir, a criação segue, e a API decide. */
+  async conferirHorario(): Promise<void> {
+    const { rascunho } = this.guardado();
+    const horario = horarioDe(rascunho);
+    const { data, hora, duracaoMin } = rascunho;
+    const meu = await this.api.meuHorario(data, hora, duracaoMin!).catch(() => null);
+    if (meu && horario === horarioDe(this.guardado().rascunho)) {
+      this.conferido.set({ horario, meu });
+    }
   }
 
   falta(passo: number): Falta | null {
@@ -65,4 +90,8 @@ export class RascunhoService {
     }
     return { chave: crypto.randomUUID(), mudadoEm: Date.now(), rascunho: VAZIO };
   }
+}
+
+function horarioDe({ data, hora, duracaoMin }: Rascunho): string {
+  return [data, hora, duracaoMin].join(' ');
 }

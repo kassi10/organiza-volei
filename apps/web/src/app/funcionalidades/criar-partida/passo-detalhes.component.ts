@@ -11,12 +11,13 @@ import {
   instanteDe,
 } from '../../compartilhado/partida/horario';
 import { nomeDoJogo, publicoDoJogo, regrasDoJogo } from '../../compartilhado/partida/nomes';
+import { AvisoDoHorarioComponent } from './aviso-do-horario.component';
 import { faixaDe, instanteDoPrazo } from './rascunho';
 import { RascunhoService } from './rascunho.service';
 
 @Component({
   selector: 'vk-passo-detalhes',
-  imports: [CampoComponent, EntradaDirective, EscolhaComponent],
+  imports: [AvisoDoHorarioComponent, CampoComponent, EntradaDirective, EscolhaComponent],
   template: `
     <vk-campo
       nome="preco"
@@ -60,24 +61,27 @@ import { RascunhoService } from './rascunho.service';
       (tocada)="rascunho.mudar({ publica: $event })"
     />
 
-    <div class="resumo">
-      @for (bloco of resumo(); track bloco.titulo) {
-        <section>
-          <div>
-            <h2>{{ bloco.titulo }}</h2>
-            @for (linha of bloco.linhas; track $index) {
-              <p>{{ linha }}</p>
-            }
-          </div>
-          <button
-            type="button"
-            [attr.aria-label]="'Alterar ' + bloco.titulo.toLowerCase()"
-            (click)="alterar.emit(bloco.passo)"
-          >
-            Alterar
-          </button>
-        </section>
-      }
+    <div>
+      <div class="resumo">
+        @for (bloco of resumo(); track bloco.titulo) {
+          <section>
+            <div>
+              <h2>{{ bloco.titulo }}</h2>
+              @for (linha of bloco.linhas; track $index) {
+                <p>{{ linha }}</p>
+              }
+            </div>
+            <button
+              type="button"
+              [attr.aria-label]="'Alterar ' + bloco.titulo.toLowerCase()"
+              (click)="alterar.emit(bloco.passo)"
+            >
+              Alterar
+            </button>
+          </section>
+        }
+      </div>
+      <vk-aviso-do-horario />
     </div>
   `,
   styleUrls: ['./passo.scss', './passo-detalhes.component.scss'],

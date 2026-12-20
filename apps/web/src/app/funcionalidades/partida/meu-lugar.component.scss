@@ -9,6 +9,7 @@
 }
 
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -16,6 +17,10 @@ p {
 h2 {
   font-size: 1.0625rem;
   line-height: 1.35;
+}
+
+h3 {
+  font-size: 1rem;
 }
 
 .confirmado {

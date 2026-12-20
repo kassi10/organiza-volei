@@ -13,6 +13,7 @@ import {
 import {
   PreloadAllModules,
   provideRouter,
+  RouteReuseStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
   withPreloading,
@@ -20,6 +21,7 @@ import {
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
 import { CaminhoService } from './nucleo/navegacao/caminho.service';
+import { UmaPaginaPorEndereco } from './nucleo/navegacao/uma-pagina-por-endereco';
 import { SessaoService } from './nucleo/sessao/sessao.service';
 import { tokenInterceptor } from './nucleo/sessao/token.interceptor';
 
@@ -35,6 +37,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
+    { provide: RouteReuseStrategy, useClass: UmaPaginaPorEndereco },
     provideEnvironmentInitializer(() => void inject(CaminhoService)),
     provideHttpClient(withInterceptors([tokenInterceptor])),
     provideAppInitializer(() => {

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import type { PartidaDaApi } from '@voleka/contratos';
 import { AcaoPendenteService } from '../../nucleo/sessao/acao-pendente.service';
 import { abrir, type TelaAberta } from '../../testes/abrir';
-import { lugarDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
+import { lugarDeTeste, outroJogoDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
 const PARTIDA = '/p/abcde23456';
@@ -125,11 +125,20 @@ describe('Pedir para participar', () => {
     expect(tela.router.url).toBe(ROTA);
   });
 
+  it('quem foi confirmada em outra com a tela aberta volta para a partida, que diz qual', async () => {
+    const tela = await abrirPedido({ jeitoDeJogar: 'rodizio' });
+    await tela.enviar();
+    const mensagem = 'Você já está confirmado em outra partida nesse horário.';
+    await tela.recusar('/partidas/abcde23456/pedido', 'JA_JOGA_NO_HORARIO', mensagem);
+    expect(tela.router.url).toBe(PARTIDA);
+  });
+
   it.each<[string, Partial<PartidaDaApi>]>([
     ['já pediu', { minha: lugarDeTeste({ situacao: 'pendente', posicoes: ['central'] }) }],
     ['organiza', { souAdmin: true, minha: null }],
     ['chegou depois do começo', { inicio: '2026-12-19T22:00:00.000Z' }],
     ['chegou depois do fim', { situacao: 'encerrada' }],
+    ['já joga em outra nesse horário', { outroJogo: outroJogoDeTeste() }],
   ])('quem %s volta para a partida', async (_nome, mudancas) => {
     const tela = await abrirPedido(mudancas);
     expect(tela.router.url).toBe(PARTIDA);
@@ -180,6 +189,15 @@ describe('Pedir para participar', () => {
       const tela = await continuar(RODIZIO);
       tela.chamada(PRESENCA).error(new ProgressEvent('error'));
       await tela.pronta();
+      expect(tela.router.url).toBe(PARTIDA);
+    });
+
+    it.each<[string, Partial<PartidaDaApi>]>([
+      ['sai de outra partida', { vaiSairDe: [outroJogoDeTeste({ situacao: 'pendente' })] }],
+      ['já joga em outra', { outroJogo: outroJogoDeTeste() }],
+    ])('quem %s decide na página da partida (seção 6)', async (_nome, mudancas) => {
+      const tela = await continuar({ ...RODIZIO, ...mudancas });
+      tela.semChamada(PRESENCA);
       expect(tela.router.url).toBe(PARTIDA);
     });
 
