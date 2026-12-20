@@ -118,6 +118,11 @@
 | D-110 | **[ESCOLHA DO CLAUDE]** **Um admin que não joga pode se adicionar como fixo** | É o caminho para o admin entrar no jogo até a edição existir (funcionalidade 11) |
 | D-111 | **[ESCOLHA DO CLAUDE]** **Cada partida tem até 5 co-organizadores** | Todos recebem os avisos de pedidos, e os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
 | D-112 | **[ESCOLHA DO CLAUDE]** **Cada pessoa pode ser chamada até 3 vezes para a mesma partida** | Cada convite cancelado manda um aviso. Chamar e cancelar sem parar encheria a pessoa de e-mails e gastaria os 100 do dia |
+| D-113 | **[ESCOLHA DO CLAUDE]** **Duas partidas coladas não são no mesmo horário:** uma que termina às 20h e outra que começa às 20h podem ser jogadas pela mesma pessoa | A regra fala em horários que se sobrepõem. O tempo de deslocamento é decisão da pessoa |
+| D-114 | **[ESCOLHA DO CLAUDE]** **Organizar sem jogar não ocupa o horário da pessoa** | A RN-35 fala de quem está confirmado. Um organizador pode ter dois jogos na mesma quadra |
+| D-115 | **[ESCOLHA DO CLAUDE]** **O organizador pode convidar quem já joga em outra partida naquele horário, e o app não conta isso a ele.** A pessoa vê o bloqueio e só pode tocar em **Não vou** | Mostrar isso ao organizador revelaria onde a pessoa vai jogar |
+| D-116 | **[ESCOLHA DO CLAUDE]** **O aviso da saída vai num envio só:** junto com o da vaga, quando o pedido é aprovado, ou sozinho, quando a própria pessoa confirma ou cria | Os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
+| D-117 | **[ESCOLHA DO CLAUDE]** **Para o organizador, o pedido de quem foi confirmado em outro jogo aparece só como cancelado** | O motivo diria onde a pessoa vai jogar |
 
 ## 2. Login
 
