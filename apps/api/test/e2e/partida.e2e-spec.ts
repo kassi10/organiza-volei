@@ -114,8 +114,12 @@ describe('Partida', () => {
           posicoes: ['ponteiro', 'oposto'],
           pedidoEm: null,
           lugarNaEspera: null,
+          convidadoPor: null,
         },
         pedidosPendentes: 0,
+        souOrganizador: true,
+        convidados: [],
+        coOrganizadores: [],
         comOutrosDados: false,
       });
     });

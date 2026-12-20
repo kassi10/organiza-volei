@@ -10,6 +10,7 @@ import {
   isNull,
   lt,
   lte,
+  notInArray,
   or,
   type SQL,
   sql,
@@ -21,12 +22,14 @@ import {
   type FiltroDeJogos,
   HORAS_DO_PERIODO,
 } from '../../../dominio/partida/filtro-de-jogos.js';
-import type { Confirmado, Partida } from '../../../dominio/partida/partida.js';
+import type { CoOrganizador, Partida } from '../../../dominio/partida/partida.js';
 import type { BancoPostgres } from './banco-postgres.js';
+import { coOrganizadores } from './esquema/co-organizadores.js';
 import { participacoes } from './esquema/participacoes.js';
 import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
 
 type Linha = typeof partidas.$inferSelect;
+type Gente = Pick<Partida, 'confirmados' | 'convidados' | 'coOrganizadores'>;
 
 const HORA = sql`extract(hour from ${partidas.inicio} at time zone 'America/Sao_Paulo')`;
 
@@ -72,7 +75,10 @@ export class PartidasPostgres implements Partidas {
   }
 
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    const espera = and(this.esta(pessoaId, 'pendente', 'espera'), gt(partidas.inicio, agora));
+    const espera = and(
+      this.esta(pessoaId, 'pendente', 'espera', 'convidado'),
+      gt(partidas.inicio, agora),
+    );
     const condicao = and(or(this.organizaOuJoga(pessoaId), espera), gt(FIM_DA_PARTIDA, agora));
     return this.listar(condicao, limite, asc(partidas.inicio));
   }
@@ -136,8 +142,33 @@ export class PartidasPostgres implements Partidas {
       .where(eq(partidas.id, partidaId));
   }
 
+  async salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void> {
+    const banco = this.banco.atual();
+    const ids = lista.map(({ pessoaId }) => pessoaId);
+    await banco
+      .delete(coOrganizadores)
+      .where(
+        and(eq(coOrganizadores.partidaId, partidaId), notInArray(coOrganizadores.pessoaId, ids)),
+      );
+    if (lista.length > 0) {
+      await banco
+        .insert(coOrganizadores)
+        .values(lista.map((uma) => ({ ...uma, partidaId })))
+        .onConflictDoNothing();
+    }
+  }
+
   private organizaOuJoga(pessoaId: string): SQL | undefined {
-    return or(eq(partidas.organizadorId, pessoaId), this.esta(pessoaId, 'confirmado'));
+    const queAjuda = this.banco
+      .atual()
+      .select({ id: coOrganizadores.partidaId })
+      .from(coOrganizadores)
+      .where(eq(coOrganizadores.pessoaId, pessoaId));
+    return or(
+      eq(partidas.organizadorId, pessoaId),
+      inArray(partidas.id, queAjuda),
+      this.esta(pessoaId, 'confirmado'),
+    );
   }
 
   private esta(pessoaId: string, ...situacoes: SituacaoDaParticipacao[]): SQL {
@@ -166,32 +197,58 @@ export class PartidasPostgres implements Partidas {
       .where(condicao)
       .orderBy(ordem, asc(partidas.id))
       .limit(limite);
-    const confirmados = await this.confirmadosDe(linhas.map(({ id }) => id));
-    return linhas.map((linha) => paraPartida(linha, confirmados.get(linha.id) ?? []));
+    const ids = linhas.map(({ id }) => id);
+    const gente = await this.genteDe(ids);
+    return linhas.map((linha) => paraPartida(linha, gente.get(linha.id)!));
   }
 
-  private async confirmadosDe(ids: string[]): Promise<Map<string, Confirmado[]>> {
-    const porPartida = new Map<string, Confirmado[]>();
+  /** Quem ocupa vaga e quem ajuda a organizar, de todas as partidas de uma vez. */
+  private async genteDe(ids: string[]): Promise<Map<string, Gente>> {
+    const porPartida = new Map<string, Gente>(
+      ids.map((id) => [id, { confirmados: [], convidados: [], coOrganizadores: [] }]),
+    );
     if (ids.length === 0) {
       return porPartida;
     }
-    const linhas = await this.banco
-      .atual()
+    const banco = this.banco.atual();
+    const comVaga = await banco
       .select()
       .from(participacoes)
-      .where(and(inArray(participacoes.partidaId, ids), eq(participacoes.situacao, 'confirmado')))
-      .orderBy(asc(participacoes.desde), asc(participacoes.pessoaId));
-    for (const { partidaId, pessoaId, posicoes, desde } of linhas) {
-      const lista = porPartida.get(partidaId) ?? [];
-      lista.push({ pessoaId, posicoes, desde: desde! }); // O banco exige a data do confirmado.
-      porPartida.set(partidaId, lista);
+      .where(
+        and(
+          inArray(participacoes.partidaId, ids),
+          inArray(participacoes.situacao, ['confirmado', 'convidado']),
+        ),
+      )
+      .orderBy(
+        asc(participacoes.desde),
+        asc(participacoes.convidadoEm),
+        asc(participacoes.pessoaId),
+      );
+    const queAjudam = await banco
+      .select()
+      .from(coOrganizadores)
+      .where(inArray(coOrganizadores.partidaId, ids))
+      .orderBy(asc(coOrganizadores.desde), asc(coOrganizadores.pessoaId));
+
+    // O banco exige a data do confirmado e a do convidado.
+    for (const { partidaId, pessoaId, situacao, posicoes, desde, convidadoEm } of comVaga) {
+      const gente = porPartida.get(partidaId)!;
+      if (situacao === 'confirmado') {
+        gente.confirmados.push({ pessoaId, posicoes, desde: desde! });
+      } else {
+        gente.convidados.push({ pessoaId, convidadoEm: convidadoEm! });
+      }
+    }
+    for (const { partidaId, ...ajuda } of queAjudam) {
+      porPartida.get(partidaId)!.coOrganizadores.push(ajuda);
     }
     return porPartida;
   }
 }
 
 function paraLinha(partida: Partida, chave: string): typeof partidas.$inferInsert {
-  const { confirmados: _, nivel, local, ...resto } = partida;
+  const { confirmados: _c, convidados: _v, coOrganizadores: _o, nivel, local, ...resto } = partida;
   return {
     ...resto,
     chave,
@@ -202,7 +259,7 @@ function paraLinha(partida: Partida, chave: string): typeof partidas.$inferInser
   };
 }
 
-function paraPartida(linha: Linha, confirmados: Confirmado[]): Partida {
+function paraPartida(linha: Linha, gente: Gente): Partida {
   const {
     chave: _chave,
     pedidosAvisadosEm: _avisados,
@@ -217,6 +274,6 @@ function paraPartida(linha: Linha, confirmados: Confirmado[]): Partida {
     ...resto,
     nivel: nivelDe && nivelAte ? { de: nivelDe, ate: nivelAte } : null,
     local: quadra ? { quadra, endereco } : null,
-    confirmados,
+    ...gente,
   };
 }

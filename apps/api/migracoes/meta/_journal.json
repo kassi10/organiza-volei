@@ -57,6 +57,13 @@
       "when": 1797785288927,
       "tag": "0007_pedidos_feitos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797786308357,
+      "tag": "0008_fixos_e_co_organizadores",
+      "breakpoints": true
     }
   ]
 }

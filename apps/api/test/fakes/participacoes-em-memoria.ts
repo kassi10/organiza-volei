@@ -4,7 +4,7 @@ import type {
   SituacaoDaParticipacao,
 } from '../../src/dominio/participacao/participacao.js';
 import { naOrdemDoPedido } from '../../src/dominio/participacao/responder.js';
-import { estaConfirmado, foiCumprida } from '../../src/dominio/partida/partida.js';
+import { adminsDa, estaConfirmado, foiCumprida } from '../../src/dominio/partida/partida.js';
 import type { PartidasEmMemoria } from './partidas-em-memoria.js';
 
 /** Como no banco: quem está confirmado na partida é quem tem uma participação confirmada. */
@@ -55,6 +55,20 @@ export class ParticipacoesEmMemoria implements Participacoes {
 
   async registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void> {
     this.feitos.push({ pessoaId, partidaId, feitoEm: agora });
+  }
+
+  async companheirosDe(pessoaId: string, agora: Date): Promise<Map<string, Date | null>> {
+    const juntos = new Map<string, Date | null>();
+    for (const partida of this.partidas.todas) {
+      const gente = [...adminsDa(partida), ...partida.confirmados.map((um) => um.pessoaId)];
+      for (const id of gente.includes(pessoaId) ? gente : []) {
+        const antes = juntos.get(id) ?? null;
+        const { inicio } = partida;
+        juntos.set(id, inicio <= agora && (!antes || inicio > antes) ? inicio : antes);
+      }
+    }
+    juntos.delete(pessoaId);
+    return juntos;
   }
 
   async jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>> {

@@ -13,6 +13,17 @@ export interface Confirmado {
   desde: Date;
 }
 
+/** O fixo que ainda não respondeu. Já ocupa uma vaga (RN-25). */
+export interface Convidado {
+  pessoaId: string;
+  convidadoEm: Date;
+}
+
+export interface CoOrganizador {
+  pessoaId: string;
+  desde: Date;
+}
+
 export interface Partida extends OpcoesDoJogo {
   id: string;
   /** O que identifica a partida no link, que é um só (RN-14). */
@@ -37,21 +48,25 @@ export interface Partida extends OpcoesDoJogo {
   criadaEm: Date;
   /** Na ordem em que confirmaram. */
   confirmados: Confirmado[];
+  /** Na ordem em que foram convidados. */
+  convidados: Convidado[];
+  /** Na ordem em que entraram na organização. */
+  coOrganizadores: CoOrganizador[];
 }
 
-/** RN-56 */
-export function vagasRestantes({ vagas, confirmados }: Partida): number {
-  return Math.max(vagas - confirmados.length, 0);
+/** O convite também ocupa a vaga (RN-25 e RN-56). */
+export function vagasRestantes({ vagas, confirmados, convidados }: Partida): number {
+  return Math.max(vagas - confirmados.length - convidados.length, 0);
 }
 
-/** RN-56 */
+/** Só conta quem confirmou (RN-56). */
 export function faltamParaOMinimo({ minimo, confirmados }: Partida): number {
   return Math.max(minimo - confirmados.length, 0);
 }
 
-/** Os co-organizadores entram aqui na funcionalidade deles (RN-21). */
-export function adminsDa({ organizadorId }: Partida): string[] {
-  return [organizadorId];
+/** Quem criou vem primeiro (RN-21). */
+export function adminsDa({ organizadorId, coOrganizadores }: Partida): string[] {
+  return [organizadorId, ...coOrganizadores.map(({ pessoaId }) => pessoaId)];
 }
 
 export function ehAdmin(partida: Partida, pessoaId: string): boolean {

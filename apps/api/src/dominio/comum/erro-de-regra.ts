@@ -38,6 +38,14 @@ const MENSAGENS = {
   NAO_PARTICIPA: 'Você não está nesta partida.',
   MUITOS_PEDIDOS: 'Você já fez muitos pedidos hoje. Tente de novo amanhã.',
   SO_QUEM_ORGANIZA: 'Só quem organiza a partida pode fazer isso.',
+  SO_O_ORGANIZADOR: 'Só quem criou a partida pode mudar quem organiza.',
+  MUITOS_CO_ORGANIZADORES: 'Uma partida tem até 5 co-organizadores.',
+  PARTIDA_ENCERRADA: 'Esta partida já terminou.',
+  SEM_VAGA: 'Não há vaga para todas as pessoas escolhidas.',
+  JA_ESTA_NA_PARTIDA: 'Esta pessoa já está na partida ou já pediu para entrar.',
+  MUITAS_BUSCAS: 'Você procurou muitos telefones. Tente de novo em uma hora.',
+  JA_CONFIRMOU: 'Esta pessoa já confirmou a presença.',
+  CONVITE_NAO_VALE: 'Este convite não vale mais. Você pode pedir para participar.',
 } as const;
 
 export type CodigoDeErro = keyof typeof MENSAGENS;

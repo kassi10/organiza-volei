@@ -5,6 +5,7 @@ import {
   type Partida,
   vagasRestantes,
 } from '../../dominio/partida/partida.js';
+import { conviteVale } from '../../dominio/participacao/convidar.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { esperaResposta } from '../../dominio/participacao/responder.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
@@ -14,22 +15,35 @@ import type { Pessoas } from '../portas/pessoas.js';
 
 /** O lugar de quem está vendo. */
 export interface MeuLugar {
-  situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado';
+  situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado' | 'convidado';
   posicoes: Posicao[];
   pedidoEm: Date | null;
   /** 1 é o primeiro da fila. null para quem não está na lista de espera (RN-72). */
   lugarNaEspera: number | null;
+  /** O nome do admin que chamou. null para quem não tem convite esperando resposta. */
+  convidadoPor: string | null;
+}
+
+/** Quem o admin pode tirar do convite ou da organização. */
+export interface PessoaNaPartida {
+  pessoaId: string;
+  nome: string;
 }
 
 /** A partida e o que uma certa pessoa pode ver dela. */
 export interface PartidaVista {
   /** Só o que todos veem. O resto fica nos campos abaixo, conforme quem está vendo. */
-  partida: Omit<Partida, 'organizadorId' | 'confirmados' | 'orientacoes'>;
+  partida: Omit<
+    Partida,
+    'organizadorId' | 'confirmados' | 'orientacoes' | 'convidados' | 'coOrganizadores'
+  >;
   quantosConfirmados: number;
   vagasRestantes: number;
   faltamParaOMinimo: number;
   situacao: Situacao;
   souAdmin: boolean;
+  /** Quem criou. Só ele muda quem organiza (RN-22). */
+  souOrganizador: boolean;
   souConfirmado: boolean;
   /** null sem login (RN-06). */
   organizador: string | null;
@@ -41,6 +55,10 @@ export interface PartidaVista {
   minha: MeuLugar | null;
   /** Quantos esperam resposta. null para quem não é admin. */
   pedidosPendentes: number | null;
+  /** Os fixos que ainda não responderam. null para quem não é admin. */
+  convidados: PessoaNaPartida[] | null;
+  /** null para quem não é admin. */
+  coOrganizadores: PessoaNaPartida[] | null;
 }
 
 interface Fontes {
@@ -73,13 +91,12 @@ async function buscarPara(
   partidas: readonly Partida[],
   { pessoas, participacoes }: Fontes,
 ): Promise<QuemVe> {
-  const [nomes, minhas] = await Promise.all([
-    pessoas.nomesDe(idsDe(partidas)),
-    participacoes.daPessoa(
-      id,
-      partidas.map((partida) => partida.id),
-    ),
-  ]);
+  const minhas = await participacoes.daPessoa(
+    id,
+    partidas.map((partida) => partida.id),
+  );
+  const quemConvidou = [...minhas.values()].flatMap(({ convidadoPor }) => convidadoPor ?? []);
+  const nomes = await pessoas.nomesDe([...new Set([...partidas.flatMap(idsDe), ...quemConvidou])]);
   const comFila = partidas.filter(
     (partida) => ehAdmin(partida, id) || minhas.get(partida.id)?.situacao === 'espera',
   );
@@ -90,19 +107,18 @@ async function buscarPara(
   return { id, nomes, minhas, fila };
 }
 
-function idsDe(partidas: readonly Partida[]): string[] {
-  const ids = partidas.flatMap(({ organizadorId, confirmados }) => [
-    organizadorId,
-    ...confirmados.map(({ pessoaId }) => pessoaId),
-  ]);
-  return [...new Set(ids)];
+function idsDe({ organizadorId, confirmados, convidados, coOrganizadores }: Partida): string[] {
+  const gente = [...confirmados, ...convidados, ...coOrganizadores];
+  return [organizadorId, ...gente.map(({ pessoaId }) => pessoaId)];
 }
 
 function mostrar(completa: Partida, quemVe: QuemVe | null, agora: Date): PartidaVista {
-  const { organizadorId, confirmados, orientacoes, ...partida } = completa;
+  const { organizadorId, confirmados, convidados, coOrganizadores, orientacoes, ...partida } =
+    completa;
   const souAdmin = quemVe !== null && ehAdmin(completa, quemVe.id);
   const souConfirmado = quemVe !== null && estaConfirmado(completa, quemVe.id);
   const nomeDe = (id: string) => quemVe?.nomes.get(id) ?? '';
+  const comNome = ({ pessoaId }: { pessoaId: string }) => ({ pessoaId, nome: nomeDe(pessoaId) });
   const fila = quemVe?.fila.filter(({ partidaId }) => partidaId === completa.id) ?? [];
 
   return {
@@ -112,34 +128,56 @@ function mostrar(completa: Partida, quemVe: QuemVe | null, agora: Date): Partida
     faltamParaOMinimo: faltamParaOMinimo(completa),
     situacao: situacaoDa(completa, agora),
     souAdmin,
+    souOrganizador: quemVe?.id === organizadorId,
     souConfirmado,
     organizador: quemVe && nomeDe(organizadorId),
     confirmados:
       quemVe && confirmados.map(({ pessoaId, posicoes }) => ({ nome: nomeDe(pessoaId), posicoes })),
     orientacoes: souAdmin || souConfirmado ? orientacoes : null,
-    minha: meuLugar(completa, quemVe?.minhas.get(completa.id), fila, agora),
+    minha: meuLugar(completa, quemVe?.minhas.get(completa.id), fila, nomeDe, agora),
     pedidosPendentes: souAdmin
       ? fila.filter((pedido) => esperaResposta(pedido, completa, agora)).length
       : null,
+    convidados: souAdmin ? convidados.map(comNome) : null,
+    coOrganizadores: souAdmin ? coOrganizadores.map(comNome) : null,
   };
 }
 
-/** Quem cancelou não está na partida. Com o jogo começado, ninguém mais espera nada (RN-31). */
+/**
+ * Quem cancelou ou não tem mais convite não está na partida. Com o jogo começado, ninguém mais
+ * espera nada (RN-31).
+ */
 function meuLugar(
   partida: Partida,
   minha: Participacao | undefined,
   fila: readonly Participacao[],
+  nomeDe: (id: string) => string,
   agora: Date,
 ): MeuLugar | null {
-  if (!minha || minha.situacao === 'cancelado') {
+  if (!minha) {
     return null;
   }
-  const { situacao, posicoes, pedidoEm, pessoaId } = minha;
+  const { situacao, posicoes, pedidoEm, pessoaId, convidadoPor } = minha;
+  if (
+    situacao === 'cancelado' ||
+    situacao === 'convite-recusado' ||
+    situacao === 'convite-expirado' ||
+    situacao === 'convite-cancelado' ||
+    (situacao === 'convidado' && !conviteVale(partida, minha, agora))
+  ) {
+    return null;
+  }
   const espera = situacao === 'pendente' || situacao === 'espera';
   if (espera && agora >= partida.inicio) {
     return null;
   }
   const naEspera = fila.filter((uma) => uma.situacao === 'espera');
   const lugar = naEspera.findIndex((uma) => uma.pessoaId === pessoaId) + 1;
-  return { situacao, posicoes, pedidoEm, lugarNaEspera: situacao === 'espera' ? lugar : null };
+  return {
+    situacao,
+    posicoes,
+    pedidoEm,
+    lugarNaEspera: situacao === 'espera' ? lugar : null,
+    convidadoPor: situacao === 'convidado' && convidadoPor ? nomeDe(convidadoPor) : null,
+  };
 }

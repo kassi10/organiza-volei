@@ -1,5 +1,5 @@
 import type { FiltroDeJogos } from '../../dominio/partida/filtro-de-jogos.js';
-import type { Partida } from '../../dominio/partida/partida.js';
+import type { CoOrganizador, Partida } from '../../dominio/partida/partida.js';
 
 /** Quando os admins foram avisados (RN-63) e lembrados (RN-70) dos pedidos pela última vez. */
 export interface AvisosFeitos {
@@ -15,8 +15,8 @@ export interface Partidas {
   /** Até o fim da transação, as ações nesta partida acontecem uma de cada vez. */
   travar(codigo: string): Promise<Partida | null>;
   /**
-   * As que ainda não terminaram e que a pessoa organiza ou joga, mais as que não começaram e em que
-   * ela espera resposta ou vaga. Da mais perto para a mais longe.
+   * As que ainda não terminaram e que a pessoa organiza, ajuda a organizar ou joga, mais as que não
+   * começaram e em que ela foi convidada ou espera resposta ou vaga. Da mais perto para a mais longe.
    */
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]>;
   /** As que já terminaram e que a pessoa organizou ou jogou, da mais recente para a mais antiga. */
@@ -24,6 +24,8 @@ export interface Partidas {
   /** As que aparecem na lista de jogos (filtro-de-jogos.ts), da mais perto para a mais longe. */
   jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;
   quantasCriou(organizadorId: string, desde: Date): Promise<number>;
+  /** Troca a lista inteira. Quem muda trava a partida antes. */
+  salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void>;
   avisosDosPedidos(partidaId: string): Promise<AvisosFeitos>;
   marcarAvisosDosPedidos(partidaId: string, feitos: Partial<AvisosFeitos>): Promise<void>;
 }

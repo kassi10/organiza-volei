@@ -1,7 +1,8 @@
 import type { MotivoDaRecusa, Participacao } from '../../dominio/participacao/participacao.js';
 import { aprovar, exigirAdmin, recusar } from '../../dominio/participacao/responder.js';
-import { faltamParaOMinimo, type Partida } from '../../dominio/partida/partida.js';
+import type { Partida } from '../../dominio/partida/partida.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
+import { avisarSeFechou } from '../avisos/avisar-se-fechou.js';
 import type { Avisos } from '../avisos/avisos.js';
 import { acharPartida } from '../partida/achar-partida.js';
 import { mostrarPartidas, type PartidaVista } from '../partida/partida-vista.js';
@@ -129,12 +130,7 @@ export class PedidosDaPartida {
         await avisos.avisar([pessoaId], { tipo: situacao, codigo }, agora);
       }
     }
-    // RN-18. Quem acabou de entrar recebe só o próprio aviso, e quem aprovou viu na tela.
-    if (faltamParaOMinimo(antes) > 0 && faltamParaOMinimo(depois) === 0) {
-      const jaEstavam = antes.confirmados.map(({ pessoaId }) => pessoaId);
-      const avisados = jaEstavam.filter((pessoaId) => pessoaId !== admin);
-      await avisos.avisar(avisados, { tipo: 'partida-confirmada', codigo }, agora);
-    }
+    await avisarSeFechou(avisos, antes, depois, admin, agora);
   }
 
   private async mostrar(

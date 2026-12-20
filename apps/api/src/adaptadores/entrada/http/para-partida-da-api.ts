@@ -1,5 +1,8 @@
-import type { PartidaDaApi, ResumoDaPartida } from '@voleka/contratos';
-import type { PartidaVista } from '../../../aplicacao/partida/partida-vista.js';
+import type { PartidaDaApi, PessoaNaPartida, ResumoDaPartida } from '@voleka/contratos';
+import type {
+  PartidaVista,
+  PessoaNaPartida as PessoaNaPartidaVista,
+} from '../../../aplicacao/partida/partida-vista.js';
 
 /** Campo por campo, para um dado novo da partida nunca sair sem alguém decidir. */
 export function paraResumoDaApi({ partida, ...vista }: PartidaVista): ResumoDaPartida {
@@ -33,6 +36,7 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
   return {
     ...paraResumoDaApi(vista),
     souAdmin: vista.souAdmin,
+    souOrganizador: vista.souOrganizador,
     souConfirmado: vista.souConfirmado,
     organizador: vista.organizador,
     confirmados: vista.confirmados,
@@ -42,5 +46,11 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
       pedidoEm: vista.minha.pedidoEm?.toISOString() ?? null,
     },
     pedidosPendentes: vista.pedidosPendentes,
+    convidados: vista.convidados?.map(paraPessoaDaApi) ?? null,
+    coOrganizadores: vista.coOrganizadores?.map(paraPessoaDaApi) ?? null,
   };
+}
+
+function paraPessoaDaApi({ pessoaId, nome }: PessoaNaPartidaVista): PessoaNaPartida {
+  return { pessoa: pessoaId, nome };
 }

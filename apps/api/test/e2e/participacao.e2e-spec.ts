@@ -40,6 +40,7 @@ describe('Participação', () => {
       posicoes: ['central'],
       pedidoEm: '2026-12-19T12:00:00.000Z',
       lugarNaEspera: null,
+      convidadoPor: null,
     });
     expect((await api.chamar('get', rota, ana)).body).toMatchObject({
       pedidosPendentes: 1,

@@ -33,6 +33,27 @@ export class MinhaParticipacaoController {
     return paraPartidaDaApi(await this.minha.sair(pessoa.id, codigo));
   }
 
+  /** O fixo confirma que vai. */
+  @Post('presenca')
+  @HttpCode(200)
+  async confirmar(
+    @QuemEstaLogado() pessoa: Pessoa,
+    @Param('codigo') codigo: string,
+    @Body() corpo: unknown,
+  ): Promise<PartidaDaApi> {
+    const posicoes = lerPosicoes(lerObjeto(corpo, 'corpo').posicoes);
+    return paraPartidaDaApi(await this.minha.confirmar(pessoa.id, codigo, posicoes));
+  }
+
+  /** O fixo avisa que não vai. */
+  @Delete('presenca')
+  async recusarConvite(
+    @QuemEstaLogado() pessoa: Pessoa,
+    @Param('codigo') codigo: string,
+  ): Promise<PartidaDaApi> {
+    return paraPartidaDaApi(await this.minha.recusarConvite(pessoa.id, codigo));
+  }
+
   @Put('posicao')
   async mudarPosicao(
     @QuemEstaLogado() pessoa: Pessoa,

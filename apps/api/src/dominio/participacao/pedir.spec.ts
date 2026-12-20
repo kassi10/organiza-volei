@@ -29,6 +29,8 @@ describe('pedir', () => {
       respondidoEm: null,
       motivo: null,
       desde: null,
+      convidadoPor: null,
+      convidadoEm: null,
     });
   });
 

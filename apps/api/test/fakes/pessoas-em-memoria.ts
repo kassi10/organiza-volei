@@ -21,6 +21,11 @@ export class PessoasEmMemoria implements Pessoas {
     return new Map(achadas.map(({ id, nome }) => [id, nome]));
   }
 
+  async porTelefone(telefone: string): Promise<Map<string, string>> {
+    const achadas = this.todas.filter((pessoa) => pessoa.telefone === telefone);
+    return new Map(achadas.map(({ id, nome }) => [id, nome]));
+  }
+
   async contatosDe(ids: readonly string[]): Promise<Map<string, Contato>> {
     const achadas = this.todas.filter((pessoa) => ids.includes(pessoa.id));
     return new Map(achadas.map(({ id, nome, telefone }) => [id, { nome, telefone }]));

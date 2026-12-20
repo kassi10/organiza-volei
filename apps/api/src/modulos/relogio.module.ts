@@ -8,6 +8,7 @@ import { EnviarEmailDeAviso } from '../aplicacao/avisos/enviar-email-de-aviso.js
 import { EnviarNotificacaoDeAviso } from '../aplicacao/avisos/enviar-notificacao-de-aviso.js';
 import { LembrarDosPedidos } from '../aplicacao/avisos/lembrar-dos-pedidos.js';
 import { EsquecerCodigo } from '../aplicacao/login/esquecer-codigo.js';
+import { VencerConvite } from '../aplicacao/participacao/vencer-convite.js';
 import {
   type ExecutorDeTarefa,
   EXECUTORES_DE_TAREFA,
@@ -23,9 +24,10 @@ import { ProcessarRelogio } from '../aplicacao/relogio/processar-relogio.js';
 import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
 import { AvisosModule } from './avisos.module.js';
 import { LoginModule } from './login.module.js';
+import { PartidaModule } from './partida.module.js';
 
 @Module({
-  imports: [AvisosModule, LoginModule],
+  imports: [AvisosModule, LoginModule, PartidaModule],
   controllers: [RelogioController],
   providers: [
     {
@@ -48,6 +50,7 @@ import { LoginModule } from './login.module.js';
         LembrarDosPedidos,
         EnviarEmailDeAviso,
         EnviarNotificacaoDeAviso,
+        VencerConvite,
       ],
       useFactory: (...executores: ExecutorDeTarefa[]) => executores,
     },

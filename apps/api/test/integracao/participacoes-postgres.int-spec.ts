@@ -1,14 +1,24 @@
 import { sql } from 'drizzle-orm';
+import { AgendaPostgres } from '../../src/adaptadores/saida/postgres/agenda-postgres.js';
 import { EmailsDeAvisoPostgres } from '../../src/adaptadores/saida/postgres/emails-de-aviso-postgres.js';
+import { InscricoesPostgres } from '../../src/adaptadores/saida/postgres/inscricoes-postgres.js';
 import { ParticipacoesPostgres } from '../../src/adaptadores/saida/postgres/participacoes-postgres.js';
 import { PartidasPostgres } from '../../src/adaptadores/saida/postgres/partidas-postgres.js';
 import { PessoasPostgres } from '../../src/adaptadores/saida/postgres/pessoas-postgres.js';
+import { TransacaoPostgres } from '../../src/adaptadores/saida/postgres/transacao-postgres.js';
 import { SegredosDoNode } from '../../src/adaptadores/saida/segredos/segredos-do-node.js';
+import { Avisos } from '../../src/aplicacao/avisos/avisos.js';
+import { AvisosDosPedidos } from '../../src/aplicacao/avisos/avisos-dos-pedidos.js';
+import { ConvitesDaPartida } from '../../src/aplicacao/participacao/convites-da-partida.js';
+import { MinhaParticipacao } from '../../src/aplicacao/participacao/minha-participacao.js';
+import { PedidosDaPartida } from '../../src/aplicacao/participacao/pedidos-da-partida.js';
+import { VencerConvite } from '../../src/aplicacao/participacao/vencer-convite.js';
 import type { Participacao } from '../../src/dominio/participacao/participacao.js';
-import type { Partida } from '../../src/dominio/partida/partida.js';
+import { type Partida, vagasRestantes } from '../../src/dominio/partida/partida.js';
 import { participacaoDeTeste } from '../fakes/participacao-de-teste.js';
 import { partidaDeTeste } from '../fakes/partida-de-teste.js';
 import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
+import { RelogioFalso } from '../fakes/relogio-falso.js';
 import { type BancoDeTeste, iniciarBancoDeTeste } from './banco-de-teste.js';
 
 const AGORA = new Date('2026-12-19T15:00:00Z');
@@ -138,10 +148,22 @@ describe('Participações com o Postgres', () => {
 
   it('Minhas partidas: quem espera resposta vê até o jogo começar, e quem saiu não vê', async () => {
     const porSituacao = new Map<string, Partida>();
-    for (const situacao of ['pendente', 'espera', 'confirmado', 'recusado', 'cancelado'] as const) {
+    for (const situacao of [
+      'pendente',
+      'espera',
+      'confirmado',
+      'recusado',
+      'cancelado',
+      'convidado',
+      'convite-recusado',
+      'convite-expirado',
+      'convite-cancelado',
+    ] as const) {
       const partida = await nova();
       porSituacao.set(partida.id, partida);
-      await participacoes.salvar([pedido(partida, bia, { situacao, desde: AGORA })]);
+      await participacoes.salvar([
+        pedido(partida, bia, { situacao, desde: AGORA, convidadoEm: AGORA }),
+      ]);
     }
     const situacoesDe = async (achadas: Partida[]) => {
       const ids = achadas.map(({ id }) => id);
@@ -152,11 +174,136 @@ describe('Participações com o Postgres', () => {
     const depois = (minutos: number) => new Date(inicio.getTime() + minutos * 60_000);
 
     const antes = await partidas.proximasDe(bia, AGORA, 50);
-    expect(await situacoesDe(antes)).toEqual(['confirmado', 'espera', 'pendente']);
+    expect(await situacoesDe(antes)).toEqual(['confirmado', 'convidado', 'espera', 'pendente']);
     expect(await situacoesDe(await partidas.proximasDe(bia, inicio, 50))).toEqual(['confirmado']);
     expect(await situacoesDe(await partidas.anterioresDe(bia, depois(121), 50))).toEqual([
       'confirmado',
     ]);
+  });
+
+  it('guarda o convite, e ele ocupa a vaga', async () => {
+    const partida = await nova({ vagas: 3, minimo: 2 });
+    const convite = pedido(partida, bia, {
+      situacao: 'convidado',
+      pedidoEm: null,
+      convidadoPor: ana,
+      convidadoEm: AGORA,
+    });
+    await participacoes.salvar([
+      convite,
+      pedido(partida, caio, { situacao: 'confirmado', desde: AGORA }),
+    ]);
+
+    expect(await participacoes.da(partida.id, bia)).toEqual(convite);
+    const lida = (await partidas.porCodigo(partida.codigo))!;
+    expect(lida.convidados).toEqual([{ pessoaId: bia, convidadoEm: AGORA }]);
+    expect(lida.confirmados.map(({ pessoaId }) => pessoaId)).toEqual([caio]);
+    expect(vagasRestantes(lida)).toBe(1);
+  });
+
+  it('co-organizadores: entram, saem e enxergam a partida em Minhas partidas', async () => {
+    const partida = await nova();
+    const daBia = { pessoaId: bia, desde: AGORA };
+    const doCaioTambem = { pessoaId: caio, desde: DEPOIS };
+    await partidas.salvarCoOrganizadores(partida.id, [daBia, doCaioTambem]);
+    expect((await partidas.porCodigo(partida.codigo))!.coOrganizadores).toEqual([
+      daBia,
+      doCaioTambem,
+    ]);
+    const fim = new Date(partida.inicio.getTime() + partida.duracaoMin * 60_000);
+    expect(await partidas.proximasDe(bia, AGORA, 50)).toHaveLength(1);
+    expect(await partidas.anterioresDe(bia, fim, 50)).toHaveLength(1);
+
+    await partidas.salvarCoOrganizadores(partida.id, [doCaioTambem]);
+    expect((await partidas.porCodigo(partida.codigo))!.coOrganizadores).toEqual([doCaioTambem]);
+    expect(await partidas.proximasDe(bia, AGORA, 50)).toEqual([]);
+    await partidas.salvarCoOrganizadores(partida.id, []);
+    expect((await partidas.porCodigo(partida.codigo))!.coOrganizadores).toEqual([]);
+  });
+
+  describe('duas ações ao mesmo tempo', () => {
+    const montar = () => {
+      const agenda = new AgendaPostgres(teste.banco);
+      const relogio = new RelogioFalso(AGORA.toISOString());
+      const avisos = new Avisos({
+        agenda,
+        inscricoes: new InscricoesPostgres(teste.banco),
+        comNotificacao: false,
+      });
+      const deps = { agenda, relogio, partidas, participacoes, pessoas, avisos };
+      const comTransacao = { ...deps, transacao: new TransacaoPostgres(teste.banco) };
+      return {
+        relogio,
+        convites: new ConvitesDaPartida(comTransacao),
+        pedidos: new PedidosDaPartida(comTransacao),
+        minha: new MinhaParticipacao({
+          ...comTransacao,
+          avisosDosPedidos: new AvisosDosPedidos(deps),
+        }),
+        vencer: (codigo: string, pessoaId: string, quando: Date) =>
+          teste.banco.emTransacao(() =>
+            new VencerConvite(deps).executar({ codigo, pessoaId }, quando),
+          ),
+      };
+    };
+    const comUmaVaga = () =>
+      nova({ vagas: 2, minimo: 2, confirmados: [{ pessoaId: ana, posicoes: [], desde: AGORA }] });
+    const ocupadas = async ({ codigo }: Partida) => {
+      const { confirmados, convidados } = (await partidas.porCodigo(codigo))!;
+      return confirmados.length + convidados.length;
+    };
+
+    it('dois convites para a última vaga: só um ocupa', async () => {
+      const { convites } = montar();
+      for (let i = 0; i < 5; i++) {
+        const partida = await comUmaVaga();
+        const desfechos = await Promise.allSettled([
+          convites.convidar(ana, partida.codigo, [bia]),
+          convites.convidar(ana, partida.codigo, [caio]),
+        ]);
+        expect(desfechos.map(({ status }) => status).toSorted()).toEqual(['fulfilled', 'rejected']);
+        expect(await ocupadas(partida)).toBe(2);
+      }
+    });
+
+    it('um convite e uma aprovação para a última vaga: só um ocupa', async () => {
+      const { convites, pedidos } = montar();
+      for (let i = 0; i < 5; i++) {
+        const partida = await comUmaVaga();
+        await participacoes.salvar([pedido(partida, caio)]);
+        await Promise.allSettled([
+          convites.convidar(ana, partida.codigo, [bia]),
+          pedidos.aprovar(ana, partida.codigo, [caio]),
+        ]);
+        expect(await ocupadas(partida)).toBe(2);
+      }
+    });
+
+    it('cancelar e confirmar o mesmo convite: vale o primeiro', async () => {
+      const { convites, minha } = montar();
+      for (let i = 0; i < 5; i++) {
+        const partida = await nova({ jeitoDeJogar: 'rodizio' });
+        await convites.convidar(ana, partida.codigo, [bia]);
+        const desfechos = await Promise.allSettled([
+          minha.confirmar(bia, partida.codigo, []),
+          convites.cancelar(ana, partida.codigo, bia),
+        ]);
+        expect(desfechos.map(({ status }) => status).toSorted()).toEqual(['fulfilled', 'rejected']);
+      }
+    });
+
+    it('confirmar e vencer ao mesmo tempo: no prazo, o convite não vale mais', async () => {
+      const { convites, minha, relogio, vencer } = montar();
+      const partida = await nova({ jeitoDeJogar: 'rodizio' });
+      await convites.convidar(ana, partida.codigo, [bia]);
+      relogio.definir(partida.prazoParaFechar.toISOString());
+      const [confirmou] = await Promise.allSettled([
+        minha.confirmar(bia, partida.codigo, []),
+        vencer(partida.codigo, bia, partida.prazoParaFechar),
+      ]);
+      expect(confirmou.status).toBe('rejected');
+      expect((await participacoes.da(partida.id, bia))?.situacao).toBe('convite-expirado');
+    });
   });
 
   it('travar a partida faz a segunda ação esperar a primeira terminar', async () => {
@@ -226,6 +373,49 @@ describe('Participações com o Postgres', () => {
 
     expect(await participacoes.jogosCumpridos([bia, caio], AGORA)).toEqual(new Map([[bia, 2]]));
     expect(await participacoes.jogosCumpridos([], AGORA)).toEqual(new Map());
+  });
+
+  it('quem já jogou junto, e quando foi a última vez (D-105)', async () => {
+    const eva = (await pessoas.criar(pessoaDeTeste({ nome: 'eva', email: 'eva@exemplo.com' })))!.id;
+    const jogo = async (inicio: string, organizadorId: string, ...confirmados: string[]) => {
+      const partida = await nova({ inicio: new Date(inicio), organizadorId });
+      await participacoes.salvar(
+        confirmados.map((quem) => pedido(partida, quem, { situacao: 'confirmado', desde: AGORA })),
+      );
+      return partida;
+    };
+    const antigo = await jogo('2026-12-04T23:00:00Z', ana, bia, caio);
+    await jogo('2026-12-11T23:00:00Z', caio, bia);
+    await jogo('2026-12-24T23:00:00Z', ana, bia);
+    const futuro = await jogo('2026-12-25T23:00:00Z', bia);
+    await participacoes.salvar([pedido(antigo, eva, { situacao: 'recusado' })]);
+    await partidas.salvarCoOrganizadores(futuro.id, [{ pessoaId: eva, desde: AGORA }]);
+
+    expect(await participacoes.companheirosDe(ana, AGORA)).toEqual(
+      new Map([
+        [bia, new Date('2026-12-04T23:00:00Z')],
+        [caio, new Date('2026-12-04T23:00:00Z')],
+      ]),
+    );
+    expect(await participacoes.companheirosDe(bia, AGORA)).toEqual(
+      new Map<string, Date | null>([
+        [ana, new Date('2026-12-04T23:00:00Z')],
+        [caio, new Date('2026-12-11T23:00:00Z')],
+        [eva, null],
+      ]),
+    );
+  });
+
+  it('acha pelo telefone todas as pessoas que têm aquele número', async () => {
+    const telefone = '+5549988887777';
+    const ids = [];
+    for (const nome of ['gabi', 'hugo']) {
+      const email = `${nome}@exemplo.com`;
+      ids.push((await pessoas.criar(pessoaDeTeste({ nome, email, telefone })))!.id);
+    }
+    const achadas = await pessoas.porTelefone(telefone);
+    expect([...achadas.keys()].toSorted()).toEqual(ids.toSorted());
+    expect(await pessoas.porTelefone('+5549988887770')).toEqual(new Map());
   });
 
   it('guarda quando os admins foram avisados e lembrados, um sem mexer no outro', async () => {

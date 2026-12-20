@@ -4,7 +4,15 @@ import type { Posicao } from '../partida/posicao.js';
 
 /** As outras situações da seção 4.4 das regras entram com as funcionalidades delas. */
 export type SituacaoDaParticipacao =
-  'pendente' | 'confirmado' | 'espera' | 'recusado' | 'cancelado';
+  | 'pendente'
+  | 'confirmado'
+  | 'espera'
+  | 'recusado'
+  | 'cancelado'
+  | 'convidado'
+  | 'convite-recusado'
+  | 'convite-expirado'
+  | 'convite-cancelado';
 
 /** Os motivos prontos da recusa (RN-69). */
 export type MotivoDaRecusa = 'time-fechado' | 'nivel' | 'historico';
@@ -26,6 +34,9 @@ export interface Participacao {
   motivo: MotivoDaRecusa | null;
   /** Quando ficou confirmado. */
   desde: Date | null;
+  /** O admin que chamou o fixo, e quando (RN-24 e RN-27). */
+  convidadoPor: string | null;
+  convidadoEm: Date | null;
 }
 
 export function exigirQueNaoComecou(partida: Partida, agora: Date): void {

@@ -22,6 +22,11 @@ export interface Participacoes {
    * tem nenhuma fica de fora do mapa.
    */
   jogosCumpridos(pessoaIds: readonly string[], agora: Date): Promise<Map<string, number>>;
+  /**
+   * Quem já esteve numa partida com a pessoa, confirmado ou organizando, e o começo do último jogo
+   * juntos. null quando o único ainda não aconteceu.
+   */
+  companheirosDe(pessoaId: string, agora: Date): Promise<Map<string, Date | null>>;
 }
 
 export const PARTICIPACOES = Symbol('Participacoes');

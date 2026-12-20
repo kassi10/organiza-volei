@@ -78,6 +78,8 @@ export class ParticipacoesPostgres implements Participacoes {
           respondidoEm: sql`excluded.respondido_em`,
           motivo: sql`excluded.motivo`,
           desde: sql`excluded.desde`,
+          convidadoPor: sql`excluded.convidado_por`,
+          convidadoEm: sql`excluded.convidado_em`,
         },
       });
   }
@@ -99,6 +101,31 @@ export class ParticipacoesPostgres implements Participacoes {
       .delete(pedidosFeitos)
       .where(and(eq(pedidosFeitos.pessoaId, pessoaId), lt(pedidosFeitos.feitoEm, antigos)));
     await banco.insert(pedidosFeitos).values({ pessoaId, partidaId, feitoEm: agora });
+  }
+
+  async companheirosDe(pessoaId: string, agora: Date): Promise<Map<string, Date | null>> {
+    const { rows } = await this.banco.atual().execute<{
+      pessoa: string;
+      ultimo: number | null;
+    }>(sql`
+      WITH gente AS (
+        SELECT partida_id, pessoa_id FROM participacoes WHERE situacao = 'confirmado'
+        UNION
+        SELECT partida_id, pessoa_id FROM co_organizadores
+        UNION
+        SELECT id, organizador_id FROM partidas
+      )
+      SELECT outra.pessoa_id AS pessoa,
+        (extract(epoch FROM max(inicio) FILTER (WHERE inicio <= ${agora.toISOString()}::timestamptz))
+          * 1000)::float8 AS ultimo
+      FROM gente AS eu
+      JOIN gente AS outra USING (partida_id)
+      JOIN partidas ON partidas.id = partida_id
+      WHERE eu.pessoa_id = ${pessoaId} AND outra.pessoa_id <> ${pessoaId}
+      GROUP BY outra.pessoa_id`);
+    return new Map(
+      rows.map(({ pessoa, ultimo }) => [pessoa, ultimo === null ? null : new Date(ultimo)]),
+    );
   }
 
   /** A mesma regra de foiCumprida, em SQL. */

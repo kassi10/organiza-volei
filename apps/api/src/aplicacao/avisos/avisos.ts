@@ -1,7 +1,8 @@
 import type { Agenda } from '../portas/agenda.js';
 import type { Inscricoes } from '../portas/inscricoes.js';
 
-export type TipoDeAviso = 'pedidos' | 'confirmado' | 'espera' | 'recusado' | 'partida-confirmada';
+export type TipoDeAviso =
+  'pedidos' | 'confirmado' | 'espera' | 'recusado' | 'partida-confirmada' | 'convite-cancelado';
 
 export interface Aviso {
   tipo: TipoDeAviso;

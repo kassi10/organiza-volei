@@ -17,7 +17,7 @@ Todas são **[ESCOLHA DO CLAUDE]** e o dono do produto pode mudar.
 | # | Decisão | Motivo |
 |---|---|---|
 | D-105 | **Pelo nome, o organizador só encontra quem já esteve numa partida com ele. Pelo telefone completo, encontra qualquer pessoa cadastrada** | Com a busca por nome aberta, qualquer conta nova poderia listar o nome de todo mundo. Quem tem o telefone já conhece a pessoa |
-| D-106 | **A busca mostra o nome e o último jogo junto, nunca o telefone.** Cada pessoa faz até 60 buscas por hora | O último jogo separa duas pessoas com o mesmo nome. O limite impede descobrir nomes tentando telefones em sequência |
+| D-106 | **A busca mostra o nome e o último jogo junto, nunca o telefone.** Cada pessoa procura até 30 telefones por hora | O último jogo separa duas pessoas com o mesmo nome. O limite impede descobrir nomes tentando telefones em sequência |
 | D-107 | **O convite vence sozinho pelo relógio**, no prazo para fechar, ou 2 horas antes do jogo se foi feito depois. Feito nas últimas 2 horas, vale até o jogo começar | RN-27. As últimas 2 horas não estavam na regra |
 | D-108 | **Só vira fixo quem está fora da partida.** Quem tem pedido esperando é aprovado no pedido, e quem está na lista de espera continua na ordem dela | Um convite não pode furar a fila de quem pediu antes |
 | D-109 | **O co-organizador pode sair da organização sozinho** | Ele é adicionado sem confirmar, e sem isso receberia avisos sem ter como parar |
@@ -58,7 +58,7 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 - `limiteDoConvite(partida, convidadoEm: Date): Date`
 - Erros novos: `SEM_VAGA` "Não há vaga para todas as pessoas escolhidas.", `JA_ESTA_NA_PARTIDA` "Esta pessoa já está na partida ou já pediu para entrar.", `CONVITE_NAO_VALE` "Este convite não vale mais. Você pode pedir para participar.", `JA_CONFIRMOU` "Esta pessoa já confirmou a presença."
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Com 2 vagas, convidar 3 pessoas não convida ninguém (`SEM_VAGA`). Com 3, convida as três, e as vagas chegam a zero.
   - Convida quem nunca esteve, quem foi recusado (RN-33), quem cancelou e quem deixou o convite vencer. Recusa quem está confirmado, pendente ou na espera. Quem já está convidado fica como está.
   - Só admin convida e cancela. Depois do começo do jogo, ninguém.
@@ -66,8 +66,8 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
   - Recusar e depois pedir vira pedido pendente normal (RN-65). Quem está convidado e manda um pedido continua convidado.
   - Convite com o prazo passado não é aceito, mesmo antes de o relógio rodar, e a pessoa já pode pedir. Cancelar o convite de quem acabou de confirmar dá `JA_CONFIRMOU`.
   - Limite: convite antes do prazo para fechar vence no prazo; depois dele, 2 horas antes do jogo; nas últimas 2 horas, no começo do jogo. `vencerConvite` antes do limite não muda nada.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
-- [ ] **Passo 5: commit** `Fixos: convidar, confirmar e recusar`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
+- [x] **Passo 5: commit** `Fixos: convidar, confirmar e recusar`
 
 ### Tarefa 2: Domínio: co-organizadores
 
@@ -78,9 +78,9 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 - `adicionarCoOrganizador(partida, pessoaId, quem, agora): CoOrganizador[]`, `tirarCoOrganizador(partida, pessoaId, quem): CoOrganizador[]`
 - Erros novos: `SO_O_ORGANIZADOR` "Só quem criou a partida pode mudar quem organiza.", `MUITOS_CO_ORGANIZADORES` "Uma partida tem até 5 co-organizadores.", `PARTIDA_ENCERRADA` "Esta partida já terminou."
 
-- [ ] **Passo 1: testes:** só o organizador adiciona e tira (RN-22); o co-organizador tira só a si mesmo (D-109); ninguém tira o organizador; adicionar quem já é não muda nada nem a ordem; o 6º é recusado (D-111); depois do fim do jogo não muda mais; quem era confirmado continua confirmado ao sair da organização; o co-organizador aprova pedidos e convida fixos.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5: commit** `Partida: co-organizadores`
+- [x] **Passo 1: testes:** só o organizador adiciona e tira (RN-22); o co-organizador tira só a si mesmo (D-109); ninguém tira o organizador; adicionar quem já é não muda nada nem a ordem; o 6º é recusado (D-111); depois do fim do jogo não muda mais; quem era confirmado continua confirmado ao sair da organização; o co-organizador aprova pedidos e convida fixos.
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5: commit** `Partida: co-organizadores`
 
 ### Tarefa 3: Banco e casos de uso
 
@@ -93,26 +93,26 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 - Aviso novo `convite-cancelado` (RN-83). O aviso `partida-confirmada` também sai quando a confirmação de um fixo completa o mínimo.
 - `PartidaVista` ganha `souOrganizador`, `convidados` e `coOrganizadores` (só para admin), e `minha.situacao` ganha `'convidado'` com `convidadoPor` (nome).
 
-- [ ] **Passo 1: testes de integração:** os mesmos casos nos dois repositórios; dois convites ao mesmo tempo para a última vaga; convite e aprovação ao mesmo tempo para a última vaga; confirmar e vencer ao mesmo tempo. Próximas traz as partidas em que a pessoa é convidada ou co-organizadora, e Anteriores, as em que foi co-organizadora.
-- [ ] **Passo 2: testes de caso de uso:** o convite que vence libera a vaga; se o prazo mudou, a tarefa se agenda de novo; cancelar avisa a pessoa, e quem recusou sozinho não recebe aviso; os avisos de pedidos chegam a todos os admins.
-- [ ] **Passo 3:** ver falhar. **Passo 4:** implementar. **Passo 5:** ver passar, com a migração aplicada num banco que já tem partidas.
-- [ ] **Passo 6: commit** `Fixos e co-organizadores: banco e casos de uso`
+- [x] **Passo 1: testes de integração:** os mesmos casos nos dois repositórios; dois convites ao mesmo tempo para a última vaga; convite e aprovação ao mesmo tempo para a última vaga; confirmar e vencer ao mesmo tempo. Próximas traz as partidas em que a pessoa é convidada ou co-organizadora, e Anteriores, as em que foi co-organizadora.
+- [x] **Passo 2: testes de caso de uso:** o convite que vence libera a vaga; se o prazo mudou, a tarefa se agenda de novo; cancelar avisa a pessoa, e quem recusou sozinho não recebe aviso; os avisos de pedidos chegam a todos os admins.
+- [x] **Passo 3:** ver falhar. **Passo 4:** implementar. **Passo 5:** ver passar, com a migração aplicada num banco que já tem partidas.
+- [x] **Passo 6: commit** `Fixos e co-organizadores: banco e casos de uso`
 
 ### Tarefa 4: Rotas e busca de pessoas
 
-**Arquivos:** criar `aplicacao/conta/buscar-pessoas.ts`, `aplicacao/portas/limite-de-buscas.ts`, `adaptadores/entrada/http/{convites,organizacao,presenca}.controller.ts`, `packages/contratos/src/convites.ts`; modificar `para-partida-da-api.ts`, `pessoas-postgres.ts`.
+**Arquivos:** criar `aplicacao/participacao/buscar-pessoas.ts`, `aplicacao/portas/limite-de-buscas.ts`, `adaptadores/saida/memoria/limite-de-buscas-em-memoria.ts`, `adaptadores/entrada/http/time.controller.ts`, `packages/contratos/src/time.ts`; modificar `minha-participacao.controller.ts`, `para-partida-da-api.ts`, `pessoas-postgres.ts`.
 
 **Produz:**
 - `POST /partidas/:codigo/pessoas` `{ busca }` → `PessoaAchada[] { pessoa, nome, ultimoJogo: string | null, lugar: 'confirmado' | 'convidado' | 'pendente' | 'espera' | null, admin: boolean }`, até 20. Sem texto, devolve quem jogou com o admin por último.
 - `POST /partidas/:codigo/convites` `{ pessoas }`, `DELETE /partidas/:codigo/convites/:pessoa`, `POST /partidas/:codigo/organizadores` `{ pessoa }`, `DELETE /partidas/:codigo/organizadores/:pessoa`, `POST /partidas/:codigo/presenca` `{ posicoes }`, `DELETE /partidas/:codigo/presenca`. Todas devolvem `PartidaDaApi`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - Pelo nome, sem acento e sem diferença de maiúscula, só aparece quem esteve numa partida com o admin. Uma pessoa desconhecida com o mesmo nome não aparece. `%` e `_` são texto.
   - Pelo telefone em qualquer formato, acha qualquer pessoa, e só com o número completo.
-  - Quem não é admin recebe 403, e a 61ª busca na hora recebe 429. A resposta não tem telefone nem e-mail, e o texto buscado não aparece nos registros.
+  - Quem não é admin recebe 403, e o 31º telefone procurado na hora recebe 429. A resposta não tem telefone nem e-mail, e o texto buscado não aparece nos registros.
   - e2e: convidar, confirmar com posição, cancelar, recusar, virar co-organizador e aprovar um pedido, com cada resposta vista pelo admin, pelo fixo e por outra pessoa logada.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
-- [ ] **Passo 5: commit** `Fixos e co-organizadores: rotas e busca`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e arquitetura.
+- [x] **Passo 5: commit** `Fixos e co-organizadores: rotas e busca`
 
 ### Tarefa 5: Site: o fixo confirma
 

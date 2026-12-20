@@ -14,7 +14,9 @@ const HTTP_DIFERENTE: Partial<Record<CodigoDeErro, HttpStatus>> = {
   MUITAS_PARTIDAS: HttpStatus.TOO_MANY_REQUESTS,
   PARTIDA_NAO_ENCONTRADA: HttpStatus.NOT_FOUND,
   MUITOS_PEDIDOS: HttpStatus.TOO_MANY_REQUESTS,
+  MUITAS_BUSCAS: HttpStatus.TOO_MANY_REQUESTS,
   SO_QUEM_ORGANIZA: HttpStatus.FORBIDDEN,
+  SO_O_ORGANIZADOR: HttpStatus.FORBIDDEN,
 };
 
 /** Regra impedida vira código e mensagem. O resto segue o Nest: erro inesperado é 500 sem detalhes. */
