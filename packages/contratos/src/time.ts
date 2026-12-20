@@ -14,6 +14,8 @@ export interface PessoaAchada {
   /** O lugar dela nesta partida. */
   lugar: 'confirmado' | 'convidado' | 'pendente' | 'espera' | null;
   admin: boolean;
+  /** É quem está buscando. */
+  eu: boolean;
 }
 
 export interface NovosConvites {

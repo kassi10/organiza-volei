@@ -78,6 +78,8 @@ export interface MeuLugar {
   lugarNaEspera: number | null;
   /** O nome do admin que chamou. null para quem não tem convite esperando resposta. */
   convidadoPor: string | null;
+  /** Até quando dá para confirmar (RN-27). null sem convite. */
+  conviteAte: string | null;
 }
 
 /** Alguém que o admin pode tirar do convite ou da organização. */
@@ -85,6 +87,8 @@ export interface PessoaNaPartida {
   /** O que identifica a pessoa nas rotas. */
   pessoa: string;
   nome: string;
+  /** É quem está vendo. */
+  eu: boolean;
 }
 
 /** O que a pessoa manda ao pedir para participar. A mensagem opcional vai vazia. */

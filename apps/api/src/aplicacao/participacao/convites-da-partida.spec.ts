@@ -83,7 +83,7 @@ describe('Fixos e co-organizadores', () => {
         quantosConfirmados: 1,
         vagasRestantes: 1,
         faltamParaOMinimo: 1,
-        convidados: [{ pessoaId: BIA, nome: 'Bia Lima' }],
+        convidados: [{ pessoaId: BIA, nome: 'Bia Lima', eu: false }],
       });
       expect((await ver.executar(CODIGO, CAIO)).convidados).toBeNull();
       expect((await ver.executar(CODIGO, null)).convidados).toBeNull();
@@ -95,7 +95,12 @@ describe('Fixos e co-organizadores', () => {
       expect(await ver.executar(CODIGO, BIA)).toMatchObject({
         souConfirmado: false,
         orientacoes: null,
-        minha: { situacao: 'convidado', convidadoPor: 'Ana Souza', pedidoEm: null },
+        minha: {
+          situacao: 'convidado',
+          convidadoPor: 'Ana Souza',
+          conviteAte: new Date(PRAZO),
+          pedidoEm: null,
+        },
       });
     });
 
@@ -142,7 +147,12 @@ describe('Fixos e co-organizadores', () => {
         souConfirmado: true,
         situacao: 'confirmada',
         orientacoes: 'Levar água',
-        minha: { situacao: 'confirmado', posicoes: ['central'], convidadoPor: null },
+        minha: {
+          situacao: 'confirmado',
+          posicoes: ['central'],
+          convidadoPor: null,
+          conviteAte: null,
+        },
       });
       expect(avisados()).toEqual([[ANA, 'partida-confirmada']]);
       await minha.confirmar(BIA, CODIGO, ['central']);
@@ -230,13 +240,13 @@ describe('Fixos e co-organizadores', () => {
       const vista = await organizacao.adicionar(ANA, CODIGO, BIA);
       expect(vista).toMatchObject({
         souOrganizador: true,
-        coOrganizadores: [{ pessoaId: BIA, nome: 'Bia Lima' }],
+        coOrganizadores: [{ pessoaId: BIA, nome: 'Bia Lima', eu: false }],
       });
       expect(await ver.executar(CODIGO, BIA)).toMatchObject({
         souAdmin: true,
         souOrganizador: false,
         orientacoes: 'Levar água',
-        coOrganizadores: [{ nome: 'Bia Lima' }],
+        coOrganizadores: [{ nome: 'Bia Lima', eu: true }],
       });
       expect((await ver.executar(CODIGO, CAIO)).coOrganizadores).toBeNull();
     });

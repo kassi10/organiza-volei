@@ -22,6 +22,8 @@ export interface PessoaAchada {
   /** O lugar dela nesta partida. */
   lugar: (typeof NA_PARTIDA)[number] | null;
   admin: boolean;
+  /** É quem está buscando. */
+  eu: boolean;
 }
 
 interface Dependencias {
@@ -65,11 +67,12 @@ export class BuscarPessoas {
         ultimoJogo: companheiros.get(pessoaId) ?? null,
         lugar: (lugares.get(pessoaId) ?? null) as PessoaAchada['lugar'],
         admin: ehAdmin(partida, pessoaId),
+        eu: pessoaId === admin,
       }));
-    const eu = achadas.filter(({ pessoaId }) => pessoaId === admin);
-    const outras = achadas.filter(({ pessoaId }) => pessoaId !== admin).toSorted(porUltimoJogo);
+    const quemBusca = achadas.filter(({ eu }) => eu);
+    const outras = achadas.filter(({ eu }) => !eu).toSorted(porUltimoJogo);
     // Quem busca só aparece se ainda puder se adicionar (D-110).
-    return [...eu.filter(({ lugar }) => lugar === null), ...outras].slice(0, MAXIMO);
+    return [...quemBusca.filter(({ lugar }) => lugar === null), ...outras].slice(0, MAXIMO);
   }
 }
 

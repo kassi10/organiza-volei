@@ -48,11 +48,12 @@ describe('Fixos e co-organizadores', () => {
     expect(convidou.body).toMatchObject({
       vagasRestantes: 10,
       quantosConfirmados: 1,
-      convidados: [{ pessoa: bia.id, nome: 'Bia Lima' }],
+      convidados: [{ pessoa: bia.id, nome: 'Bia Lima', eu: false }],
     });
     expect((await ver(bia)).minha).toMatchObject({
       situacao: 'convidado',
       convidadoPor: 'Ana Souza',
+      conviteAte: '2026-12-23T23:00:00.000Z',
     });
     expect(await ver(caio)).toMatchObject({ minha: null, convidados: null, vagasRestantes: 10 });
     expect(await ver()).toMatchObject({ convidados: null, coOrganizadores: null, minha: null });
@@ -107,7 +108,9 @@ describe('Fixos e co-organizadores', () => {
       .chamar('post', organizadores, ana)
       .send({ pessoa: bia.id })
       .expect(200);
-    expect(adicionou.body.coOrganizadores).toEqual([{ pessoa: bia.id, nome: 'Bia Lima' }]);
+    expect(adicionou.body.coOrganizadores).toEqual([
+      { pessoa: bia.id, nome: 'Bia Lima', eu: false },
+    ]);
     expect(await ver(bia)).toMatchObject({ souAdmin: true, souOrganizador: false });
 
     const pedido = { posicoes: ['central'], mensagem: '' };

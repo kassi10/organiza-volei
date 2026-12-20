@@ -44,6 +44,7 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
     minha: vista.minha && {
       ...vista.minha,
       pedidoEm: vista.minha.pedidoEm?.toISOString() ?? null,
+      conviteAte: vista.minha.conviteAte?.toISOString() ?? null,
     },
     pedidosPendentes: vista.pedidosPendentes,
     convidados: vista.convidados?.map(paraPessoaDaApi) ?? null,
@@ -51,6 +52,6 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
   };
 }
 
-function paraPessoaDaApi({ pessoaId, nome }: PessoaNaPartidaVista): PessoaNaPartida {
-  return { pessoa: pessoaId, nome };
+function paraPessoaDaApi({ pessoaId, nome, eu }: PessoaNaPartidaVista): PessoaNaPartida {
+  return { pessoa: pessoaId, nome, eu };
 }

@@ -5,7 +5,7 @@ import {
   type Partida,
   vagasRestantes,
 } from '../../dominio/partida/partida.js';
-import { conviteVale } from '../../dominio/participacao/convidar.js';
+import { conviteVale, limiteDoConvite } from '../../dominio/participacao/convidar.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { esperaResposta } from '../../dominio/participacao/responder.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
@@ -22,12 +22,16 @@ export interface MeuLugar {
   lugarNaEspera: number | null;
   /** O nome do admin que chamou. null para quem não tem convite esperando resposta. */
   convidadoPor: string | null;
+  /** Até quando dá para confirmar (RN-27). null sem convite. */
+  conviteAte: Date | null;
 }
 
 /** Quem o admin pode tirar do convite ou da organização. */
 export interface PessoaNaPartida {
   pessoaId: string;
   nome: string;
+  /** É quem está vendo. */
+  eu: boolean;
 }
 
 /** A partida e o que uma certa pessoa pode ver dela. */
@@ -118,7 +122,11 @@ function mostrar(completa: Partida, quemVe: QuemVe | null, agora: Date): Partida
   const souAdmin = quemVe !== null && ehAdmin(completa, quemVe.id);
   const souConfirmado = quemVe !== null && estaConfirmado(completa, quemVe.id);
   const nomeDe = (id: string) => quemVe?.nomes.get(id) ?? '';
-  const comNome = ({ pessoaId }: { pessoaId: string }) => ({ pessoaId, nome: nomeDe(pessoaId) });
+  const comNome = ({ pessoaId }: { pessoaId: string }) => ({
+    pessoaId,
+    nome: nomeDe(pessoaId),
+    eu: pessoaId === quemVe?.id,
+  });
   const fila = quemVe?.fila.filter(({ partidaId }) => partidaId === completa.id) ?? [];
 
   return {
@@ -179,5 +187,6 @@ function meuLugar(
     pedidoEm,
     lugarNaEspera: situacao === 'espera' ? lugar : null,
     convidadoPor: situacao === 'convidado' && convidadoPor ? nomeDe(convidadoPor) : null,
+    conviteAte: situacao === 'convidado' ? limiteDoConvite(partida, minha.convidadoEm!) : null,
   };
 }

@@ -70,9 +70,23 @@ describe('BuscarPessoas', () => {
 
   it('sem texto, começa por quem jogou junto por último', async () => {
     expect(await buscar.executar(ANA, CODIGO, '  ')).toEqual([
-      { pessoaId: CAIO, nome: 'Cáio Reis', ultimoJogo: RECENTE, lugar: null, admin: false },
-      { pessoaId: DUDA, nome: 'Duda Melo', ultimoJogo: RECENTE, lugar: null, admin: false },
-      { pessoaId: BIA, nome: 'Bia Lima', ultimoJogo: ANTIGO, lugar: null, admin: false },
+      {
+        pessoaId: CAIO,
+        nome: 'Cáio Reis',
+        ultimoJogo: RECENTE,
+        lugar: null,
+        admin: false,
+        eu: false,
+      },
+      {
+        pessoaId: DUDA,
+        nome: 'Duda Melo',
+        ultimoJogo: RECENTE,
+        lugar: null,
+        admin: false,
+        eu: false,
+      },
+      { pessoaId: BIA, nome: 'Bia Lima', ultimoJogo: ANTIGO, lugar: null, admin: false, eu: false },
     ]);
   });
 
@@ -104,7 +118,14 @@ describe('BuscarPessoas', () => {
     'pelo telefone completo acha qualquer pessoa: %s',
     async (telefone) => {
       expect(await buscar.executar(ANA, CODIGO, telefone)).toEqual([
-        { pessoaId: EVA, nome: 'Bia de Fora', ultimoJogo: null, lugar: null, admin: false },
+        {
+          pessoaId: EVA,
+          nome: 'Bia de Fora',
+          ultimoJogo: null,
+          lugar: null,
+          admin: false,
+          eu: false,
+        },
       ]);
     },
   );
@@ -135,7 +156,7 @@ describe('BuscarPessoas', () => {
       'sem-ana',
     );
     const [primeira] = await buscar.executar(ANA, 'semana2222', '');
-    expect(primeira).toMatchObject({ pessoaId: ANA, lugar: null, admin: true });
+    expect(primeira).toMatchObject({ pessoaId: ANA, lugar: null, admin: true, eu: true });
     expect((await buscar.executar(ANA, 'semana2222', 'ana'))[0]).toMatchObject({ pessoaId: ANA });
   });
 

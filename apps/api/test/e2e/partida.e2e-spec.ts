@@ -115,6 +115,7 @@ describe('Partida', () => {
           pedidoEm: null,
           lugarNaEspera: null,
           convidadoPor: null,
+          conviteAte: null,
         },
         pedidosPendentes: 0,
         souOrganizador: true,

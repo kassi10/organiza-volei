@@ -29,12 +29,13 @@ export class TimeController {
   ): Promise<PessoaAchada[]> {
     const { busca } = lerTextos(corpo, 'busca');
     const achadas = await this.buscarPessoas.executar(id, codigo, busca);
-    return achadas.map(({ pessoaId, nome, ultimoJogo, lugar, admin }) => ({
+    return achadas.map(({ pessoaId, nome, ultimoJogo, lugar, admin, eu }) => ({
       pessoa: pessoaId,
       nome,
       ultimoJogo: ultimoJogo?.toISOString() ?? null,
       lugar,
       admin,
+      eu,
     }));
   }
 
