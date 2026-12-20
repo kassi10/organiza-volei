@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, type OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import type { Posicao } from '@voleka/contratos';
+import type { PartidaDaApi, Posicao } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
 import { EntradaDirective } from '../../compartilhado/campo/entrada.directive';
@@ -14,7 +14,7 @@ import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
-import { podePedir } from './pode-pedir';
+import { podePedir, QUERO_JOGAR } from './pode-pedir';
 
 /** O pedido de quem quer jogar (documento 05, seção 5.3). O login já passou quando ela abre. */
 @Component({
@@ -96,8 +96,9 @@ export class PedirPage implements OnInit {
   private readonly router = inject(Router);
   private readonly tela = inject(DestroyRef);
 
-  /** Vem do endereço: /p/abcde23456/pedir. */
+  /** Vêm do endereço: /p/abcde23456/pedir?acao=jogar. */
   readonly codigo = input.required<string>();
+  readonly acao = input<string>();
 
   private readonly anterior = this.router
     .currentNavigation()
@@ -127,8 +128,25 @@ export class PedirPage implements OnInit {
 
   protected async abrir(): Promise<void> {
     await this.busca.carregar();
-    if (this.busca.dados() && !this.partida()) {
+    const partida = this.busca.dados();
+    if (partida && !this.partida()) {
+      await this.confirmarSozinho(partida);
       await this.irParaAPartida();
+    }
+  }
+
+  /**
+   * O fixo que tocou em Quero jogar e entrou não precisa tocar de novo (documento 05, seção 6). Se
+   * falta a posição, ou se a confirmação falha, a página da partida mostra o convite.
+   */
+  private async confirmarSozinho(partida: PartidaDaApi): Promise<void> {
+    if (
+      this.acao() === QUERO_JOGAR &&
+      !this.tela.destroyed &&
+      partida.minha?.situacao === 'convidado' &&
+      posicoesPossiveis(partida).length === 0
+    ) {
+      await this.api.confirmarPresenca(partida.codigo, []).catch(() => undefined);
     }
   }
 

@@ -2,17 +2,20 @@ import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import type { PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
-import { partidaDeTeste } from '../../testes/partida-de-teste';
+import { lugarDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
 const PARTIDA = '/p/abcde23456';
 const ROTA = `${PARTIDA}/pedir`;
 const DE_FORA: Partial<PartidaDaApi> = {
   souAdmin: false,
+  souOrganizador: false,
   souConfirmado: false,
   orientacoes: null,
   minha: null,
   pedidosPendentes: null,
+  convidados: null,
+  coOrganizadores: null,
 };
 
 describe('Pedir para participar', () => {
@@ -122,12 +125,7 @@ describe('Pedir para participar', () => {
   });
 
   it.each<[string, Partial<PartidaDaApi>]>([
-    [
-      'já pediu',
-      {
-        minha: { situacao: 'pendente', posicoes: ['central'], pedidoEm: null, lugarNaEspera: null },
-      },
-    ],
+    ['já pediu', { minha: lugarDeTeste({ situacao: 'pendente', posicoes: ['central'] }) }],
     ['organiza', { souAdmin: true, minha: null }],
     ['chegou depois do começo', { inicio: '2026-12-19T22:00:00.000Z' }],
     ['chegou depois do fim', { situacao: 'encerrada' }],
@@ -142,6 +140,44 @@ describe('Pedir para participar', () => {
 
     expect(tela.router.url).toBe('/entrar');
     expect(localStorage.getItem('vk.acao')).toContain(ROTA);
+  });
+
+  describe('o fixo que entrou por Quero jogar (D-31)', () => {
+    const CONVITE = lugarDeTeste({ situacao: 'convidado', convidadoPor: 'Ana Souza' });
+    const RODIZIO: Partial<PartidaDaApi> = { ...DE_FORA, jeitoDeJogar: 'rodizio', minha: CONVITE };
+    const PRESENCA = '/partidas/abcde23456/presenca';
+
+    async function abrirCom(rota: string, mudancas: Partial<PartidaDaApi>): Promise<TelaAberta> {
+      const tela = await abrir(rota);
+      tela.chamada('/partidas/abcde23456').flush(partidaDeTeste(mudancas));
+      await tela.pronta();
+      return tela;
+    }
+
+    it('sem posição para informar, a presença é confirmada sozinha', async () => {
+      const tela = await abrirCom(`${ROTA}?acao=jogar`, RODIZIO);
+      const chamada = tela.chamada(PRESENCA);
+      expect(chamada.request.body).toEqual({ posicoes: [] });
+      chamada.flush(partidaDeTeste(RODIZIO));
+      await tela.pronta();
+      expect(tela.router.url).toBe(PARTIDA);
+    });
+
+    it('se a confirmação falha, a página da partida mostra o convite', async () => {
+      const tela = await abrirCom(`${ROTA}?acao=jogar`, RODIZIO);
+      tela.chamada(PRESENCA).error(new ProgressEvent('error'));
+      await tela.pronta();
+      expect(tela.router.url).toBe(PARTIDA);
+    });
+
+    it.each<[string, string, Partial<PartidaDaApi>]>([
+      ['com posição para informar', `${ROTA}?acao=jogar`, { ...DE_FORA, minha: CONVITE }],
+      ['sem ter tocado em Quero jogar', ROTA, RODIZIO],
+    ])('%s, o convite abre na página da partida', async (_nome, rota, mudancas) => {
+      const tela = await abrirCom(rota, mudancas);
+      tela.semChamada(PRESENCA);
+      expect(tela.router.url).toBe(PARTIDA);
+    });
   });
 
   it('sem conexão, deixa tentar de novo', async () => {

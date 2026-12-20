@@ -2,18 +2,19 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import type { MeuLugar, PartidaDaApi, Posicao } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
+import { FocoDirective } from '../../compartilhado/foco/foco.directive';
 import { Formulario } from '../../compartilhado/formulario/formulario';
 import { formatarQuando, jaComecou } from '../../compartilhado/partida/horario';
 import { nomeDasPosicoes } from '../../compartilhado/partida/nomes';
 import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
 import { ApiService } from '../../nucleo/api/api.service';
-import { codigoDe } from '../../nucleo/api/erro-da-api';
+import { codigoDe, mensagemDe } from '../../nucleo/api/erro-da-api';
 
 /** O lugar de quem está vendo a partida, e o que dá para fazer com ele (documento 05, 5.2). */
 @Component({
   selector: 'vk-meu-lugar',
-  imports: [BotaoComponent, ErroComponent, PosicoesComponent],
+  imports: [BotaoComponent, ErroComponent, FocoDirective, PosicoesComponent],
   template: `
     @if (!partida().souAdmin) {
       @switch (meu().situacao) {
@@ -26,7 +27,7 @@ import { codigoDe } from '../../nucleo/api/erro-da-api';
           <p class="leve">A fila segue a ordem dos pedidos.</p>
         }
         @case ('confirmado') {
-          <h2 class="confirmado">Sua vaga está confirmada</h2>
+          <h2 class="confirmado" [vkFoco]="chegouAgora()">Sua vaga está confirmada</h2>
         }
         @case ('recusado') {
           <p>Você não pode pedir de novo nesta partida.</p>
@@ -86,10 +87,12 @@ export class MeuLugarComponent {
   private readonly api = inject(ApiService);
 
   readonly partida = input.required<PartidaDaApi>();
+  /** A pessoa acabou de confirmar: o leitor de tela lê o resultado. */
+  readonly chegouAgora = input(false);
 
   readonly mudou = output<PartidaDaApi>();
-  /** O que está na tela já não vale: outra pessoa mexeu antes. */
-  readonly envelheceu = output<void>();
+  /** O que está na tela já não vale, com a mensagem da API: outra pessoa mexeu antes. */
+  readonly envelheceu = output<string>();
 
   protected readonly formulario = new Formulario();
   /** As posições que a pessoa está escolhendo, ou null fora da troca. */
@@ -128,11 +131,11 @@ export class MeuLugarComponent {
       try {
         this.mudou.emit(await acao());
       } catch (erro) {
-        if (codigoDe(erro)) {
-          this.mudando.set(null);
-          this.envelheceu.emit();
+        if (!codigoDe(erro)) {
+          throw erro;
         }
-        throw erro;
+        this.mudando.set(null);
+        this.envelheceu.emit(mensagemDe(erro));
       }
     });
   }

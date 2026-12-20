@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, input, type OnInit } from '@angular/core';
+import { Component, computed, inject, input, type OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { PartidaCriada, PartidaDaApi } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
@@ -23,8 +23,9 @@ import { ApiService } from '../../nucleo/api/api.service';
 import { AcaoPendenteService } from '../../nucleo/sessao/acao-pendente.service';
 import { SessaoService } from '../../nucleo/sessao/sessao.service';
 import { CompartilharComponent } from './compartilhar.component';
+import { ConviteComponent } from './convite.component';
 import { MeuLugarComponent } from './meu-lugar.component';
-import { podePedir } from './pode-pedir';
+import { podePedir, QUERO_JOGAR } from './pode-pedir';
 
 /** O link que vai para o grupo abre aqui, com e sem login (RN-02 e RN-14). */
 @Component({
@@ -32,6 +33,7 @@ import { podePedir } from './pode-pedir';
   imports: [
     BotaoComponent,
     CompartilharComponent,
+    ConviteComponent,
     ConviteDeAvisosComponent,
     ErroComponent,
     MeuLugarComponent,
@@ -73,11 +75,23 @@ export class PartidaPage implements OnInit {
       .map((regra) => `${regra}.`)
       .join(' '),
   );
+  /** As vagas dos convites que esperam resposta (RN-25). */
+  protected readonly reservadas = computed(() => {
+    const { vagas, vagasRestantes, quantosConfirmados } = this.partida()!;
+    return Math.max(0, vagas - vagasRestantes - quantosConfirmados);
+  });
   /** Uma bola para cada vaga, cheia quando já tem alguém. */
   protected readonly bolas = computed(() => {
     const { vagas, quantosConfirmados } = this.partida()!;
-    return Array.from({ length: vagas }, (_, i) => i < quantosConfirmados);
+    const ocupadas = quantosConfirmados + this.reservadas();
+    return Array.from({ length: vagas }, (_, i) =>
+      i < quantosConfirmados ? 'cheia' : i < ocupadas ? 'reservada' : '',
+    );
   });
+
+  /** A API não deixou fazer o que a pessoa tentou, porque a partida já era outra. */
+  protected readonly recusa = signal<string | null>(null);
+  protected readonly confirmouAgora = signal(false);
 
   /** Para quem organiza e já está no jogo, só sobra a posição, se a partida pede uma. */
   protected readonly temMeuLugar = computed(() => {
@@ -117,12 +131,26 @@ export class PartidaPage implements OnInit {
     }
   }
 
-  /** Sem login, a própria tela do pedido leva a pessoa para entrar, e depois continua (D-31). */
+  /** Sem login, a pessoa entra antes, e depois o app continua daqui (D-31). */
   protected pedir(): void {
-    if (this.partida()!.organizador === null) {
-      this.esquecerLoginVencido();
+    const rota = `/p/${this.codigo()}/pedir`;
+    if (this.partida()!.organizador !== null) {
+      void this.router.navigateByUrl(rota);
+      return;
     }
-    void this.router.navigate(['/p', this.codigo(), 'pedir']);
+    this.esquecerLoginVencido();
+    this.acoes.guardar({ rota, acao: QUERO_JOGAR });
+    void this.router.navigateByUrl('/entrar');
+  }
+
+  protected receber(partida: PartidaDaApi): void {
+    this.recusa.set(null);
+    this.busca.receber(partida);
+  }
+
+  protected buscarDeNovo(recusa: string): void {
+    this.recusa.set(recusa);
+    void this.busca.carregar();
   }
 
   protected entrar(): void {

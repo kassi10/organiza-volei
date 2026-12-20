@@ -118,14 +118,14 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 
 **Arquivos:** modificar `meu-lugar.component.ts`, `partida.page`, `pedir.page.ts`, `nomes.ts`, `api.service.ts`.
 
-- [ ] **Passo 1: testes:**
+- [x] **Passo 1: testes:**
   - O convidado vê "Você foi convidado por Ana Souza", a posição quando a partida pede, **Confirmar presença** e **Não vou**. Sem posição, o erro aparece no campo.
   - Depois de confirmar, vê as orientações. Depois de **Não vou**, vê **Pedir para participar**.
   - Sem login, **Quero jogar** passa pelo login e confirma sozinho quando não há posição para informar. Quando há, volta para a partida com o convite aberto (D-31).
   - Convite que não vale mais: mensagem, e a página mostra o botão de qualquer outra pessoa.
   - As bolas mostram as vagas reservadas de outro jeito, e a conta bate com o número. Minhas partidas: "Convite para confirmar" e "Co-organizador".
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
-- [ ] **Passo 5: commit** `Site: confirmar presença como fixo`
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar, com lint e build.
+- [x] **Passo 5: commit** `Site: confirmar presença como fixo`
 
 ### Tarefa 6: Site: adicionar fixos e co-organizadores
 

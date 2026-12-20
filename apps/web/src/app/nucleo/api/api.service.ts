@@ -86,6 +86,15 @@ export class ApiService {
     return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/pedido`)));
   }
 
+  /** O fixo responde ao convite. */
+  confirmarPresenca(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
+    return this.postar(`${daPartida(codigo)}/presenca`, { posicoes });
+  }
+
+  recusarConvite(codigo: string): Promise<PartidaDaApi> {
+    return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/presenca`)));
+  }
+
   mudarPosicao(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
     const rota = endereco(`${daPartida(codigo)}/posicao`);
     return esperar(this.http.put<PartidaDaApi>(rota, { posicoes }));

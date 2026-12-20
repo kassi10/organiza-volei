@@ -1,4 +1,17 @@
-import type { PartidaDaApi } from '@voleka/contratos';
+import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
+
+/** Confirmado, e sem informar a posição. */
+export function lugarDeTeste(dados: Partial<MeuLugar> = {}): MeuLugar {
+  return {
+    situacao: 'confirmado',
+    posicoes: [],
+    pedidoEm: null,
+    lugarNaEspera: null,
+    convidadoPor: null,
+    conviteAte: null,
+    ...dados,
+  };
+}
 
 /** Quinta, 24/12/2026, às 20h em Chapecó, vista por quem criou e vai jogar. */
 export function partidaDeTeste(dados: Partial<PartidaDaApi> = {}): PartidaDaApi {
@@ -26,17 +39,15 @@ export function partidaDeTeste(dados: Partial<PartidaDaApi> = {}): PartidaDaApi 
     precoCentavos: 2000,
     publica: true,
     souAdmin: true,
+    souOrganizador: true,
     souConfirmado: true,
     organizador: 'Ana Souza',
     confirmados: [{ nome: 'Ana Souza', posicoes: ['ponteiro', 'oposto'] }],
     orientacoes: 'Levar água',
-    minha: {
-      situacao: 'confirmado',
-      posicoes: ['ponteiro', 'oposto'],
-      pedidoEm: null,
-      lugarNaEspera: null,
-    },
+    minha: lugarDeTeste({ posicoes: ['ponteiro', 'oposto'] }),
     pedidosPendentes: 0,
+    convidados: [],
+    coOrganizadores: [],
     ...dados,
   };
 }
