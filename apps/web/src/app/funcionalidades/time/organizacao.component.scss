@@ -1,0 +1,78 @@
+:host,
+section {
+  display: flex;
+  flex-direction: column;
+}
+
+:host {
+  gap: 1.25rem;
+}
+
+section {
+  gap: 0.5rem;
+}
+
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  align-items: center;
+  border-bottom: 1px solid var(--vk-linha);
+  display: flex;
+  gap: 0 1rem;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.pergunta {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 0;
+}
+
+.leve {
+  color: var(--vk-neutro);
+}
+
+.lado-a-lado {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: var(--vk-azul);
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  font-weight: 500;
+  min-height: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}

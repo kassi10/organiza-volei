@@ -1,6 +1,5 @@
-import { Location } from '@angular/common';
 import { Component, computed, DestroyRef, inject, input, type OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import type { PartidaDaApi, Posicao } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
@@ -12,6 +11,7 @@ import { formatarDia, formatarHorario } from '../../compartilhado/partida/horari
 import { nomeDoJogo } from '../../compartilhado/partida/nomes';
 import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
+import { VoltaParaAPartida } from '../../compartilhado/partida/volta-para-a-partida';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
 import { podePedir, QUERO_JOGAR } from './pode-pedir';
@@ -29,7 +29,7 @@ import { podePedir, QUERO_JOGAR } from './pode-pedir';
     TelaComponent,
   ],
   template: `
-    <vk-tela [fecha]="veioDaPartida()" [voltarPara]="rota()">
+    <vk-tela [fecha]="volta.veioDaPartida()" [voltarPara]="volta.rota()">
       @if (partida(); as partida) {
         <h1>
           {{
@@ -92,20 +92,13 @@ import { podePedir, QUERO_JOGAR } from './pode-pedir';
 })
 export class PedirPage implements OnInit {
   private readonly api = inject(ApiService);
-  private readonly location = inject(Location);
-  private readonly router = inject(Router);
   private readonly tela = inject(DestroyRef);
 
   /** Vêm do endereço: /p/abcde23456/pedir?acao=jogar. */
   readonly codigo = input.required<string>();
   readonly acao = input<string>();
 
-  private readonly anterior = this.router
-    .currentNavigation()
-    ?.previousNavigation?.finalUrl?.toString();
-
-  protected readonly rota = computed(() => `/p/${this.codigo()}`);
-  protected readonly veioDaPartida = computed(() => this.anterior === this.rota());
+  protected readonly volta = new VoltaParaAPartida(this.codigo);
   protected readonly busca = new Carregamento(() => this.api.verPartida(this.codigo()));
   /** Só quando dá mesmo para pedir: quem já pediu ou organiza está indo para a partida. */
   protected readonly partida = computed(() => {
@@ -131,7 +124,7 @@ export class PedirPage implements OnInit {
     const partida = this.busca.dados();
     if (partida && !this.partida()) {
       await this.confirmarSozinho(partida);
-      await this.irParaAPartida();
+      await this.volta.ir();
     }
   }
 
@@ -157,19 +150,7 @@ export class PedirPage implements OnInit {
     }
     await this.formulario.enviar(async () => {
       await this.api.pedirParaParticipar(this.codigo(), { posicoes: this.posicoes(), mensagem });
-      await this.irParaAPartida();
+      await this.volta.ir();
     });
-  }
-
-  /** Sem deixar esta tela no caminho do botão voltar. */
-  private async irParaAPartida(): Promise<void> {
-    if (this.tela.destroyed) {
-      return; // A pessoa já saiu daqui enquanto a resposta vinha.
-    }
-    if (this.veioDaPartida()) {
-      this.location.back();
-      return;
-    }
-    await this.router.navigateByUrl(this.rota(), { replaceUrl: true });
   }
 }

@@ -62,6 +62,20 @@ export const routes: Routes = [
       import('./funcionalidades/pedidos/pedidos.page').then((m) => m.PedidosPage),
   },
   {
+    path: 'p/:codigo/fixos',
+    ...COM_LOGIN,
+    data: { papel: 'fixo' },
+    loadComponent: () =>
+      import('./funcionalidades/time/adicionar.page').then((m) => m.AdicionarPage),
+  },
+  {
+    path: 'p/:codigo/organizadores',
+    ...COM_LOGIN,
+    data: { papel: 'co-organizador' },
+    loadComponent: () =>
+      import('./funcionalidades/time/adicionar.page').then((m) => m.AdicionarPage),
+  },
+  {
     path: '',
     component: AbasPage,
     children: [

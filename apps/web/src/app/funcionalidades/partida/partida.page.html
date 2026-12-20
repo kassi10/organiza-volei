@@ -61,7 +61,7 @@
       esperando resposta
     </a>
     } @if (recusa(); as mensagem) {
-    <vk-erro>{{ mensagem }}</vk-erro>
+    <vk-erro class="recusa">{{ mensagem }}</vk-erro>
     } @if (partida.minha?.situacao === 'convidado') {
     <vk-convite
       [partida]="partida"
@@ -161,7 +161,13 @@
       }
     </section>
 
-    @if (podePedir(partida)) {
+    @if (partida.souAdmin && partida.situacao !== 'encerrada') {
+    <vk-organizacao
+      [partida]="partida"
+      (mudou)="receber($event)"
+      (envelheceu)="buscarDeNovo($event)"
+    />
+    } @if (podePedir(partida)) {
     <div class="pe">
       <button vkBotao type="button" (click)="pedir()">{{ convite() }}</button>
     </div>

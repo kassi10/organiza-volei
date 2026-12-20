@@ -1,5 +1,15 @@
 import { Location } from '@angular/common';
-import { Component, computed, inject, input, type OnInit, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  type OnInit,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { PartidaCriada, PartidaDaApi } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
@@ -22,6 +32,7 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
 import { AcaoPendenteService } from '../../nucleo/sessao/acao-pendente.service';
 import { SessaoService } from '../../nucleo/sessao/sessao.service';
+import { OrganizacaoComponent } from '../time/organizacao.component';
 import { CompartilharComponent } from './compartilhar.component';
 import { ConviteComponent } from './convite.component';
 import { MeuLugarComponent } from './meu-lugar.component';
@@ -37,6 +48,7 @@ import { podePedir, QUERO_JOGAR } from './pode-pedir';
     ConviteDeAvisosComponent,
     ErroComponent,
     MeuLugarComponent,
+    OrganizacaoComponent,
     RouterLink,
     SituacaoComponent,
     TelaComponent,
@@ -50,6 +62,8 @@ export class PartidaPage implements OnInit {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly sessao = inject(SessaoService);
+  private readonly injetor = inject(Injector);
+  private readonly tela = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Vem do endereço: /p/abcde23456. */
   readonly codigo = input.required<string>();
@@ -150,6 +164,10 @@ export class PartidaPage implements OnInit {
 
   protected buscarDeNovo(recusa: string): void {
     this.recusa.set(recusa);
+    // O botão tocado pode estar longe da mensagem.
+    afterNextRender(() => this.tela.querySelector('.recusa')?.scrollIntoView({ block: 'center' }), {
+      injector: this.injetor,
+    });
     void this.busca.carregar();
   }
 
