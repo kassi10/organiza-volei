@@ -58,6 +58,16 @@ describe('Perfil', () => {
     expect((await abrirPerfil()).elemento.querySelector('.root')).toBeNull();
   });
 
+  it('o item Painel só aparece para o root (RN-119)', async () => {
+    const tela = await abrirPerfil({ root: true });
+
+    expect(tela.link('Painel').getAttribute('href')).toBe('/painel');
+  });
+
+  it('quem não é root não vê o item Painel', async () => {
+    expect((await abrirPerfil()).link('Painel')).toBeUndefined();
+  });
+
   it('sem conexão, avisa e deixa tentar de novo', async () => {
     const tela = await abrir('/perfil');
     tela.chamada('/eu').error(new ProgressEvent('error'));

@@ -108,6 +108,9 @@ import { NotificacoesComponent } from './notificacoes.component';
           </div>
         </dl>
         <button vkBotao secundario type="button" (click)="editar()">Editar</button>
+        @if (pessoa.root) {
+          <a vkBotao secundario class="painel" routerLink="/painel">Painel</a>
+        }
         <vk-notificacoes />
       }
     } @else if (falha(); as mensagem) {
