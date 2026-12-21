@@ -1,3 +1,5 @@
+import { FORMATO_DO_EMAIL } from './dominio/pessoa/email.js';
+
 /** Em produção, o Brevo. No computador de quem desenvolve, o Mailpit. */
 export type ConfiguracaoDeEmail =
   { servico: 'brevo'; chave: string; remetente: string } | { servico: 'mailpit'; endereco: string };
@@ -41,8 +43,19 @@ function servicoDeEmail(env: NodeJS.ProcessEnv): ConfiguracaoDeEmail {
   return {
     servico: 'brevo',
     chave: obrigatoria(env, 'BREVO_CHAVE'),
-    remetente: obrigatoria(env, 'EMAIL_REMETENTE'),
+    remetente: remetente(env),
   };
+}
+
+/** Sem esta conferência, um espaço no fim só aparece quando o Brevo recusa o código de alguém. */
+function remetente(env: NodeJS.ProcessEnv): string {
+  const valor = obrigatoria(env, 'EMAIL_REMETENTE');
+  if (!FORMATO_DO_EMAIL.test(valor)) {
+    throw new Error(
+      'Configuração inválida: EMAIL_REMETENTE precisa ser só o e-mail, sem espaço, aspas ou nome',
+    );
+  }
+  return valor;
 }
 
 function listaDeEmails(texto: string): string[] {
