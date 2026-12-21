@@ -6,6 +6,7 @@ import { BancoModule } from './banco.module.js';
 import { ConfiguracaoModule } from './configuracao.module.js';
 import { ContaModule } from './conta.module.js';
 import { LoginModule } from './login.module.js';
+import { PainelModule } from './painel.module.js';
 import { PartidaModule } from './partida.module.js';
 import { RelogioModule } from './relogio.module.js';
 import { TempoModule } from './tempo.module.js';
@@ -19,6 +20,7 @@ import { TempoModule } from './tempo.module.js';
     ContaModule,
     LoginModule,
     PartidaModule,
+    PainelModule,
   ],
   controllers: [SaudeController],
   providers: [{ provide: APP_FILTER, useClass: FiltroDeErros }],
