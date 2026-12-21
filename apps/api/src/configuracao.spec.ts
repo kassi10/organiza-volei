@@ -122,6 +122,21 @@ describe('carregarConfiguracao', () => {
       );
     });
 
+    // O Brevo recusa o remetente com espaço no fim, mas só quando alguém pede o código.
+    it.each([
+      'voleka@exemplo.com ',
+      ' voleka@exemplo.com',
+      'Voleka <voleka@exemplo.com>',
+      '"voleka@exemplo.com"',
+      'voleka',
+    ])('recusa o remetente "%s", que não é só o e-mail', (remetente) => {
+      expect(() =>
+        carregarConfiguracao({ ...semMailpit, BREVO_CHAVE: 'chave', EMAIL_REMETENTE: remetente }),
+      ).toThrow(
+        /^Configuração inválida: EMAIL_REMETENTE precisa ser só o e-mail, sem espaço, aspas ou nome$/,
+      );
+    });
+
     it('recusa ficar sem nenhum dos dois', () => {
       expect(() => carregarConfiguracao(semMailpit)).toThrow(
         'Configuração inválida: BREVO_CHAVE ausente',
