@@ -16,11 +16,18 @@ header {
 }
 
 main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   margin: 0 auto;
   max-width: 40rem;
-  padding: 1rem;
+  padding: 1.5rem;
   width: 100%;
+}
+
+// A tela aberta, que o roteador põe depois do router-outlet
+router-outlet + ::ng-deep * {
+  flex: 1;
 }
 
 nav {

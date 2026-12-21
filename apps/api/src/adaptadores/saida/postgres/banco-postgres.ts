@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Logger } from '@nestjs/common';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import { semDadosNosErros } from './erro-de-banco.js';
 
 type Banco = NodePgDatabase;
 type TransacaoAberta = Parameters<Parameters<Banco['transaction']>[0]>[0];
@@ -24,7 +25,7 @@ export class BancoPostgres {
     this.conexoes.on('error', (erro) => {
       this.logger.error(`Conexão parada com o banco caiu: ${erro.message}`);
     });
-    this.raiz = drizzle(this.conexoes);
+    this.raiz = semDadosNosErros(drizzle(this.conexoes));
   }
 
   /** A transação aberta neste fluxo ou, se não houver, o banco. */
@@ -37,7 +38,9 @@ export class BancoPostgres {
     if (this.transacaoAberta.getStore()) {
       return trabalho();
     }
-    return this.raiz.transaction((transacao) => this.transacaoAberta.run(transacao, trabalho));
+    return this.raiz.transaction((transacao) =>
+      this.transacaoAberta.run(semDadosNosErros(transacao), trabalho),
+    );
   }
 
   async encerrar(): Promise<void> {

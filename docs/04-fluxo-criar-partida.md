@@ -65,7 +65,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
 Só aparece para quem não está logado (RN-02).
 
 1. A pessoa entra com a conta Google ou por e-mail (RN-03).
-2. No primeiro acesso, completa o cadastro: nome, telefone (WhatsApp), data de nascimento e aceite dos termos de uso e da política de privacidade (RN-03, RN-05 e RN-07). Quem entra pelo Google já recebe o nome preenchido.
+2. No primeiro acesso, completa o cadastro: nome, telefone (WhatsApp), data de nascimento, altura (opcional) e aceite dos termos de uso e da política de privacidade (RN-03, RN-05, RN-07 e RN-120). Quem entra pelo Google já recebe o nome preenchido.
 3. Quem tem menos de 18 anos não consegue concluir o cadastro (RN-05).
 4. Ao terminar, segue para o passo 1.
 

@@ -1,8 +1,11 @@
 import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localePt from '@angular/common/locales/pt';
 import {
   type ApplicationConfig,
+  inject,
   LOCALE_ID,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   isDevMode,
 } from '@angular/core';
@@ -15,6 +18,8 @@ import {
 } from '@angular/router';
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
+import { SessaoService } from './nucleo/sessao/sessao.service';
+import { tokenInterceptor } from './nucleo/sessao/token.interceptor';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -28,6 +33,13 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
+    provideHttpClient(withInterceptors([tokenInterceptor])),
+    provideAppInitializer(() => {
+      // Sem esperar: o app abre na hora, e sem internet a pessoa continua logada.
+      inject(SessaoService)
+        .iniciar()
+        .catch(() => undefined);
+    }),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

@@ -36,3 +36,25 @@ a {
   outline: 2px solid var(--vk-azul);
   outline-offset: 2px;
 }
+
+/* Todo campo de texto (vkEntrada) */
+.entrada {
+  background: #fff;
+  border: 1px solid var(--vk-borda);
+  border-radius: 0.625rem;
+  color: inherit;
+  font: inherit;
+  height: 3rem;
+  min-width: 0;
+  padding: 0 0.875rem;
+  width: 100%;
+
+  &::placeholder {
+    color: var(--vk-neutro);
+    opacity: 0.8;
+  }
+
+  &[aria-invalid] {
+    border: 2px solid var(--vk-perigo);
+  }
+}

@@ -1,7 +1,44 @@
-import type { Routes } from '@angular/router';
+import type { Route, Routes } from '@angular/router';
+import {
+  comCadastroPendente,
+  comPedidoDeCodigo,
+  semLogin,
+} from './funcionalidades/entrar/login-em-andamento.service';
 import { AbasPage } from './nucleo/abas/abas.page';
+import { exigeLogin } from './nucleo/sessao/exige-login.guard';
+
+/** Passa pelo guard de novo quando a sessão acaba com a tela aberta. */
+const COM_LOGIN: Pick<Route, 'canActivate' | 'runGuardsAndResolvers'> = {
+  canActivate: [exigeLogin],
+  runGuardsAndResolvers: 'always',
+};
 
 export const routes: Routes = [
+  {
+    path: 'entrar',
+    canActivate: [semLogin],
+    loadComponent: () => import('./funcionalidades/entrar/entrar.page').then((m) => m.EntrarPage),
+  },
+  {
+    path: 'entrar/codigo',
+    canActivate: [semLogin, comPedidoDeCodigo],
+    loadComponent: () => import('./funcionalidades/entrar/codigo.page').then((m) => m.CodigoPage),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [semLogin, comCadastroPendente],
+    loadComponent: () =>
+      import('./funcionalidades/entrar/cadastro.page').then((m) => m.CadastroPage),
+  },
+  {
+    path: 'termos',
+    loadComponent: () => import('./funcionalidades/termos/termos.page').then((m) => m.TermosPage),
+  },
+  {
+    path: 'privacidade',
+    loadComponent: () =>
+      import('./funcionalidades/termos/privacidade.page').then((m) => m.PrivacidadePage),
+  },
   {
     path: '',
     component: AbasPage,
@@ -14,6 +51,7 @@ export const routes: Routes = [
       },
       {
         path: 'minhas-partidas',
+        ...COM_LOGIN,
         loadComponent: () =>
           import('./funcionalidades/minhas-partidas/minhas-partidas.page').then(
             (m) => m.MinhasPartidasPage,
@@ -21,6 +59,7 @@ export const routes: Routes = [
       },
       {
         path: 'perfil',
+        ...COM_LOGIN,
         loadComponent: () =>
           import('./funcionalidades/perfil/perfil.page').then((m) => m.PerfilPage),
       },

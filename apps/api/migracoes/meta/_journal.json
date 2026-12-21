@@ -8,6 +8,20 @@
       "when": 1797651465084,
       "tag": "0000_tarefas_agendadas",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797701110214,
+      "tag": "0001_pessoas_e_sessoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797701372030,
+      "tag": "0002_codigos_de_login",
+      "breakpoints": true
     }
   ]
 }

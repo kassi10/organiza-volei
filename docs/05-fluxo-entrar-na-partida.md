@@ -175,7 +175,7 @@ O login só é pedido quando a pessoa toca num botão de ação (RN-02).
 
 1. **Google:** um toque. O nome já vem preenchido.
 2. **E-mail:** a pessoa digita o e-mail, recebe um **código de 6 dígitos** e o digita na mesma tela (D-30). **[DEFINIDO]** O código vale por 10 minutos e pode ser reenviado.
-3. **Primeiro acesso:** a pessoa completa o cadastro com nome, telefone (WhatsApp), data de nascimento e aceite dos termos de uso e da política de privacidade (RN-03, RN-05 e RN-07). Quem tem menos de 18 anos não consegue concluir.
+3. **Primeiro acesso:** a pessoa completa o cadastro com nome, telefone (WhatsApp), data de nascimento, altura (opcional) e aceite dos termos de uso e da política de privacidade (RN-03, RN-05, RN-07 e RN-120). Quem tem menos de 18 anos não consegue concluir.
 4. **A ação continua sozinha** (D-31). A pessoa volta para a página da partida, e o app segue de onde ela parou:
    - se ela é fixo convidado, a presença é confirmada. Se houver outra partida no mesmo horário, o aviso da seção 5.4 aparece antes;
    - se não é fixo, abre a tela do pedido (seção 5.3), já com o aviso e o campo de mensagem;
