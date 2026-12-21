@@ -40,6 +40,17 @@ export const routes: Routes = [
       import('./funcionalidades/termos/privacidade.page').then((m) => m.PrivacidadePage),
   },
   {
+    path: 'partidas/nova',
+    ...COM_LOGIN,
+    loadComponent: () =>
+      import('./funcionalidades/criar-partida/criar-partida.page').then((m) => m.CriarPartidaPage),
+  },
+  {
+    path: 'p/:codigo',
+    loadComponent: () =>
+      import('./funcionalidades/partida/partida.page').then((m) => m.PartidaPage),
+  },
+  {
     path: '',
     component: AbasPage,
     children: [

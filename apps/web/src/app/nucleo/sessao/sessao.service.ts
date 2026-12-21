@@ -1,9 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import type { PessoaLogada, RespostaDeLogin } from '@voleka/contratos';
 import { ApiService } from '../api/api.service';
-import { ArmazenamentoService } from '../armazenamento/armazenamento.service';
+import { ArmazenamentoService, DA_PESSOA } from '../armazenamento/armazenamento.service';
 
 const CHAVE = 'vk.token';
+/** De quem é o que está guardado neste aparelho, mesmo depois de o login vencer. */
+const DONO = `${DA_PESSOA}id`;
 
 /** Quem está logado neste aparelho. */
 @Injectable({ providedIn: 'root' })
@@ -27,6 +29,10 @@ export class SessaoService {
   }
 
   entrar({ token, pessoa }: Extract<RespostaDeLogin, { situacao: 'dentro' }>): void {
+    if (this.armazenamento.ler<string>(DONO) !== pessoa.id) {
+      this.armazenamento.apagarDaPessoa();
+      this.armazenamento.gravar(DONO, pessoa.id);
+    }
     this.armazenamento.gravar(CHAVE, token);
     this.tokenAtual.set(token);
     this.pessoaAtual.set(pessoa);
@@ -40,10 +46,11 @@ export class SessaoService {
   async sair(): Promise<void> {
     const aviso = this.api.sair().catch(() => undefined);
     this.esquecer();
+    this.armazenamento.apagarDaPessoa();
     await aviso;
   }
 
-  /** Apaga a sessão deste aparelho, sem avisar a API. */
+  /** O login não vale mais. O que a pessoa deixou pela metade fica, para quando ela voltar. */
   esquecer(): void {
     this.armazenamento.apagar(CHAVE);
     this.tokenAtual.set(null);

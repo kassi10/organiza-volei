@@ -22,6 +22,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
 - Botão **Criar partida** na lista de partidas.
 - Botão **Criar de novo** numa partida em que a pessoa é admin (seção 7).
 - Quem não está logado passa antes pelo passo 0.
+- **[DEFINIDO]** O que já foi preenchido fica guardado no aparelho por 24 horas, e some quando a pessoa sai da conta ou quando outra entra (D-95).
 
 ## 3. Visão geral
 
@@ -52,7 +53,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
    [Criar partida]
 
 5. Partida criada
-   [Compartilhar no grupo] → abre o WhatsApp com a mensagem pronta
+   [Compartilhar] → abre o WhatsApp com a mensagem pronta
    Adicionar fixos · Adicionar co-organizador
 ```
 
@@ -96,9 +97,9 @@ Só aparece para quem não está logado (RN-02).
 | Duração | Opções rápidas (1h, 1h30, 2h, 3h) ou outro valor | 2 horas |
 | Já tem quadra reservada? | Sim ou Não | Nenhum |
 | Nome da quadra | Só aparece se a resposta for "Sim" | Vazio |
-| Endereço | Só aparece se a resposta for "Sim" | Vazio |
+| Endereço | Só aparece se a resposta for "Sim". Opcional (D-93) | Vazio |
 
-- A data e a hora precisam estar no futuro.
+- A data e a hora precisam estar no futuro, em até 1 ano (RN-121).
 - Se a resposta for "Não", a partida fica com **local a definir** (seção 6).
 - A cidade é fixa em Chapecó e não aparece no formulário.
 - **[DEFINIDO]** O endereço é digitado livremente, e a partida mostra um link "Abrir no mapa", que é gratuito. A busca automática de endereços fica de fora porque costuma ser paga (D-07).
@@ -134,7 +135,7 @@ Só aparece para quem não está logado (RN-02).
 | Campo | Como preencher | Padrão |
 |---|---|---|
 | Preço médio por pessoa | Valor em reais. Opcional (RN-10) | Vazio |
-| Orientações | Texto livre: o que levar, onde estacionar, como pagar. Opcional. Só os confirmados veem | Vazio |
+| Orientações | Texto livre: o que levar, onde estacionar, como pagar. Opcional. Só os confirmados e os admins veem (D-92) | Vazio |
 | Visibilidade | **Pública:** aparece na lista de jogos de Chapecó. **Privada:** só chega nela quem recebe o link (RN-12) | Pública (D-26) |
 
 - Quem ainda não reservou a quadra pode deixar o preço em branco e informar depois. Mudar o preço gera só um aviso (RN-20).
@@ -149,19 +150,21 @@ Só aparece para quem não está logado (RN-02).
 - Se o organizador vai jogar, ele já aparece como Confirmado (RN-60).
 - Os fixos sugeridos pelo **Criar de novo** viram convites e já ocupam vaga (RN-25 e RN-61).
 
+Se a conexão cair na hora de criar, a pessoa toca de novo e continua sendo **uma partida só**. Se ela mudou algo antes de tocar de novo e o primeiro envio já tinha chegado, a partida fica com os dados do primeiro envio, e a tela avisa: "Esta partida já tinha sido criada. Confira os dados antes de compartilhar."
+
 ### 5.2 Tela da partida (visão do admin)
 
 ```
 Partida criada!
 
-[ Compartilhar no grupo ]        ← ação principal
+[ Compartilhar ]        ← ação principal
   Copiar link · Copiar mensagem
 
 Adicionar fixos
 Adicionar co-organizador
 ```
 
-- **Compartilhar no grupo** abre o menu de compartilhar do celular, ou o WhatsApp direto, com a mensagem pronta. Isso não usa a API paga do WhatsApp (D-08).
+- **Compartilhar** abre o WhatsApp com a mensagem pronta, e a pessoa escolhe o grupo ou o contato. Isso não usa a API paga do WhatsApp (D-08).
 - **Adicionar fixos:** busca pessoas já cadastradas pelo nome ou pelo telefone (RN-24). Só funciona enquanto houver vaga, e o convite já ocupa a vaga (RN-25). O fixo confirma pelo mesmo link da partida (RN-26).
 - **Adicionar co-organizador:** só o organizador vê essa opção (RN-22). A busca é igual à dos fixos.
 
@@ -258,4 +261,4 @@ Estes fluxos serão descritos em documentos próprios:
 
 ## 10. Regras relacionadas
 
-RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52, RN-57 a RN-63, RN-107 a RN-109 e RN-113 a RN-118.
+RN-02, RN-03, RN-05, RN-07, RN-09 a RN-15, RN-17, RN-18, RN-20, RN-22 a RN-30, RN-35 a RN-37, RN-52, RN-57 a RN-63, RN-107 a RN-109, RN-113 a RN-118 e RN-121.

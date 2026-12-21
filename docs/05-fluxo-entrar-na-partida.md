@@ -92,7 +92,7 @@ Vôlei de quadra · 6x6 · Misto · Intermediário a avançado · Posições def
 | Situação da partida e se está lotada | Sim | Sim | Sim |
 | Confirmados | Só a quantidade | Nomes e, se a partida pede, a posição (RN-06 e RN-111) | Nomes e posição |
 | **[DEFINIDO]** Nome do organizador | Não | Sim | Sim |
-| Orientações | Não | Não | Sim |
+| Orientações | Não | Não | Sim, e também os admins (D-92) |
 | Telefone dos admins | Não | Não | Não (RN-64) |
 
 **[DEFINIDO]** O nome do organizador segue a mesma regra dos nomes dos confirmados: só aparece para quem está logado.

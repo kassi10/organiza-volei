@@ -6,6 +6,9 @@ export interface DadosDoCadastro {
 }
 
 export interface Segredos {
+  novoId(): string;
+  /** O fim do link de uma partida. Quem não recebeu o link não consegue adivinhar (RN-12). */
+  codigoDoLink(): string;
   novoToken(): string;
   hashDoToken(token: string): string;
   /** De '000000' a '999999'. */

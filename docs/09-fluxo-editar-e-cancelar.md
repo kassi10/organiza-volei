@@ -24,7 +24,7 @@ ADMIN — editar
   [Salvar]
    → "Mudar o horário vai pedir que 9 confirmados confirmem
       de novo até qua 03/12 às 20h."  [Salvar mudança] [Voltar]
-   → [Compartilhar no grupo], com a mensagem pronta da mudança
+   → [Compartilhar], com a mensagem pronta da mudança
   Página da partida: "Confirmaram de novo: 6 de 9"
 
 JOGADOR — confirmar de novo
@@ -42,7 +42,7 @@ ADMIN — cancelar
   Quer explicar o motivo? (opcional)
   [ Ex.: a quadra fechou por causa da chuva ]
   [Cancelar partida]  [Voltar]
-   → [Compartilhar no grupo], com a mensagem pronta
+   → [Compartilhar], com a mensagem pronta
 ```
 
 ## 3. Editar (admin)
@@ -69,7 +69,7 @@ Uma página só, com os mesmos blocos da criação: **O jogo**, **Quando e onde*
 | Bloqueio, líbero ou outras regras | Só um aviso para os participantes (RN-116 e RN-118). Se a partida deixa de usar líbero, o líbero some das posições |
 | Nível | Só um aviso para os participantes (RN-85) |
 | Preço | Só um aviso para os participantes (RN-20) |
-| Orientações | Aviso só para os confirmados, que são os únicos que as veem (RN-85) |
+| Orientações | Aviso só para os confirmados, que são os únicos que as veem além dos admins (RN-85 e D-92) |
 | Total de vagas | **Aumentar:** as vagas novas vão primeiro para a lista de espera (RN-38). **Diminuir:** só até a soma de confirmados e convites pendentes (RN-15). **[DEFINIDO]** As vagas em oferta para a lista de espera também entram nessa soma |
 | Mínimo | Sem aviso. A situação da partida é recalculada: pode ficar Confirmada (RN-18), ou voltar para Aberta ou Aguardando decisão (RN-19) (RN-85) |
 | Prazo para fechar | Sem aviso para os jogadores. Não pode ir para o passado (RN-85) |
@@ -88,7 +88,7 @@ de novo até qua 03/12 às 20h.
 [ Salvar mudança ]   [ Voltar ]
 ```
 
-3. Depois de salvar, o app oferece **Compartilhar no grupo**, com a mensagem pronta da mudança (seção 6).
+3. Depois de salvar, o app oferece **Compartilhar**, com a mensagem pronta da mudança (seção 6).
 
 ### 3.5 Acompanhar quem confirmou de novo
 
@@ -182,7 +182,7 @@ Quer explicar o motivo? (opcional)
 - Todos são avisados por notificação push e e-mail, com o motivo, se o admin escreveu: confirmados, quem aguarda reconfirmação, fixos com convite pendente, lista de espera e quem tem pedido pendente (RN-20).
 - **Ninguém fica com registro** de desistência (RN-90).
 - Os pedidos pendentes são cancelados, a lista de espera é encerrada e as ofertas em andamento deixam de valer (RN-90).
-- O app oferece **Compartilhar no grupo**, com a mensagem pronta do cancelamento (seção 6).
+- O app oferece **Compartilhar**, com a mensagem pronta do cancelamento (seção 6).
 - Na página da partida cancelada, os admins veem o botão **Criar de novo** (RN-61), para remarcar.
 
 ## 6. Mensagens prontas

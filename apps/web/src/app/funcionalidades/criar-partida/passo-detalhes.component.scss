@@ -1,0 +1,41 @@
+.resumo {
+  border-top: 1px solid var(--vk-linha);
+}
+
+section {
+  border-bottom: 1px solid var(--vk-linha);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+
+  div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  color: var(--vk-azul);
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  font-weight: 500;
+  // A área do toque é maior que o texto, sem mudar a altura da linha
+  margin: -0.625rem 0;
+  min-height: 2.75rem;
+  padding: 0;
+  text-decoration: underline;
+}

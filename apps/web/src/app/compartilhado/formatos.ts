@@ -8,6 +8,14 @@ export function formatarData(data: string): string {
   return data.split('-').reverse().join('/');
 }
 
+/** 2050 → 'R$ 20,50' e 2000 → 'R$ 20' */
+export function formatarPreco(centavos: number): string {
+  const reais = (centavos / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: centavos % 100 === 0 ? 0 : 2,
+  });
+  return `R$ ${reais}`;
+}
+
 /** 178 → '1,78' */
 export function formatarAltura(centimetros: number): string {
   return (centimetros / 100).toFixed(2).replace('.', ',');

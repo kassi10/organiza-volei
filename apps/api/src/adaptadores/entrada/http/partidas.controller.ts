@@ -1,0 +1,51 @@
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import type {
+  MinhasPartidas as MinhasPartidasDaApi,
+  PartidaCriada,
+  PartidaDaApi,
+} from '@voleka/contratos';
+import { CriarPartida } from '../../../aplicacao/partida/criar-partida.js';
+import { MinhasPartidas } from '../../../aplicacao/partida/minhas-partidas.js';
+import { VerPartida } from '../../../aplicacao/partida/ver-partida.js';
+import type { Pessoa } from '../../../dominio/pessoa/pessoa.js';
+import { lerNovaPartida } from './ler-nova-partida.js';
+import { paraPartidaDaApi } from './para-partida-da-api.js';
+import { QuemEstaLogado, QuemEstaVendo } from './pessoa-logada.decorator.js';
+import { SessaoGuard } from './sessao.guard.js';
+import { SessaoOpcionalGuard } from './sessao-opcional.guard.js';
+
+@Controller()
+export class PartidasController {
+  constructor(
+    private readonly criarPartida: CriarPartida,
+    private readonly verPartida: VerPartida,
+    private readonly minhasPartidas: MinhasPartidas,
+  ) {}
+
+  @Post('partidas')
+  @UseGuards(SessaoGuard)
+  async criar(@QuemEstaLogado() pessoa: Pessoa, @Body() corpo: unknown): Promise<PartidaCriada> {
+    const { chave, ...dados } = lerNovaPartida(corpo);
+    const criada = await this.criarPartida.executar(pessoa.id, dados, chave);
+    return { ...paraPartidaDaApi(criada), comOutrosDados: criada.comOutrosDados };
+  }
+
+  @Get('partidas/:codigo')
+  @UseGuards(SessaoOpcionalGuard)
+  async ver(
+    @QuemEstaVendo() pessoa: Pessoa | null,
+    @Param('codigo') codigo: string,
+  ): Promise<PartidaDaApi> {
+    return paraPartidaDaApi(await this.verPartida.executar(codigo, pessoa?.id ?? null));
+  }
+
+  @Get('minhas-partidas')
+  @UseGuards(SessaoGuard)
+  async minhas(@QuemEstaLogado() pessoa: Pessoa): Promise<MinhasPartidasDaApi> {
+    const { proximas, anteriores } = await this.minhasPartidas.executar(pessoa.id);
+    return {
+      proximas: proximas.map(paraPartidaDaApi),
+      anteriores: anteriores.map(paraPartidaDaApi),
+    };
+  }
+}

@@ -96,6 +96,11 @@
 | D-88 | **[ESCOLHA DO CLAUDE]** O Google só entra direto numa conta criada por e-mail quando ele **garante aquele endereço**: Gmail ou conta de empresa (Workspace). Nos outros casos, a pessoa confirma com o código por e-mail | O Google avisa que, fora desses casos, o dono do endereço pode ter mudado. Sem isso, alguém poderia entrar na conta de outra pessoa, inclusive na do root |
 | D-89 | **[ESCOLHA DO CLAUDE]** **Termos e política provisórios**, com a versão `teste-2026-12`, até os textos finais (P-07) | O cadastro exige o aceite (RN-07), e os textos finais só saem na funcionalidade 14. Quando saírem, todos aceitam de novo |
 | D-90 | O cadastro também pede a **altura**, opcional e editável no perfil. Por enquanto só a própria pessoa vê | Pedido do dono do produto em 19/12/2026. Opcional, para ninguém desistir da conta por causa dela, e porque a LGPD pede só o necessário (RN-120) |
+| D-91 | **[ESCOLHA DO CLAUDE]** **Limites nos campos da partida** e no máximo 20 partidas por pessoa em 24 horas (RN-121) | Pega erro de digitação, como o ano 2062, e impede que alguém encha o banco grátis de partidas falsas |
+| D-92 | **[ESCOLHA DO CLAUDE]** **Os admins também veem as orientações**, mesmo quando não jogam. Muda a regra anterior, que dizia só os confirmados | Quem escreveu precisa conferir o que escreveu |
+| D-93 | **[ESCOLHA DO CLAUDE]** **O endereço é opcional** quando a pessoa informa o nome da quadra. O link "Abrir no mapa" procura pelo endereço, ou pelo nome da quadra em Chapecó | Quem é do grupo conhece a quadra pelo nome, e parar para procurar o endereço atrasa a criação |
+| D-94 | **[ESCOLHA DO CLAUDE]** **As páginas das partidas pedem para não aparecer no Google** | A partida privada só chega em quem recebe o link (RN-12) |
+| D-95 | **[ESCOLHA DO CLAUDE]** **A partida pela metade fica guardada no aparelho por 24 horas.** Ela some quando a pessoa sai da conta ou quando outra pessoa entra no mesmo aparelho. Se o horário do jogo ou um prazo venceu nesse tempo, o app abre no passo dele, com a mensagem | Quem cria costuma sair no meio para ver a data no grupo. Mas as orientações podem ter o Pix ou o telefone de quem escreveu, e o próximo a usar o celular não pode ver |
 
 ## 2. Login
 

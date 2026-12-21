@@ -15,6 +15,8 @@ module.exports = defineConfig([
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      // `const { tirar, ...resto }` é o jeito de copiar sem um campo.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       '@angular-eslint/directive-selector': [
         'error',
         {

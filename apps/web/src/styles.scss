@@ -58,3 +58,21 @@ a {
     border: 2px solid var(--vk-perigo);
   }
 }
+
+textarea.entrada {
+  display: block;
+  height: auto;
+  min-height: 5.5rem;
+  padding: 0.6875rem 0.875rem;
+  resize: vertical;
+}
+
+/* O iPhone centraliza o texto e ignora a largura destes campos */
+input.entrada[type='date'],
+input.entrada[type='time'] {
+  appearance: none;
+
+  &::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}

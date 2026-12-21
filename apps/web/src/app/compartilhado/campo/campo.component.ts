@@ -1,17 +1,25 @@
-import { Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { ErroComponent } from '../erro/erro.component';
 
 /** Rótulo, campo, dica e erro, ligados entre si para o leitor de tela. O campo é um vkEntrada. */
 @Component({
   selector: 'vk-campo',
-  imports: [ErroComponent],
+  imports: [ErroComponent, NgTemplateOutlet],
   template: `
-    <label [attr.for]="nome()">
+    @if (grupo()) {
+      <span class="rotulo" [id]="nome() + '-rotulo'"
+        ><ng-container [ngTemplateOutlet]="texto"
+      /></span>
+    } @else {
+      <label class="rotulo" [attr.for]="nome()"><ng-container [ngTemplateOutlet]="texto" /></label>
+    }
+    <ng-template #texto>
       {{ rotulo() }}
       @if (opcional()) {
         <span class="opcional">(opcional)</span>
       }
-    </label>
+    </ng-template>
     <div class="linha"><ng-content /></div>
     @if (dica()) {
       <span class="dica" [id]="nome() + '-dica'">{{ dica() }}</span>
@@ -27,7 +35,7 @@ import { ErroComponent } from '../erro/erro.component';
       gap: 0.375rem;
     }
 
-    label {
+    .rotulo {
       font-size: 0.9375rem;
       font-weight: 500;
     }
@@ -53,7 +61,9 @@ export class CampoComponent {
   /** Também é o id do campo. */
   readonly nome = input.required<string>();
   readonly rotulo = input.required<string>();
-  readonly opcional = input(false);
+  readonly opcional = input(false, { transform: booleanAttribute });
+  /** O conteúdo não é um campo só: é um grupo, que usa o id `nome-rotulo` como rótulo. */
+  readonly grupo = input(false, { transform: booleanAttribute });
   readonly dica = input('');
   readonly erro = input<string | null>(null);
 

@@ -27,6 +27,10 @@ export interface TelaAberta {
   campo(id: string): HTMLInputElement;
   digitar(id: string, texto: string): Promise<void>;
   enviar(): Promise<void>;
+  /** Toca numa opção de um vk-escolha. */
+  escolher(grupo: string, ...opcoes: string[]): Promise<void>;
+  /** O nome das opções de um vk-escolha: todas, as marcadas ou as desligadas. */
+  opcoes(grupo: string, quais?: '[aria-pressed=true]' | ':disabled'): string[];
 }
 
 /** Abre o app numa rota, com a API de mentira. O Google fica desligado, a não ser que o teste peça. */
@@ -46,12 +50,17 @@ export async function abrir(
   const harness = await RouterTestingHarness.create(rota);
   const elemento = harness.fixture.nativeElement as HTMLElement;
   const router = TestBed.inject(Router);
-  // A resposta da API continua em promessas, que podem abrir outra tela.
+  // No app, quem liga o botão voltar ao roteador é a primeira navegação.
+  router.setUpLocationChangeListener();
+  // A resposta da API continua em promessas, que podem abrir outra tela ou esperar o desenho dela.
   const pronta = async () => {
-    do {
+    for (let paradas = 0; paradas < 3; paradas++) {
       await new Promise((seguir) => setTimeout(seguir));
       await harness.fixture.whenStable();
-    } while (router.currentNavigation());
+      if (router.currentNavigation()) {
+        paradas = 0;
+      }
+    }
   };
   const chamada = (daRota: string) => api.expectOne(environment.apiUrl + daRota);
   const campo = (id: string) => elemento.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -79,6 +88,16 @@ export async function abrir(
       elemento.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
       await pronta();
     },
+    async escolher(grupo, ...opcoes) {
+      for (const opcao of opcoes) {
+        comTexto(elemento.querySelectorAll<HTMLElement>(`#${grupo} button`), opcao).click();
+        await pronta();
+      }
+    },
+    opcoes: (grupo, quais = undefined) =>
+      [...elemento.querySelectorAll(`#${grupo} button${quais ?? ''}`)].map((opcao) =>
+        opcao.textContent!.trim(),
+      ),
   };
 }
 

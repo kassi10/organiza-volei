@@ -6,6 +6,9 @@ export interface Pessoas {
   porId(id: string): Promise<Pessoa | null>;
   porEmail(email: string): Promise<Pessoa | null>;
   porGoogleSub(sub: string): Promise<Pessoa | null>;
+  nomesDe(ids: readonly string[]): Promise<Map<string, string>>;
+  /** Até o fim da transação, as ações desta pessoa acontecem uma de cada vez. */
+  travar(id: string): Promise<void>;
   /** Devolve null quando o e-mail ou a conta Google já são de alguém. */
   criar(nova: Omit<Pessoa, 'id'>): Promise<Pessoa | null>;
   ligarGoogle(id: string, sub: string): Promise<void>;
