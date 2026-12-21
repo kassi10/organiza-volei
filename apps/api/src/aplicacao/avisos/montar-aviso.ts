@@ -1,4 +1,5 @@
 import { intervaloDo, SEM_FILTRO } from '../../dominio/partida/filtro-de-jogos.js';
+import { noHorario } from '../../dominio/participacao/outras.js';
 import { ehAdmin, type Partida, vagasRestantes } from '../../dominio/partida/partida.js';
 import { situacaoDa } from '../../dominio/partida/situacao.js';
 import { noRelogioDeChapeco } from '../../dominio/tempo/instante-em-chapeco.js';
@@ -150,7 +151,10 @@ export class MontarAviso {
     };
   }
 
-  /** Públicos, com vaga, no mesmo dia, e em que a pessoa ainda não está nem foi recusada (RN-69). */
+  /**
+   * Públicos, com vaga, no mesmo dia, em que a pessoa ainda não está nem foi recusada, e fora do
+   * horário em que ela já joga (RN-69 e RN-35).
+   */
   private async outrosJogos(pessoaId: string, partida: Partida, agora: Date): Promise<Link[]> {
     const { partidas, participacoes } = this.deps;
     const quando = intervaloDo({ data: noRelogioDeChapeco(partida.inicio).data }, agora);
@@ -159,9 +163,14 @@ export class MontarAviso {
       pessoaId,
       doDia.map(({ id }) => id),
     );
+    const lugares = await participacoes.emAberto([pessoaId], agora);
     return doDia
       .filter(
-        (jogo) => vagasRestantes(jogo) > 0 && !ehAdmin(jogo, pessoaId) && !minhas.has(jogo.id),
+        (jogo) =>
+          vagasRestantes(jogo) > 0 &&
+          !ehAdmin(jogo, pessoaId) &&
+          !minhas.has(jogo.id) &&
+          noHorario(jogo, lugares, agora).joga === null,
       )
       .slice(0, SUGESTOES)
       .map((jogo) => ({

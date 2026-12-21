@@ -13,6 +13,7 @@ import { ConvitesDaPartida } from '../../src/aplicacao/participacao/convites-da-
 import { MinhaParticipacao } from '../../src/aplicacao/participacao/minha-participacao.js';
 import { PedidosDaPartida } from '../../src/aplicacao/participacao/pedidos-da-partida.js';
 import { VencerConvite } from '../../src/aplicacao/participacao/vencer-convite.js';
+import { ErroDeRegra } from '../../src/dominio/comum/erro-de-regra.js';
 import type { LugarEmPartida } from '../../src/dominio/participacao/outras.js';
 import type { Participacao } from '../../src/dominio/participacao/participacao.js';
 import { type Partida, vagasRestantes } from '../../src/dominio/partida/partida.js';
@@ -359,6 +360,11 @@ describe('Participações com o Postgres', () => {
 
   describe('duas ações da mesma pessoa no mesmo horário (RN-35 a RN-37)', () => {
     const RODADAS = 10;
+    /** O código de cada ação recusada. Um erro do banco, como um deadlock, fica sem código. */
+    const recusas = (resultados: PromiseSettledResult<unknown>[]) =>
+      resultados
+        .filter((resultado) => resultado.status === 'rejected')
+        .map(({ reason }) => (reason instanceof ErroDeRegra ? reason.codigo : undefined));
     const situacoes = async (pessoaId: string, ...quais: Partida[]) => {
       const dela = await participacoes.daPessoa(
         pessoaId,
@@ -393,11 +399,13 @@ describe('Participações com o Postgres', () => {
         const outra = await nova({ confirmados: [], jeitoDeJogar: 'rodizio' });
         await participacoes.salvar([pedido(daAna, bia), pedido(daAna, caio)]);
         await convites.convidar(ana, outra.codigo, [caio, bia]);
-        await Promise.allSettled([
+        const resultados = await Promise.allSettled([
           pedidos.aprovar(ana, daAna.codigo, [caio, bia]),
           minha.confirmar(caio, outra.codigo, []),
           minha.confirmar(bia, outra.codigo, []),
         ]);
+        // Quem a aprovação confirmou antes perde o convite da outra (RN-37), e confirmar é recusado.
+        expect(recusas(resultados)).not.toContain(undefined);
         for (const quem of [bia, caio]) {
           const onde = await situacoes(quem, daAna, outra);
           expect(onde.filter((situacao) => situacao === 'confirmado')).toHaveLength(1);
@@ -408,6 +416,48 @@ describe('Participações com o Postgres', () => {
             pedido(outra, quem, { situacao: 'cancelado' }),
           ]);
         }
+      }
+    });
+
+    it('aprovar as mesmas pessoas em ordens diferentes, em duas partidas, não trava (documento 14, 5.8)', async () => {
+      const { pedidos } = montar();
+      for (let i = 0; i < RODADAS; i++) {
+        const uma = await nova({ confirmados: [], jeitoDeJogar: 'rodizio' });
+        const outra = await nova({ confirmados: [], jeitoDeJogar: 'rodizio' });
+        await participacoes.salvar([
+          pedido(uma, bia),
+          pedido(uma, caio),
+          pedido(outra, bia),
+          pedido(outra, caio),
+        ]);
+        const resultados = await Promise.allSettled([
+          pedidos.aprovar(ana, uma.codigo, [bia, caio]),
+          pedidos.aprovar(ana, outra.codigo, [caio, bia]),
+        ]);
+        expect(recusas(resultados)).toEqual([]);
+        for (const quem of [bia, caio]) {
+          const onde = await situacoes(quem, uma, outra);
+          expect(new Set(onde)).toEqual(new Set(['cancelado', 'confirmado']));
+          await participacoes.salvar([
+            pedido(uma, quem, { situacao: 'cancelado' }),
+            pedido(outra, quem, { situacao: 'cancelado' }),
+          ]);
+        }
+      }
+    });
+
+    it('aprovar enquanto a própria pessoa cancela o pedido não trava (documento 14, 5.8)', async () => {
+      const { pedidos, minha } = montar();
+      for (let i = 0; i < RODADAS; i++) {
+        const partida = await nova({ confirmados: [], jeitoDeJogar: 'rodizio' });
+        await participacoes.salvar([pedido(partida, bia), pedido(partida, caio)]);
+        const resultados = await Promise.allSettled([
+          pedidos.aprovar(ana, partida.codigo, [caio, bia]),
+          minha.sair(bia, partida.codigo),
+          minha.sair(caio, partida.codigo),
+        ]);
+        // Quem chega depois da aprovação encontra a pessoa confirmada, e sair dela é a funcionalidade 9.
+        expect(recusas(resultados)).not.toContain(undefined);
       }
     });
 
