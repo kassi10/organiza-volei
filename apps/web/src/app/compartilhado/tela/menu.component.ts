@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 /**
- * O menu de baixo, preso no pé da tela: nas abas e nas telas fora delas (RN-102 e D-63). A altura
- * é fixa, em --vk-altura-do-menu, para a ação no pé das telas (pe.scss) ficar logo acima dele.
+ * O menu de baixo, preso no pé da tela: nas abas e nas telas fora delas (RN-102 e D-63). Com a
+ * fonte grande, um nome pode quebrar em duas linhas, e o menu cresce.
  */
 @Component({
   selector: 'vk-menu',
@@ -46,7 +46,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       background: #fff;
       border-top: 1px solid var(--vk-linha);
       display: flex;
-      height: calc(var(--vk-altura-do-menu) + env(safe-area-inset-bottom));
+      min-height: calc(var(--vk-altura-do-menu) + env(safe-area-inset-bottom));
       justify-content: center;
       padding-bottom: env(safe-area-inset-bottom);
     }
@@ -64,7 +64,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       line-height: 1rem;
       max-width: 13rem;
       min-width: 0;
-      padding: 0 0.25rem;
+      padding: 0.375rem 0.25rem;
+      text-align: center;
       text-decoration: none;
 
       &.atual {
@@ -74,14 +75,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       &:focus-visible {
         outline-offset: -2px;
       }
-    }
-
-    // Uma linha só, para a altura do menu não mudar com a fonte grande
-    span {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     svg {
@@ -96,4 +89,21 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     }
   `,
 })
-export class MenuComponent {}
+export class MenuComponent {
+  /** A altura do menu, sempre que ela muda, para a ação no pé da tela ficar logo acima dele. */
+  readonly altura = output<number>();
+
+  constructor() {
+    const elemento: HTMLElement = inject(ElementRef).nativeElement;
+    const destruir = inject(DestroyRef);
+    afterNextRender(() => {
+      // Sem ele (só no navegador dos testes), vale a altura de uma linha.
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observador = new ResizeObserver(() => this.altura.emit(elemento.offsetHeight));
+      observador.observe(elemento);
+      destruir.onDestroy(() => observador.disconnect());
+    });
+  }
+}

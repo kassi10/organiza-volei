@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { booleanAttribute, Component, inject, input } from '@angular/core';
+import { booleanAttribute, Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
 import { LogoComponent } from '../logo/logo.component';
@@ -12,7 +12,11 @@ import { MenuComponent } from './menu.component';
 @Component({
   selector: 'vk-tela',
   imports: [LogoComponent, MenuComponent, RouterLink],
-  host: { '[class.com-menu]': '!semMenu()' },
+  host: {
+    '[class.com-menu]': '!semMenu()',
+    // Enquanto o menu não foi medido, vale a altura de uma linha, do tela.component.scss.
+    '[style.--vk-acima-do-menu.px]': 'semMenu() ? null : alturaDoMenu()',
+  },
   template: `
     <header [class.alto]="alto()">
       @if (alto()) {
@@ -44,7 +48,7 @@ import { MenuComponent } from './menu.component';
     <main><ng-content /></main>
 
     @if (!semMenu()) {
-      <vk-menu />
+      <vk-menu (altura)="alturaDoMenu.set($event)" />
     }
   `,
   styleUrl: './tela.component.scss',
@@ -62,6 +66,8 @@ export class TelaComponent {
   readonly fecha = input(false, { transform: booleanAttribute });
   /** Sem o menu de baixo: no login, que ainda não deixa ir para as abas, e nos textos legais. */
   readonly semMenu = input(false, { transform: booleanAttribute });
+
+  protected readonly alturaDoMenu = signal<number | null>(null);
 
   /** A tela abriu numa aba nova. Se o navegador não deixar fechar a aba, sobra ir para o começo. */
   protected fecharAba(): void {
