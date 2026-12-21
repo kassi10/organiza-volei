@@ -9,7 +9,7 @@ import { mensagemDaPartida } from './mensagem-da-partida';
   imports: [BotaoComponent],
   template: `
     <a vkBotao class="whatsapp" target="_blank" rel="noopener" [href]="whatsapp()">
-      Compartilhar no grupo
+      Compartilhar
     </a>
     <div>
       <button vkBotao secundario type="button" (click)="copiar(link(), 'Link copiado')">

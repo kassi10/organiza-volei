@@ -74,7 +74,7 @@ describe('Página da partida', () => {
     expect(texto(tela)).toContain('1 pessoa confirmada');
     expect(texto(tela)).not.toContain('Ana Souza');
     expect(texto(tela)).not.toContain('Orientações');
-    expect(texto(tela)).not.toContain('Compartilhar no grupo');
+    expect(texto(tela)).not.toContain('Compartilhar');
 
     tela.botao('Entre para ver os nomes').click();
     await tela.pronta();
@@ -115,7 +115,7 @@ describe('Página da partida', () => {
     const linhas = [...tela.elemento.querySelectorAll('.confirmados li')].map(textoDe);
     expect(linhas).toEqual(['Ana Souza Ponteiro, oposto', 'Bia Lima Jogo em qualquer']);
     expect(texto(tela)).not.toContain('Orientações');
-    expect(texto(tela)).not.toContain('Compartilhar no grupo');
+    expect(texto(tela)).not.toContain('Compartilhar');
   });
 
   it('o confirmado vê as orientações', async () => {
@@ -161,13 +161,13 @@ describe('Página da partida', () => {
 
     expect(texto(tela)).toContain('Encerrada');
     expect(texto(tela)).not.toContain('vagas');
-    expect(texto(tela)).not.toContain('Compartilhar no grupo');
+    expect(texto(tela)).not.toContain('Compartilhar');
   });
 
   describe('compartilhar, só para o admin', () => {
     it('abre o WhatsApp com a mensagem pronta', async () => {
       const tela = await abrirPartida();
-      const botao = tela.link('Compartilhar no grupo');
+      const botao = tela.link('Compartilhar');
       const endereco = new URL(botao.href);
 
       expect(botao.target).toBe('_blank');

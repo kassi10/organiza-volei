@@ -53,7 +53,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
    [Criar partida]
 
 5. Partida criada
-   [Compartilhar no grupo] → abre o WhatsApp com a mensagem pronta
+   [Compartilhar] → abre o WhatsApp com a mensagem pronta
    Adicionar fixos · Adicionar co-organizador
 ```
 
@@ -157,14 +157,14 @@ Se a conexão cair na hora de criar, a pessoa toca de novo e continua sendo **um
 ```
 Partida criada!
 
-[ Compartilhar no grupo ]        ← ação principal
+[ Compartilhar ]        ← ação principal
   Copiar link · Copiar mensagem
 
 Adicionar fixos
 Adicionar co-organizador
 ```
 
-- **Compartilhar no grupo** abre o menu de compartilhar do celular, ou o WhatsApp direto, com a mensagem pronta. Isso não usa a API paga do WhatsApp (D-08).
+- **Compartilhar** abre o WhatsApp com a mensagem pronta, e a pessoa escolhe o grupo ou o contato. Isso não usa a API paga do WhatsApp (D-08).
 - **Adicionar fixos:** busca pessoas já cadastradas pelo nome ou pelo telefone (RN-24). Só funciona enquanto houver vaga, e o convite já ocupa a vaga (RN-25). O fixo confirma pelo mesmo link da partida (RN-26).
 - **Adicionar co-organizador:** só o organizador vê essa opção (RN-22). A busca é igual à dos fixos.
 

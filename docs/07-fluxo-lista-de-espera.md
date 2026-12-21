@@ -66,7 +66,7 @@ Página da partida
   [Remover] em cada nome
 
 Vaga aberta com a lista vazia → aviso ao admin
-  "Abriu uma vaga e não tem ninguém na espera"  [Compartilhar no grupo]
+  "Abriu uma vaga e não tem ninguém na espera"  [Compartilhar]
 ```
 
 ## 5. Na lista de espera (jogador)
@@ -130,7 +130,7 @@ Se faltam **menos de 30 minutos** para o jogo, não dá tempo de esperar uma pes
 ## 8. Vaga aberta com a lista vazia
 
 1. A vaga volta a ficar aberta para novos pedidos (RN-42).
-2. Os admins recebem um aviso: "Abriu uma vaga em Vôlei qui 04/12 e não tem ninguém na espera." O aviso vem com o botão **Compartilhar no grupo** e a mensagem pronta (RN-75).
+2. Os admins recebem um aviso: "Abriu uma vaga em Vôlei qui 04/12 e não tem ninguém na espera." O aviso vem com o botão **Compartilhar** e a mensagem pronta (RN-75).
 3. Sem esse aviso, a vaga ficaria aberta e ninguém do grupo ficaria sabendo.
 
 ## 9. Visão do admin
