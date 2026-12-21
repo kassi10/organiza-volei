@@ -11,7 +11,7 @@ import { mensagemDaPartida } from './mensagem-da-partida';
   imports: [BotaoComponent, CopiarComponent],
   template: `
     <a vkBotao class="whatsapp" target="_blank" rel="noopener" [href]="whatsapp()">
-      Compartilhar no grupo
+      Compartilhar
     </a>
     <vk-copiar [textos]="textos()" />
   `,
