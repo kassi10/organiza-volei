@@ -72,9 +72,23 @@ describe('convidar', () => {
     'convite-expirado',
     'convite-cancelado',
   ])('quem está %s pode ser convidado, e começa do zero (RN-33)', (situacao) => {
-    const atual = com(situacao, { pessoaId: 'bia', motivo: 'nivel', mensagem: 'Oi' });
+    const atual = com(situacao, {
+      pessoaId: 'bia',
+      motivo: 'nivel',
+      mensagem: 'Oi',
+      respondidoPor: ANA,
+      respondidoEm: AGORA,
+    });
+    // Sem a resposta antiga, quem foi recusado não conta como aprovado no painel (D-120).
     expect(convidar(partidaDeTeste(), ja(atual), ['bia'], ANA, AGORA)).toMatchObject([
-      { situacao: 'convidado', motivo: null, mensagem: null, pedidoEm: null },
+      {
+        situacao: 'convidado',
+        motivo: null,
+        mensagem: null,
+        pedidoEm: null,
+        respondidoPor: null,
+        respondidoEm: null,
+      },
     ]);
   });
 
