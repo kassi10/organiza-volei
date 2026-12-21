@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../../environments/environment';
 import { routes } from '../../app.routes';
+import { ENDERECO, NavegadorDeTeste } from '../../testes/navegador-de-teste';
 import { pessoaDeTeste } from '../../testes/pessoa-de-teste';
 import { AcaoPendenteService } from './acao-pendente.service';
 import { SessaoService } from './sessao.service';
@@ -14,9 +15,11 @@ const EU = `${environment.apiUrl}/eu`;
 
 describe('Sessão', () => {
   let http: HttpTestingController;
+  let navegador: NavegadorDeTeste;
 
   beforeEach(() => {
     localStorage.clear();
+    navegador = new NavegadorDeTeste().instalar();
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -30,6 +33,7 @@ describe('Sessão', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   const entrar = () =>
@@ -109,6 +113,76 @@ describe('Sessão', () => {
       expect(pedido.request.headers.get('Authorization')).toBe('Bearer token-da-ana');
       pedido.flush(null, { status: 0, statusText: 'Sem rede' });
       await saida;
+    });
+
+    describe('os avisos neste aparelho (D-104)', () => {
+      const API = environment.apiUrl;
+      const passar = () => new Promise((seguir) => setTimeout(seguir));
+      const inscrever = async () => {
+        await passar();
+        http.expectOne(`${API}/avisos/chave`).flush({ chave: 'chave' });
+        await passar();
+        http.expectOne(`${API}/avisos/inscricao`).flush(null);
+        await passar();
+      };
+
+      it('sair apaga a inscrição no servidor e no aparelho, e só depois encerra a sessão', async () => {
+        navegador.permissao = 'granted';
+        entrar();
+        await inscrever();
+        expect(navegador.chave).toBe('chave');
+
+        const saida = TestBed.inject(SessaoService).sair();
+        expect(TestBed.inject(SessaoService).logada()).toBe(false);
+        const apagar = http.expectOne(`${API}/avisos/inscricao`);
+        expect(apagar.request.method).toBe('DELETE');
+        expect(apagar.request.body).toEqual({ endereco: ENDERECO });
+        expect(apagar.request.headers.get('Authorization')).toBe('Bearer token-da-ana');
+        await passar();
+        expect(navegador.chave).toBeNull();
+        http.expectNone(`${API}/sair`);
+
+        apagar.error(new ProgressEvent('error'));
+        await passar();
+        const fim = http.expectOne(`${API}/sair`);
+        expect(fim.request.headers.get('Authorization')).toBe('Bearer token-da-ana');
+        fim.flush(null);
+        await saida;
+      });
+
+      it('se outra pessoa entra enquanto isso, a sessão dela não é encerrada', async () => {
+        navegador.permissao = 'granted';
+        entrar();
+        await inscrever();
+        const sessao = TestBed.inject(SessaoService);
+        const saida = sessao.sair();
+        sessao.entrar({ situacao: 'dentro', token: 'token-da-bia', pessoa: pessoaDeTeste() });
+
+        http.expectOne(`${API}/avisos/inscricao`).flush(null);
+        await passar();
+        const fim = http.expectOne(`${API}/sair`);
+        expect(fim.request.headers.get('Authorization')).toBe('Bearer token-da-ana');
+        fim.flush(null);
+        await saida;
+      });
+
+      it('com a permissão já dada, quem entra ou abre o app é inscrito sem pergunta', async () => {
+        navegador.permissao = 'granted';
+        localStorage.setItem('vk.token', '"token-da-ana"');
+
+        const inicio = TestBed.inject(SessaoService).iniciar();
+        http.expectOne(EU).flush(pessoaDeTeste());
+        await inicio;
+        await inscrever();
+        expect(navegador.perguntas).toBe(0);
+        expect(navegador.chave).toBe('chave');
+      });
+
+      it('sem a permissão, o app abre sem falar de avisos com a API', async () => {
+        entrar();
+        await passar();
+        http.expectNone(`${API}/avisos/chave`);
+      });
     });
 
     describe('o que a pessoa deixou pela metade neste aparelho', () => {

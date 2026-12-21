@@ -4,12 +4,14 @@ import {
   provideHttpClientTesting,
   type TestRequest,
 } from '@angular/common/http/testing';
+import { inject, provideEnvironmentInitializer } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../environments/environment';
 import { routes } from '../app.routes';
 import { AMBIENTE_DO_GOOGLE } from '../funcionalidades/entrar/pode-usar-google';
+import { CaminhoService } from '../nucleo/navegacao/caminho.service';
 import { tokenInterceptor } from '../nucleo/sessao/token.interceptor';
 
 export interface TelaAberta {
@@ -19,12 +21,16 @@ export interface TelaAberta {
   pronta(): Promise<void>;
   /** A chamada à API que está esperando resposta. */
   chamada(rota: string): TestRequest;
+  /** Todas as que esperam resposta, até as de telas que já fecharam. */
+  chamadas(rota: string): TestRequest[];
   semChamada(rota: string): void;
   /** Responde com o erro de uma regra. */
   recusar(rota: string, codigo: string, mensagem: string, status?: number): Promise<void>;
   botao(texto: string): HTMLButtonElement;
   link(texto: string): HTMLAnchorElement;
   campo(id: string): HTMLInputElement;
+  /** A seta do cabeçalho: um link quando sobe, um botão quando volta. */
+  seta(): HTMLElement;
   digitar(id: string, texto: string): Promise<void>;
   enviar(): Promise<void>;
   /** Toca numa opção de um vk-escolha. */
@@ -41,6 +47,7 @@ export async function abrir(
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes, withComponentInputBinding()),
+      provideEnvironmentInitializer(() => void inject(CaminhoService)),
       provideHttpClient(withInterceptors([tokenInterceptor])),
       provideHttpClientTesting(),
       { provide: AMBIENTE_DO_GOOGLE, useValue: google },
@@ -71,6 +78,7 @@ export async function abrir(
     elemento,
     pronta,
     chamada,
+    chamadas: (daRota) => api.match(environment.apiUrl + daRota),
     semChamada: (daRota) => api.expectNone(environment.apiUrl + daRota),
     async recusar(daRota, codigo, mensagem, status = 422) {
       chamada(daRota).flush({ codigo, mensagem }, { status, statusText: 'Recusado' });
@@ -79,6 +87,7 @@ export async function abrir(
     botao: (texto) => comTexto(elemento.querySelectorAll('button'), texto),
     link: (texto) => comTexto(elemento.querySelectorAll('a'), texto),
     campo,
+    seta: () => elemento.querySelector<HTMLElement>('[aria-label=Voltar]')!,
     async digitar(id, texto) {
       campo(id).value = texto;
       campo(id).dispatchEvent(new Event('input'));

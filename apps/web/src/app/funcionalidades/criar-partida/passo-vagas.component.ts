@@ -3,14 +3,13 @@ import { EscolhaComponent, SIM_OU_NAO } from '../../compartilhado/escolha/escolh
 import type { Formulario } from '../../compartilhado/formulario/formulario';
 import { NumeroComponent } from '../../compartilhado/numero/numero.component';
 import { instanteDe } from '../../compartilhado/partida/horario';
-import { NOME_DA_POSICAO } from '../../compartilhado/partida/nomes';
+import { PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
 import { PrazoComponent } from './prazo.component';
 import { RascunhoService } from './rascunho.service';
-import { alternarPosicao, posicoesPossiveis } from './sugestoes';
 
 @Component({
   selector: 'vk-passo-vagas',
-  imports: [EscolhaComponent, NumeroComponent, PrazoComponent],
+  imports: [EscolhaComponent, NumeroComponent, PosicoesComponent, PrazoComponent],
   template: `
     <div class="dois">
       <vk-numero
@@ -40,15 +39,13 @@ import { alternarPosicao, posicoesPossiveis } from './sugestoes';
       [marcadas]="[valores().organizadorJoga]"
       (tocada)="rascunho.mudar({ organizadorJoga: $event })"
     />
-    @if (valores().organizadorJoga && posicoes().length > 0) {
-      <vk-escolha
-        nome="posicoes"
+    @if (valores().organizadorJoga) {
+      <vk-posicoes
         rotulo="Sua posição"
-        dica="Marque uma ou mais."
-        [opcoes]="posicoes()"
+        [jogo]="valores()"
         [marcadas]="valores().posicoes"
         [erro]="formulario().erroEm('posicoes')"
-        (tocada)="rascunho.mudar({ posicoes: alternarPosicao(valores().posicoes, $event) })"
+        (mudou)="rascunho.mudar({ posicoes: $event })"
       />
     }
 
@@ -89,14 +86,6 @@ export class PassoVagasComponent {
   /** As vagas e o mínimo já estão aqui: este passo só abre com o passo do jogo completo. */
   protected readonly valores = this.rascunho.valores;
   protected readonly inicio = computed(() => instanteDe(this.valores().data, this.valores().hora));
-  protected readonly posicoes = computed(() => {
-    const { jeitoDeJogar, usaLibero } = this.valores();
-    return posicoesPossiveis(jeitoDeJogar, usaLibero ?? false).map((valor) => ({
-      valor,
-      nome: NOME_DA_POSICAO[valor],
-    }));
-  });
 
   protected readonly simOuNao = SIM_OU_NAO;
-  protected readonly alternarPosicao = alternarPosicao;
 }

@@ -59,7 +59,7 @@ export const SIM_OU_NAO: readonly Opcao<boolean>[] = [
       font: inherit;
       font-size: 0.9375rem;
       min-height: 2.75rem;
-      padding: 0 0.875rem;
+      padding: 0.375rem 0.875rem;
 
       &[aria-pressed='true'] {
         background: var(--vk-azul-claro);

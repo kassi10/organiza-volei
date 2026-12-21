@@ -1,37 +1,71 @@
-import type { Partidas } from '../../src/aplicacao/portas/partidas.js';
+import type { AvisosFeitos, Partidas } from '../../src/aplicacao/portas/partidas.js';
+import type { Participacao } from '../../src/dominio/participacao/participacao.js';
 import { apareceNaLista, type FiltroDeJogos } from '../../src/dominio/partida/filtro-de-jogos.js';
-import { estaConfirmado, fimDa, type Partida } from '../../src/dominio/partida/partida.js';
+import { fimDa, type Partida } from '../../src/dominio/partida/partida.js';
 
 export class PartidasEmMemoria implements Partidas {
-  readonly todas: { partida: Partida; chave: string }[] = [];
+  private readonly guardadas: { partida: Partida; chave: string }[] = [];
+  private readonly avisos = new Map<string, AvisosFeitos>();
+  /** Quem mexe nelas é ParticipacoesEmMemoria. */
+  participacoes: Participacao[] = [];
+
+  get todas(): Partida[] {
+    return this.guardadas.map(({ partida }) => ({
+      ...partida,
+      confirmados: this.participacoes
+        .filter(({ partidaId, situacao }) => partidaId === partida.id && situacao === 'confirmado')
+        .map(({ pessoaId, posicoes, desde }) => ({ pessoaId, posicoes, desde: desde! })),
+    }));
+  }
 
   async criar(partida: Partida, chave: string): Promise<void> {
     if (await this.porChave(partida.organizadorId, chave)) {
       throw new Error('Chave repetida');
     }
-    this.todas.push({ partida, chave });
+    this.guardadas.push({ partida, chave });
+    for (const confirmado of partida.confirmados) {
+      this.participacoes.push({
+        ...confirmado,
+        partidaId: partida.id,
+        situacao: 'confirmado',
+        mensagem: null,
+        pedidoEm: null,
+        respondidoPor: null,
+        respondidoEm: null,
+        motivo: null,
+      });
+    }
   }
 
   async porChave(organizadorId: string, chave: string): Promise<Partida | null> {
-    const achada = this.todas.find(
+    const i = this.guardadas.findIndex(
       (uma) => uma.partida.organizadorId === organizadorId && uma.chave === chave,
     );
-    return achada?.partida ?? null;
+    return this.todas[i] ?? null;
   }
 
   async porCodigo(codigo: string): Promise<Partida | null> {
-    return this.todas.find(({ partida }) => partida.codigo === codigo)?.partida ?? null;
+    return this.todas.find((partida) => partida.codigo === codigo) ?? null;
+  }
+
+  async travar(codigo: string): Promise<Partida | null> {
+    return this.porCodigo(codigo);
   }
 
   async proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    return this.daPessoa(pessoaId)
+    return this.emOrdem()
       .filter((partida) => fimDa(partida) > agora)
+      .filter(
+        (partida) =>
+          this.organizaOuJoga(partida, pessoaId) ||
+          (partida.inicio > agora && this.esta(partida, pessoaId, 'pendente', 'espera')),
+      )
       .slice(0, limite);
   }
 
   async anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    return this.daPessoa(pessoaId)
-      .filter((partida) => fimDa(partida) <= agora)
+    return this.emOrdem()
+      .filter((partida) => fimDa(partida) <= agora && this.organizaOuJoga(partida, pessoaId))
       .toReversed()
       .slice(0, limite);
   }
@@ -44,19 +78,36 @@ export class PartidasEmMemoria implements Partidas {
 
   async quantasCriou(organizadorId: string, desde: Date): Promise<number> {
     return this.todas.filter(
-      ({ partida }) => partida.organizadorId === organizadorId && partida.criadaEm > desde,
+      (partida) => partida.organizadorId === organizadorId && partida.criadaEm > desde,
     ).length;
   }
 
-  private daPessoa(pessoaId: string): Partida[] {
-    return this.emOrdem().filter(
-      (uma) => uma.organizadorId === pessoaId || estaConfirmado(uma, pessoaId),
+  async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
+    return this.avisos.get(partidaId) ?? { avisadosEm: null, lembradosEm: null };
+  }
+
+  async marcarAvisosDosPedidos(partidaId: string, feitos: Partial<AvisosFeitos>): Promise<void> {
+    this.avisos.set(partidaId, { ...(await this.avisosDosPedidos(partidaId)), ...feitos });
+  }
+
+  private organizaOuJoga(partida: Partida, pessoaId: string): boolean {
+    return partida.organizadorId === pessoaId || this.esta(partida, pessoaId, 'confirmado');
+  }
+
+  private esta(
+    partida: Partida,
+    pessoaId: string,
+    ...situacoes: Participacao['situacao'][]
+  ): boolean {
+    return this.participacoes.some(
+      (uma) =>
+        uma.partidaId === partida.id &&
+        uma.pessoaId === pessoaId &&
+        situacoes.includes(uma.situacao),
     );
   }
 
   private emOrdem(): Partida[] {
-    return this.todas
-      .map(({ partida }) => partida)
-      .toSorted((a, b) => a.inicio.getTime() - b.inicio.getTime());
+    return this.todas.toSorted((a, b) => a.inicio.getTime() - b.inicio.getTime());
   }
 }

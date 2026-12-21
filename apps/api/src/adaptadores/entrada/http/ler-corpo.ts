@@ -58,6 +58,16 @@ export function lerOpcao<Opcao extends string>(
   return opcao;
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function lerUuid(corpo: Corpo, campo: string): string {
+  const valor = corpo[campo];
+  if (typeof valor !== 'string' || !UUID.test(valor)) {
+    throw valorErrado(campo);
+  }
+  return valor.toLowerCase();
+}
+
 /** Só null é vazio. Um campo que não veio é um erro. */
 export function ouNulo<T>(
   corpo: Corpo,

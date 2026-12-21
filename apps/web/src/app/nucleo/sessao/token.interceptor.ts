@@ -5,13 +5,17 @@ import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SessaoService } from './sessao.service';
 
-/** Põe o token nas chamadas à API do Voleka, e só nelas. Se ele não vale mais, encerra a sessão. */
+/**
+ * Põe o token nas chamadas à API do Voleka, e só nelas. A que já leva um, como a de sair, vai como
+ * está. Se ele não vale mais, encerra a sessão.
+ */
 export const tokenInterceptor: HttpInterceptorFn = (pedido, seguir) => {
   const sessao = inject(SessaoService);
   const router = inject(Router);
   const token = sessao.token();
 
-  if (token === null || !pedido.url.startsWith(`${environment.apiUrl}/`)) {
+  const daApi = pedido.url.startsWith(`${environment.apiUrl}/`);
+  if (token === null || !daApi || pedido.headers.has('Authorization')) {
     return seguir(pedido);
   }
   return seguir(pedido.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(

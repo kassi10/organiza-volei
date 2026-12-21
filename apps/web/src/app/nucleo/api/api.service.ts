@@ -1,14 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  ChaveDosAvisos,
   EdicaoDoPerfil,
   FiltroDaLista,
+  InscricaoDeAviso,
   MinhasPartidas,
   NovaPartida,
+  NovoPedido,
   PartidaCriada,
   PartidaDaApi,
   PedidoDeCadastro,
+  PedidoParaRecusar,
+  PedidosDaPartida,
+  PedidosParaAprovar,
   PessoaLogada,
+  Posicao,
   RespostaDeLogin,
   ResumoDaPartida,
 } from '@voleka/contratos';
@@ -31,8 +38,10 @@ export class ApiService {
     return esperar(this.http.patch<PessoaLogada>(endereco('/eu'), dados));
   }
 
-  sair(): Promise<void> {
-    return this.postar('/sair');
+  /** Leva o token junto, porque a esta altura o aparelho já o esqueceu. */
+  sair(token: string): Promise<void> {
+    const headers = { Authorization: `Bearer ${token}` };
+    return esperar(this.http.post<void>(endereco('/sair'), null, { headers }));
   }
 
   pedirCodigo(email: string): Promise<void> {
@@ -61,11 +70,52 @@ export class ApiService {
 
   /** Funciona com e sem login. A API só manda o que a pessoa pode ver. */
   verPartida(codigo: string): Promise<PartidaDaApi> {
-    return this.buscar(`/partidas/${encodeURIComponent(codigo)}`);
+    return this.buscar(daPartida(codigo));
   }
 
   minhasPartidas(): Promise<MinhasPartidas> {
     return this.buscar('/minhas-partidas');
+  }
+
+  pedirParaParticipar(codigo: string, pedido: NovoPedido): Promise<PartidaDaApi> {
+    return this.postar(`${daPartida(codigo)}/pedido`, pedido);
+  }
+
+  /** Cancela o pedido, ou sai da lista de espera. */
+  sairDaPartida(codigo: string): Promise<PartidaDaApi> {
+    return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/pedido`)));
+  }
+
+  mudarPosicao(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
+    const rota = endereco(`${daPartida(codigo)}/posicao`);
+    return esperar(this.http.put<PartidaDaApi>(rota, { posicoes }));
+  }
+
+  /** Só para quem organiza. */
+  pedidos(codigo: string): Promise<PedidosDaPartida> {
+    return this.buscar(`${daPartida(codigo)}/pedidos`);
+  }
+
+  aprovarPedidos(codigo: string, pessoas: string[]): Promise<PedidosDaPartida> {
+    const corpo: PedidosParaAprovar = { pessoas };
+    return this.postar(`${daPartida(codigo)}/pedidos/aprovar`, corpo);
+  }
+
+  recusarPedido(codigo: string, pedido: PedidoParaRecusar): Promise<PedidosDaPartida> {
+    return this.postar(`${daPartida(codigo)}/pedidos/recusar`, pedido);
+  }
+
+  chaveDosAvisos(): Promise<ChaveDosAvisos> {
+    return this.buscar('/avisos/chave');
+  }
+
+  inscreverAparelho(inscricao: InscricaoDeAviso): Promise<void> {
+    return this.postar('/avisos/inscricao', inscricao);
+  }
+
+  esquecerAparelho(aparelho: string): Promise<void> {
+    const body = { endereco: aparelho };
+    return esperar(this.http.delete<void>(endereco('/avisos/inscricao'), { body }));
   }
 
   private buscar<T>(rota: string, params: Record<string, string> = {}): Promise<T> {
@@ -75,6 +125,10 @@ export class ApiService {
   private postar<T>(rota: string, corpo: object = {}): Promise<T> {
     return esperar(this.http.post<T>(endereco(rota), corpo));
   }
+}
+
+function daPartida(codigo: string): string {
+  return `/partidas/${encodeURIComponent(codigo)}`;
 }
 
 function endereco(rota: string): string {

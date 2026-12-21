@@ -21,6 +21,14 @@ export class Carregamento<T> {
     this.dados = this.recebidos.asReadonly();
   }
 
+  /** Os dados chegaram por outro caminho, como a resposta de uma ação. Valem mais que uma busca em andamento. */
+  receber(dados: T): void {
+    this.ultimoPedido++;
+    this.recebidos.set(dados);
+    this.erro.set(null);
+    this.emAndamento.set(false);
+  }
+
   /** Só vale a resposta do último pedido: a de um pedido anterior pode chegar depois. */
   async carregar(): Promise<void> {
     const pedido = ++this.ultimoPedido;

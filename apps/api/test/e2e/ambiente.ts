@@ -9,3 +9,5 @@ process.env.MAILPIT_URL = 'http://localhost:1';
 delete process.env.HEALTHCHECKS_URL;
 delete process.env.EMAILS_ROOT;
 delete process.env.BREVO_CHAVE;
+delete process.env.VAPID_PUBLICA;
+delete process.env.VAPID_PRIVADA;

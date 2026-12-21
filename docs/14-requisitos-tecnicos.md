@@ -157,6 +157,7 @@ Celular
 - **O prazo vale mesmo antes da tarefa rodar.** Aceitar uma oferta vencida é recusado na hora, mesmo que a tarefa de vencimento ainda não tenha rodado. O relógio só executa as consequências.
 - **Prazo mudou, tarefa muda.** Edição da partida, prorrogação e cancelamento cancelam ou reagendam as tarefas da partida.
 - **Recuperar o atraso.** Se o relógio ficar parado, ao voltar ele processa tudo o que venceu, na ordem.
+- **Tentar de novo.** Se uma tarefa falhar, ela tenta de novo depois de 1 minuto, 5 minutos, 30 minutos, 2 horas e 6 horas. Um serviço de e-mail fora do ar por algumas horas não perde nenhum aviso.
 - **Relógio simulado nos testes.** O código pega a hora de um serviço que os testes podem controlar, para testar a madrugada e a reta final sem esperar.
 
 **Tarefas que existem no MVP:**
@@ -209,7 +210,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 
 ### 5.8 Ações ao mesmo tempo
 
-- **[ESCOLHA DO CLAUDE]** Toda mudança numa partida acontece numa transação que trava a linha da partida (`SELECT ... FOR UPDATE`). Assim, as ações na mesma partida acontecem uma de cada vez. Com o volume de Chapecó, isso não deixa nada lento, e cobre:
+- **[ESCOLHA DO CLAUDE]** Toda mudança numa partida acontece numa transação que trava a linha da partida (`SELECT ... FOR NO KEY UPDATE`). Assim, as ações na mesma partida acontecem uma de cada vez. Com o volume de Chapecó, isso não deixa nada lento, e cobre:
   - o limite de vagas (RN-15 e RN-85);
   - a primeira resposta vale (RN-71 e RN-96);
   - a vaga da reta final fica com quem aceitar primeiro (RN-45);

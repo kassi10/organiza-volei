@@ -31,6 +31,13 @@ const MENSAGENS = {
   TEXTO_LONGO: 'Um dos textos ficou longo demais.',
   MUITAS_PARTIDAS: 'Você já criou muitas partidas hoje. Tente de novo amanhã.',
   PARTIDA_NAO_ENCONTRADA: 'Não achamos essa partida. Confira o link.',
+  PARTIDA_JA_COMECOU: 'Este jogo já começou.',
+  NAO_PODE_PEDIR_DE_NOVO: 'Você não pode pedir de novo nesta partida.',
+  VOCE_ORGANIZA: 'Você organiza esta partida.',
+  PEDIDO_JA_RESPONDIDO: 'Seu pedido já foi respondido.',
+  NAO_PARTICIPA: 'Você não está nesta partida.',
+  MUITOS_PEDIDOS: 'Você já fez muitos pedidos hoje. Tente de novo amanhã.',
+  SO_QUEM_ORGANIZA: 'Só quem organiza a partida pode fazer isso.',
 } as const;
 
 export type CodigoDeErro = keyof typeof MENSAGENS;

@@ -5,6 +5,7 @@ import {
   nasceuDe,
 } from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
+import type { Participacoes } from '../portas/participacoes.js';
 import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
 import type { Relogio } from '../portas/relogio.js';
@@ -20,6 +21,7 @@ interface Dependencias {
   relogio: Relogio;
   transacao: Transacao;
   partidas: Partidas;
+  participacoes: Participacoes;
   pessoas: Pessoas;
   segredos: Segredos;
 }
@@ -53,7 +55,7 @@ export class CriarPartida {
           };
     });
 
-    const [vista] = await mostrarPartidas([partida], organizadorId, pessoas, agora);
+    const [vista] = await mostrarPartidas([partida], organizadorId, this.deps, agora);
     return { ...vista, comOutrosDados };
   }
 

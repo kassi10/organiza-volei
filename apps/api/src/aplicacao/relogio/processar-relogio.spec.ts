@@ -92,8 +92,23 @@ describe('ProcessarRelogio', () => {
     expect(resultado).toEqual({ processadas: 0, falhas: 1 });
   });
 
-  it('na quinta falha a tarefa desiste', async () => {
-    const { fila, processar } = montar([tarefa('10:00', { tentativas: 4 })], {
+  it.each([
+    [1, '10:11'],
+    [2, '10:36'],
+    [3, '12:06'],
+    [4, '16:06'],
+  ])('com %i falhas antes, espera mais: até às %s', async (tentativas, hora) => {
+    const { fila, processar } = montar([tarefa('10:00', { tentativas })], {
+      executor: new ExecutorComErro(),
+    });
+
+    await processar.executar();
+
+    expect(fila.falhas[0].proximaTentativaEm).toEqual(new Date(`2026-12-04T${hora}:00Z`));
+  });
+
+  it('na sexta falha a tarefa desiste', async () => {
+    const { fila, processar } = montar([tarefa('10:00', { tentativas: 5 })], {
       executor: new ExecutorComErro(),
     });
 

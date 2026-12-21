@@ -1,0 +1,9 @@
+// A ação principal acompanha a rolagem no pé de uma vk-tela, de ponta a ponta
+.pe {
+  background: var(--vk-fundo);
+  border-top: 1px solid var(--vk-linha);
+  bottom: 0;
+  margin: 0 -1.5rem calc(env(safe-area-inset-bottom) * -1 - 1.5rem);
+  padding: 0.75rem 1.5rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  position: sticky;
+}

@@ -34,6 +34,16 @@ export function formatarMomento(iso: string): string {
   return `${formatarDia(iso)}, ${comArtigo(iso)}`;
 }
 
+/** 'hoje, às 18h02' ou 'qui, 24/12, às 18h02' */
+export function formatarQuando(iso: string, agora = new Date()): string {
+  const hoje = diaEmChapeco(new Date(iso)) === diaEmChapeco(agora);
+  return hoje ? `hoje, ${comArtigo(iso)}` : formatarMomento(iso);
+}
+
+export function jaComecou({ inicio }: { inicio: string }): boolean {
+  return new Date(inicio) <= new Date();
+}
+
 /** 'Quinta, 24/12, às 20h' */
 export function formatarMomentoPorExtenso(iso: string): string {
   const semana = SEMANA.format(new Date(iso)).replace('-feira', '');

@@ -1,4 +1,4 @@
-<vk-tela [fecha]="veioDoApp" [voltarPara]="veioDoApp ? undefined : '/jogos'">
+<vk-tela fecha voltarPara="/jogos">
   <article>
     @if (partida(); as partida) { @if (recemCriada) {
     <section class="criada">
@@ -49,6 +49,19 @@
         }
       </div>
     </div>
+    } @if (partida.pedidosPendentes) {
+    <a vkBotao [routerLink]="['/p', partida.codigo, 'pedidos']">
+      {{ partida.pedidosPendentes === 1 ? '1 pedido' : partida.pedidosPendentes + ' pedidos' }}
+      esperando resposta
+    </a>
+    } @if (temMeuLugar()) {
+    <vk-meu-lugar
+      [partida]="partida"
+      (mudou)="busca.receber($event)"
+      (envelheceu)="busca.carregar()"
+    />
+    } @if (partida.minha?.situacao === 'pendente') {
+    <vk-convite-de-avisos [pedidoEm]="partida.minha!.pedidoEm!" />
     } @if (partida.souAdmin && !recemCriada && partida.situacao !== 'encerrada') {
     <vk-compartilhar [partida]="partida" />
     }
@@ -132,7 +145,14 @@
       <button class="link" type="button" (click)="entrar()">Entre para ver os nomes</button>
       }
     </section>
-    } @else if (busca.falha(); as falha) {
+
+    @if (podePedir(partida)) {
+    <div class="pe">
+      <button vkBotao type="button" (click)="pedir()">{{ convite() }}</button>
+    </div>
+    } @else if (perdeuAHora()) {
+    <p class="leve">Este jogo já começou.</p>
+    } } @else if (busca.falha(); as falha) {
     <h1>Partida</h1>
     <vk-erro>{{ falha.mensagem }}</vk-erro>
     @if (falha.codigo === 'PARTIDA_NAO_ENCONTRADA') {

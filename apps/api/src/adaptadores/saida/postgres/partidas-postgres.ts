@@ -14,7 +14,8 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm';
-import type { Partidas } from '../../../aplicacao/portas/partidas.js';
+import type { AvisosFeitos, Partidas } from '../../../aplicacao/portas/partidas.js';
+import type { SituacaoDaParticipacao } from '../../../dominio/participacao/participacao.js';
 import {
   faixasQueAceitam,
   type FiltroDeJogos,
@@ -23,11 +24,10 @@ import {
 import type { Confirmado, Partida } from '../../../dominio/partida/partida.js';
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
-import { partidas } from './esquema/partidas.js';
+import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
 
 type Linha = typeof partidas.$inferSelect;
 
-const FIM = sql`${partidas.inicio} + make_interval(mins => ${partidas.duracaoMin})`;
 const HORA = sql`extract(hour from ${partidas.inicio} at time zone 'America/Sao_Paulo')`;
 
 export class PartidasPostgres implements Partidas {
@@ -59,13 +59,26 @@ export class PartidasPostgres implements Partidas {
     return this.achar(eq(partidas.codigo, codigo));
   }
 
+  async travar(codigo: string): Promise<Partida | null> {
+    const doCodigo = eq(partidas.codigo, codigo);
+    await this.banco
+      .atual()
+      .select({ id: partidas.id })
+      .from(partidas)
+      .where(doCodigo)
+      .for('no key update');
+    // Só depois da trava: quem a tinha antes pode ter mudado os confirmados.
+    return this.achar(doCodigo);
+  }
+
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    const condicao = and(this.organizaOuJoga(pessoaId), gt(FIM, agora));
+    const espera = and(this.esta(pessoaId, 'pendente', 'espera'), gt(partidas.inicio, agora));
+    const condicao = and(or(this.organizaOuJoga(pessoaId), espera), gt(FIM_DA_PARTIDA, agora));
     return this.listar(condicao, limite, asc(partidas.inicio));
   }
 
   anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]> {
-    const condicao = and(this.organizaOuJoga(pessoaId), lte(FIM, agora));
+    const condicao = and(this.organizaOuJoga(pessoaId), lte(FIM_DA_PARTIDA, agora));
     return this.listar(condicao, limite, desc(partidas.inicio));
   }
 
@@ -100,13 +113,40 @@ export class PartidasPostgres implements Partidas {
     return total;
   }
 
+  async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
+    const [feitos] = await this.banco
+      .atual()
+      .select({
+        avisadosEm: partidas.pedidosAvisadosEm,
+        lembradosEm: partidas.pedidosLembradosEm,
+      })
+      .from(partidas)
+      .where(eq(partidas.id, partidaId));
+    return feitos ?? { avisadosEm: null, lembradosEm: null };
+  }
+
+  async marcarAvisosDosPedidos(
+    partidaId: string,
+    { avisadosEm, lembradosEm }: Partial<AvisosFeitos>,
+  ): Promise<void> {
+    await this.banco
+      .atual()
+      .update(partidas)
+      .set({ pedidosAvisadosEm: avisadosEm, pedidosLembradosEm: lembradosEm })
+      .where(eq(partidas.id, partidaId));
+  }
+
   private organizaOuJoga(pessoaId: string): SQL | undefined {
-    const emQueJoga = this.banco
+    return or(eq(partidas.organizadorId, pessoaId), this.esta(pessoaId, 'confirmado'));
+  }
+
+  private esta(pessoaId: string, ...situacoes: SituacaoDaParticipacao[]): SQL {
+    const asDaPessoa = this.banco
       .atual()
       .select({ id: participacoes.partidaId })
       .from(participacoes)
-      .where(eq(participacoes.pessoaId, pessoaId));
-    return or(eq(partidas.organizadorId, pessoaId), inArray(partidas.id, emQueJoga));
+      .where(and(eq(participacoes.pessoaId, pessoaId), inArray(participacoes.situacao, situacoes)));
+    return inArray(partidas.id, asDaPessoa);
   }
 
   private async achar(condicao: SQL | undefined): Promise<Partida | null> {
@@ -143,14 +183,14 @@ export class PartidasPostgres implements Partidas {
       .orderBy(asc(participacoes.desde), asc(participacoes.pessoaId));
     for (const { partidaId, pessoaId, posicoes, desde } of linhas) {
       const lista = porPartida.get(partidaId) ?? [];
-      lista.push({ pessoaId, posicoes, desde });
+      lista.push({ pessoaId, posicoes, desde: desde! }); // O banco exige a data do confirmado.
       porPartida.set(partidaId, lista);
     }
     return porPartida;
   }
 }
 
-function paraLinha(partida: Partida, chave: string): Linha {
+function paraLinha(partida: Partida, chave: string): typeof partidas.$inferInsert {
   const { confirmados: _, nivel, local, ...resto } = partida;
   return {
     ...resto,
@@ -163,7 +203,16 @@ function paraLinha(partida: Partida, chave: string): Linha {
 }
 
 function paraPartida(linha: Linha, confirmados: Confirmado[]): Partida {
-  const { chave: _, nivelDe, nivelAte, quadra, endereco, ...resto } = linha;
+  const {
+    chave: _chave,
+    pedidosAvisadosEm: _avisados,
+    pedidosLembradosEm: _lembrados,
+    nivelDe,
+    nivelAte,
+    quadra,
+    endereco,
+    ...resto
+  } = linha;
   return {
     ...resto,
     nivel: nivelDe && nivelAte ? { de: nivelDe, ate: nivelAte } : null,

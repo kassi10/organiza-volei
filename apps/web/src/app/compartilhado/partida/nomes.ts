@@ -5,6 +5,7 @@ import type {
   Modalidade,
   Nivel,
   OpcoesDoJogo,
+  PartidaDaApi,
   Posicao,
   SituacaoDaPartida,
 } from '@voleka/contratos';
@@ -113,6 +114,23 @@ export function nomeDaFaixa(nivel: FaixaDeNivel): string {
   return de === ate
     ? NOME_DO_NIVEL[de]
     : `${NOME_DO_NIVEL[de]} a ${NOME_DO_NIVEL[ate].toLowerCase()}`;
+}
+
+/** O papel e o lugar da pessoa na partida (documento 12, seção 5). */
+export function etiquetasDe({ souAdmin, minha }: PartidaDaApi): string[] {
+  const etiquetas = souAdmin ? ['Organizador'] : [];
+  switch (minha?.situacao) {
+    case 'confirmado':
+      etiquetas.push('Confirmado');
+      break;
+    case 'pendente':
+      etiquetas.push('Pedido pendente');
+      break;
+    case 'espera':
+      etiquetas.push(`Lista de espera (${minha.lugarNaEspera}º)`);
+      break;
+  }
+  return etiquetas;
 }
 
 /** As regras combinadas, menos o texto livre. Só as que existem naquele jogo (RN-116). */

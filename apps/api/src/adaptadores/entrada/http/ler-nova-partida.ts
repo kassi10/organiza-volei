@@ -1,22 +1,21 @@
 import { BadRequestException } from '@nestjs/common';
 import type { NovaPartida } from '@voleka/contratos';
 import { NIVEIS, opcoesCoerentes } from '../../../dominio/partida/opcoes.js';
-import { lerNumero, lerObjeto, lerOpcao, lerSimOuNao, lerTextos, ouNulo } from './ler-corpo.js';
+import {
+  lerNumero,
+  lerObjeto,
+  lerOpcao,
+  lerSimOuNao,
+  lerTextos,
+  lerUuid,
+  ouNulo,
+} from './ler-corpo.js';
+import { lerPosicoes } from './ler-posicoes.js';
 
 export const MODALIDADES = ['quadra', 'areia', 'futevolei'] as const;
 export const CATEGORIAS = ['masculino', 'feminino', 'misto'] as const;
 const FORMATOS = ['2x2', '4x4', '5x5', '6x6'] as const;
 const JEITOS = ['rodizio', 'levantador', 'posicoes'] as const;
-const POSICOES = [
-  'levantador',
-  'resto',
-  'ponteiro',
-  'central',
-  'oposto',
-  'libero',
-  'qualquer',
-] as const;
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /**
  * Confere só a forma do pedido. O site nunca manda errado, e por isso a resposta é um 400 sem
@@ -24,18 +23,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
  */
 export function lerNovaPartida(corpoRecebido: unknown): NovaPartida {
   const corpo = lerObjeto(corpoRecebido, 'corpo');
-  const { chave, ...textos } = lerTextos(
-    corpo,
-    'chave',
-    'outrasRegras',
-    'data',
-    'hora',
-    'preco',
-    'orientacoes',
-  );
-  if (!UUID.test(chave)) {
-    throw new BadRequestException('A chave precisa ser um UUID');
-  }
+  const textos = lerTextos(corpo, 'outrasRegras', 'data', 'hora', 'preco', 'orientacoes');
   const opcoes = {
     modalidade: lerOpcao(corpo, 'modalidade', MODALIDADES),
     formato: lerOpcao(corpo, 'formato', FORMATOS),
@@ -48,7 +36,7 @@ export function lerNovaPartida(corpoRecebido: unknown): NovaPartida {
   }
 
   return {
-    chave,
+    chave: lerUuid(corpo, 'chave'),
     ...textos,
     ...opcoes,
     categoria: lerOpcao(corpo, 'categoria', CATEGORIAS),
@@ -75,13 +63,6 @@ function lerNivel(corpo: Record<string, unknown>, campo: string): NovaPartida['n
     throw new BadRequestException('A faixa de nível está ao contrário');
   }
   return { de, ate };
-}
-
-function lerPosicoes(valor: unknown): NovaPartida['posicoes'] {
-  if (!Array.isArray(valor)) {
-    throw new BadRequestException('As posições precisam ser uma lista');
-  }
-  return valor.map((posicao: unknown) => lerOpcao({ posicoes: posicao }, 'posicoes', POSICOES));
 }
 
 function lerPrazo(corpo: Record<string, unknown>, campo: string): NovaPartida['prazoParaFechar'] {

@@ -1,0 +1,55 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+h1,
+p,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+
+.leve {
+  color: var(--vk-neutro);
+}
+
+h1 + .leve {
+  margin-top: -0.75rem;
+}
+
+// O texto que a pessoa escreveu, com as quebras de linha dela
+blockquote {
+  background: #fff;
+  border: 1px solid var(--vk-linha);
+  border-radius: 0.875rem;
+  padding: 0.75rem 1rem;
+  white-space: pre-line;
+}
+
+dl {
+  border-top: 1px solid var(--vk-linha);
+
+  div {
+    border-bottom: 1px solid var(--vk-linha);
+    padding: 0.625rem 0;
+  }
+}
+
+dt {
+  color: var(--vk-neutro);
+  font-size: 0.875rem;
+}
+
+.acoes,
+.lado-a-lado {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.acoes {
+  flex-direction: column;
+}

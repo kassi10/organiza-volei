@@ -4,6 +4,7 @@ import {
   formatarHorario,
   formatarMomento,
   formatarMomentoPorExtenso,
+  formatarQuando,
   instanteDe,
 } from './horario';
 
@@ -38,6 +39,12 @@ describe('horário de Chapecó, em qualquer fuso do celular', () => {
     expect(instanteDe('', '20:00')).toBeNull();
     expect(instanteDe('2026-12-24', '')).toBeNull();
     expect(instanteDe('2026-02-30', '20:00')).toBeNull();
+  });
+
+  it('quando algo aconteceu: hoje, ou o dia', () => {
+    const agora = new Date('2026-12-20T02:00:00Z'); // 23h de 19/12 em Chapecó.
+    expect(formatarQuando('2026-12-19T21:02:00Z', agora)).toBe('hoje, às 18h02');
+    expect(formatarQuando('2026-12-19T02:59:00Z', agora)).toBe('sex, 18/12, às 23h59');
   });
 
   it('o dia de hoje é o de Chapecó', () => {

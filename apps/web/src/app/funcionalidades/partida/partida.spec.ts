@@ -1,7 +1,8 @@
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import type { PartidaDaApi } from '@voleka/contratos';
+import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
+import { NavegadorDeTeste, simularIphone } from '../../testes/navegador-de-teste';
 import { partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
@@ -164,6 +165,246 @@ describe('Página da partida', () => {
     expect(texto(tela)).not.toContain('Compartilhar');
   });
 
+  describe('o lugar de quem abre (documento 05, seção 5.2)', () => {
+    const CHAMAR = [
+      'Quero jogar',
+      'Quero entrar na lista de espera',
+      'Pedir para participar',
+      'Pedir lugar na lista de espera',
+    ];
+    const LOTADA: Partial<PartidaDaApi> = { vagasRestantes: 0, faltamParaOMinimo: 0 };
+    const DE_FORA: Partial<PartidaDaApi> = { ...QUEM_SO_OLHA, minha: null, pedidosPendentes: null };
+    const meu = (mudancas: Partial<MeuLugar>): Partial<PartidaDaApi> => ({
+      ...DE_FORA,
+      minha: {
+        situacao: 'pendente',
+        posicoes: ['central'],
+        pedidoEm: '2026-12-19T21:02:00.000Z',
+        lugarNaEspera: null,
+        ...mudancas,
+      },
+    });
+    const botoesDePedir = (tela: TelaAberta) => CHAMAR.filter((texto) => tela.botao(texto));
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-19T22:00:00Z') });
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it.each([
+      ['sem login', false, {}, 'Quero jogar'],
+      ['sem login, lotada', false, LOTADA, 'Quero entrar na lista de espera'],
+      ['com login', true, {}, 'Pedir para participar'],
+      ['com login, lotada', true, LOTADA, 'Pedir lugar na lista de espera'],
+    ])('%s', async (_nome, logada, mudancas, botao) => {
+      const quem = logada ? DE_FORA : { ...DE_FORA, ...SEM_LOGIN };
+      const tela = await abrirPartida({ ...quem, ...mudancas }, logada);
+      expect(botoesDePedir(tela)).toEqual([botao]);
+
+      tela.botao(botao).click();
+      await tela.pronta();
+      expect(tela.router.url).toBe(logada ? `${ROTA}/pedir` : '/entrar');
+      if (!logada) {
+        expect(localStorage.getItem('vk.acao')).toContain(`${ROTA}/pedir`);
+      }
+    });
+
+    it('se a sessão venceu com o app aberto, Quero jogar passa pelo login', async () => {
+      const tela = await abrirPartida({ ...DE_FORA, ...SEM_LOGIN });
+
+      tela.botao('Quero jogar').click();
+      await tela.pronta();
+
+      expect(tela.router.url).toBe('/entrar');
+    });
+
+    it('quem pediu vê que está esperando, e pode cancelar (RN-32)', async () => {
+      const tela = await abrirPartida(meu({}));
+      expect(texto(tela)).toContain('Aguardando aprovação Pedido enviado hoje, às 18h02.');
+      expect(botoesDePedir(tela)).toEqual([]);
+
+      tela.botao('Cancelar pedido').click();
+      tela.botao('Cancelar pedido').click();
+      const chamada = tela.chamada('/partidas/abcde23456/pedido');
+      expect(chamada.request.method).toBe('DELETE');
+      chamada.flush(partidaDeTeste(DE_FORA));
+      await tela.pronta();
+      expect(texto(tela)).not.toContain('Aguardando aprovação');
+      expect(botoesDePedir(tela)).toEqual(['Pedir para participar']);
+    });
+
+    it('cancelar um pedido que acabou de ser aprovado mostra o que aconteceu', async () => {
+      const tela = await abrirPartida(meu({}));
+      tela.botao('Cancelar pedido').click();
+      await tela.recusar(
+        '/partidas/abcde23456/pedido',
+        'PEDIDO_JA_RESPONDIDO',
+        'Seu pedido já foi respondido.',
+      );
+      tela.chamada('/partidas/abcde23456').flush(partidaDeTeste(meu({ situacao: 'confirmado' })));
+      await tela.pronta();
+
+      expect(texto(tela)).toContain('Seu pedido já foi respondido.');
+      expect(texto(tela)).toContain('Sua vaga está confirmada');
+    });
+
+    it('na lista de espera, vê o lugar e pode sair (RN-72 e RN-73)', async () => {
+      const tela = await abrirPartida({
+        ...meu({ situacao: 'espera', lugarNaEspera: 2 }),
+        ...LOTADA,
+      });
+      expect(texto(tela)).toContain('Lista de espera: 2º lugar');
+
+      tela.botao('Sair da lista').click();
+      tela.chamada('/partidas/abcde23456/pedido').flush(partidaDeTeste({ ...DE_FORA, ...LOTADA }));
+      await tela.pronta();
+      expect(botoesDePedir(tela)).toEqual(['Pedir lugar na lista de espera']);
+    });
+
+    it.each<[string, Partial<PartidaDaApi>, string]>([
+      ['confirmado', meu({ situacao: 'confirmado' }), 'Sua vaga está confirmada'],
+      ['recusado', meu({ situacao: 'recusado' }), 'Você não pode pedir de novo nesta partida.'],
+      ['com o jogo já começado', { ...DE_FORA, inicio: '2026-12-19T22:00:00.000Z' }, 'já começou'],
+      ['encerrada', { ...DE_FORA, situacao: 'encerrada' }, 'Encerrada'],
+    ])('%s, não há o que pedir', async (_nome, mudancas, esperado) => {
+      const tela = await abrirPartida(mudancas);
+      expect(texto(tela)).toContain(esperado);
+      expect(botoesDePedir(tela)).toEqual([]);
+      expect(tela.botao('Cancelar pedido')).toBeUndefined();
+    });
+
+    it('quem está na partida muda a posição (RN-110)', async () => {
+      const tela = await abrirPartida(meu({}));
+      expect(texto(tela)).toContain('Sua posição: Central');
+
+      tela.botao('Mudar posição').click();
+      await tela.pronta();
+      expect(tela.opcoes('posicoes', '[aria-pressed=true]')).toEqual(['Central']);
+      await tela.escolher('posicoes', 'Central');
+      tela.botao('Salvar').click();
+      await tela.pronta();
+      expect(texto(tela)).toContain('Marque pelo menos uma posição.');
+      tela.semChamada('/partidas/abcde23456/posicao');
+
+      await tela.escolher('posicoes', 'Oposto');
+      tela.botao('Salvar').click();
+      const chamada = tela.chamada('/partidas/abcde23456/posicao');
+      expect(chamada.request.method).toBe('PUT');
+      expect(chamada.request.body).toEqual({ posicoes: ['oposto'] });
+      chamada.flush(partidaDeTeste(meu({ posicoes: ['oposto'] })));
+      await tela.pronta();
+      expect(texto(tela)).toContain('Sua posição: Oposto');
+      expect(tela.botao('Salvar')).toBeUndefined();
+    });
+
+    it('no rodízio, não fala em posição', async () => {
+      const tela = await abrirPartida({ ...meu({ posicoes: [] }), jeitoDeJogar: 'rodizio' });
+      expect(texto(tela)).not.toMatch(/posição/i);
+    });
+
+    it('quem organiza vê os pedidos, e não pede para jogar', async () => {
+      const tela = await abrirPartida({ pedidosPendentes: 3 });
+      expect(tela.link('3 pedidos esperando resposta').getAttribute('href')).toBe(
+        `${ROTA}/pedidos`,
+      );
+      expect(botoesDePedir(tela)).toEqual([]);
+
+      TestBed.resetTestingModule();
+      const um = await abrirPartida({ pedidosPendentes: 1, minha: null });
+      expect(um.link('1 pedido esperando resposta')).toBeDefined();
+      expect(botoesDePedir(um)).toEqual([]);
+
+      TestBed.resetTestingModule();
+      expect(texto(await abrirPartida())).not.toContain('esperando resposta');
+    });
+  });
+
+  describe('o convite para receber avisos (documento 05, seção 7)', () => {
+    const PERGUNTA = 'Quer ser avisado quando o organizador responder?';
+    const comPedido = (pedidoEm: string, situacao: MeuLugar['situacao'] = 'pendente') => ({
+      ...QUEM_SO_OLHA,
+      minha: { situacao, posicoes: [], pedidoEm, lugarNaEspera: null },
+    });
+    const PEDIDO = comPedido('2026-12-19T21:02:00.000Z');
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function abrirComChave(dados: Partial<PartidaDaApi>): Promise<TelaAberta> {
+      const tela = await abrirPartida(dados);
+      tela.chamada('/avisos/chave').flush({ chave: 'chave' });
+      await tela.pronta();
+      return tela;
+    }
+
+    it('depois do pedido, pergunta, e ativa no toque', async () => {
+      const navegador = new NavegadorDeTeste().instalar();
+      const tela = await abrirComChave(PEDIDO);
+      expect(texto(tela)).toContain(PERGUNTA);
+
+      tela.botao('Permitir notificações').click();
+      expect(navegador.perguntas).toBe(1);
+      await tela.pronta();
+      tela.chamada('/avisos/chave').flush({ chave: 'chave' });
+      await tela.pronta();
+      tela.chamada('/avisos/inscricao').flush(null);
+      await tela.pronta();
+
+      expect(texto(tela)).not.toContain(PERGUNTA);
+      expect(texto(tela)).toContain('Os avisos vão chegar neste aparelho.');
+    });
+
+    it('Agora não esconde até o próximo pedido', async () => {
+      new NavegadorDeTeste().instalar();
+      const tela = await abrirComChave(PEDIDO);
+      tela.botao('Agora não').click();
+      await tela.pronta();
+      expect(texto(tela)).not.toContain(PERGUNTA);
+
+      for (const [pedidoEm, aparece] of [
+        ['2026-12-19T21:02:00.000Z', false],
+        ['2026-12-19T22:00:00.000Z', true],
+      ] as const) {
+        TestBed.resetTestingModule();
+        new NavegadorDeTeste().instalar();
+        const outra = await abrirComChave(comPedido(pedidoEm));
+        expect(texto(outra).includes(PERGUNTA)).toBe(aparece);
+      }
+    });
+
+    it('com a permissão negada na hora, o convite some', async () => {
+      const navegador = new NavegadorDeTeste().instalar();
+      navegador.resposta = 'denied';
+      const tela = await abrirComChave(PEDIDO);
+      tela.botao('Permitir notificações').click();
+      await tela.pronta();
+
+      expect(texto(tela)).not.toContain(PERGUNTA);
+      tela.semChamada('/avisos/inscricao');
+    });
+
+    it('no iPhone, mostra o passo a passo, e não o botão', async () => {
+      simularIphone();
+      const tela = await abrirComChave(PEDIDO);
+
+      expect(texto(tela)).toContain(PERGUNTA);
+      expect(texto(tela)).toContain('Adicionar à Tela de Início');
+      expect(tela.botao('Permitir notificações')).toBeUndefined();
+      expect(tela.botao('Agora não')).toBeDefined();
+    });
+
+    it('sem suporte, ou sem pedido esperando resposta, não aparece', async () => {
+      const semSuporte = await abrirPartida(PEDIDO);
+      expect(texto(semSuporte)).not.toContain(PERGUNTA);
+
+      TestBed.resetTestingModule();
+      new NavegadorDeTeste().instalar();
+      const confirmado = await abrirPartida(comPedido('2026-12-19T21:02:00.000Z', 'confirmado'));
+      expect(texto(confirmado)).not.toContain(PERGUNTA);
+      confirmado.semChamada('/avisos/chave');
+    });
+  });
+
   describe('compartilhar, só para o admin', () => {
     it('abre o WhatsApp com a mensagem pronta', async () => {
       const tela = await abrirPartida();
@@ -258,5 +499,32 @@ describe('Página da partida', () => {
 
     const voltar = tela.elemento.querySelector<HTMLAnchorElement>('a[aria-label=Voltar]')!;
     expect(voltar.getAttribute('href')).toBe('/jogos');
+  });
+
+  it('de quem veio do app, a seta volta para a tela anterior', async () => {
+    const tela = await abrir('/termos');
+    await tela.router.navigateByUrl(ROTA);
+    await tela.pronta();
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/termos');
+  });
+
+  it('depois de pedir, a seta de quem veio do WhatsApp ainda leva a Jogos', async () => {
+    const deFora = { souAdmin: false, souConfirmado: false, minha: null, jeitoDeJogar: 'rodizio' };
+    const tela = await abrirPartida(deFora as Partial<PartidaDaApi>);
+    tela.botao('Pedir para participar').click();
+    await tela.pronta();
+    tela.chamada('/partidas/abcde23456').flush(partidaDeTeste(deFora as Partial<PartidaDaApi>));
+    await tela.pronta();
+    await tela.enviar();
+    tela.chamada('/partidas/abcde23456/pedido').flush(partidaDeTeste());
+    await tela.pronta();
+    expect(tela.router.url).toBe(ROTA);
+
+    expect(tela.seta().getAttribute('href')).toBe('/jogos');
+    tela.seta().click();
+    await tela.pronta();
+    expect(tela.router.url).toBe('/jogos');
   });
 });

@@ -4,8 +4,9 @@ import type { MonitorDoRelogio } from '../portas/monitor-do-relogio.js';
 import type { Relogio } from '../portas/relogio.js';
 import type { Transacao } from '../portas/transacao.js';
 
-export const MAXIMO_DE_TENTATIVAS = 5;
-export const ESPERA_APOS_FALHA_MS = 60_000;
+const MINUTO_MS = 60_000;
+/** Quanto esperar depois de cada falha. Cobre umas 8 horas com um serviço de fora parado. */
+const ESPERAS_APOS_FALHA_MS = [1, 5, 30, 2 * 60, 6 * 60].map((minutos) => minutos * MINUTO_MS);
 export const LIMITE_POR_EXECUCAO = 100;
 
 export interface ResultadoDoRelogio {
@@ -86,8 +87,8 @@ export class ProcessarRelogio {
   }
 
   private async registrarFalha(tarefa: TarefaAgendada, erro: unknown, agora: Date): Promise<void> {
-    const desiste = tarefa.tentativas + 1 >= MAXIMO_DE_TENTATIVAS;
-    const proximaTentativaEm = desiste ? null : new Date(agora.getTime() + ESPERA_APOS_FALHA_MS);
+    const espera = ESPERAS_APOS_FALHA_MS.at(tarefa.tentativas);
+    const proximaTentativaEm = espera ? new Date(agora.getTime() + espera) : null;
 
     await this.deps.transacao.executar(() =>
       this.deps.fila.registrarFalha(tarefa.id, mensagemDe(erro), proximaTentativaEm),

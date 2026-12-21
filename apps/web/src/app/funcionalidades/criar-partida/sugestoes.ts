@@ -1,4 +1,4 @@
-import type { Formato, JeitoDeJogar, Modalidade, Nivel, Posicao } from '@voleka/contratos';
+import type { Formato, JeitoDeJogar, Modalidade, Nivel } from '@voleka/contratos';
 
 /** Os formatos de cada modalidade. O primeiro é o padrão (RN-115). */
 export const FORMATOS: Record<Modalidade, readonly Formato[]> = {
@@ -17,18 +17,6 @@ export function temJeitoDeJogar(modalidade: Modalidade, formato: Formato): boole
 /** RN-109 */
 export function pedePosicao(jeito: JeitoDeJogar | null): boolean {
   return jeito === 'levantador' || jeito === 'posicoes';
-}
-
-/** RN-107 */
-export function posicoesPossiveis(jeito: JeitoDeJogar | null, usaLibero: boolean): Posicao[] {
-  if (jeito === 'levantador') {
-    return ['levantador', 'resto', 'qualquer'];
-  }
-  if (jeito === 'posicoes') {
-    const libero: Posicao[] = usaLibero ? ['libero'] : [];
-    return ['levantador', 'ponteiro', 'central', 'oposto', ...libero, 'qualquer'];
-  }
-  return [];
 }
 
 /** O dobro do formato (RN-115). */
@@ -67,13 +55,6 @@ export function alternarNivel(
     .filter((nivel) => nivel !== 'livre')
     .map((nivel) => NIVEIS.indexOf(nivel));
   return NIVEIS.slice(Math.min(...indices), Math.max(...indices) + 1);
-}
-
-/** "Jogo em qualquer" não se combina com outra posição (RN-108). */
-export function alternarPosicao(marcadas: readonly Posicao[], tocada: Posicao): Posicao[] {
-  return tocada === 'qualquer'
-    ? ['qualquer']
-    : alternar(marcadas, tocada).filter((posicao) => posicao !== 'qualquer');
 }
 
 function alternar<T>(marcadas: readonly T[], tocada: T): T[] {

@@ -28,6 +28,7 @@ describe('carregarConfiguracao', () => {
       emailsRoot: ['dono@exemplo.com'],
       clienteDoGoogle: 'voleka.apps.googleusercontent.com',
       email: { servico: 'mailpit', endereco: 'http://localhost:8025' },
+      chavesDeNotificacao: null,
     });
   });
 
@@ -61,6 +62,41 @@ describe('carregarConfiguracao', () => {
 
   it('sem EMAILS_ROOT, não há root', () => {
     expect(carregarConfiguracao(obrigatorias).emailsRoot).toEqual([]);
+  });
+
+  describe('chaves das notificações', () => {
+    const VAPID_PUBLICA = `B${'p'.repeat(86)}`;
+    const VAPID_PRIVADA = 's'.repeat(43);
+    const carregar = (env: NodeJS.ProcessEnv) => carregarConfiguracao({ ...obrigatorias, ...env });
+
+    it('lê as duas', () => {
+      expect(carregar({ VAPID_PUBLICA, VAPID_PRIVADA }).chavesDeNotificacao).toEqual({
+        publica: VAPID_PUBLICA,
+        privada: VAPID_PRIVADA,
+      });
+    });
+
+    it('vazias, a API sobe sem notificação', () => {
+      expect(carregar({ VAPID_PUBLICA: '', VAPID_PRIVADA: '' }).chavesDeNotificacao).toBeNull();
+    });
+
+    it('com só uma, a API não sobe', () => {
+      expect(() => carregar({ VAPID_PUBLICA })).toThrow(
+        'Configuração inválida: VAPID_PRIVADA ausente',
+      );
+      expect(() => carregar({ VAPID_PRIVADA })).toThrow(
+        'Configuração inválida: VAPID_PUBLICA ausente',
+      );
+    });
+
+    it('trocadas ou cortadas, a API não sobe, e o erro não mostra a chave', () => {
+      const trocadas = () =>
+        carregar({ VAPID_PUBLICA: VAPID_PRIVADA, VAPID_PRIVADA: VAPID_PUBLICA });
+      expect(trocadas).toThrow(/^Configuração inválida: VAPID_PUBLICA não é uma chave$/);
+      expect(() => carregar({ VAPID_PUBLICA, VAPID_PRIVADA: 'curta' })).toThrow(
+        /^Configuração inválida: VAPID_PRIVADA não é uma chave$/,
+      );
+    });
   });
 
   describe('envio de e-mail', () => {

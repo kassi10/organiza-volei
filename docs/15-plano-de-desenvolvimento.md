@@ -4,7 +4,7 @@
 >
 > A ordem em que o Voleka será construído, uma funcionalidade por vez (D-74), com arquitetura hexagonal e as regras de negócio separadas (D-75). O **como** está no [documento 14](14-requisitos-tecnicos.md).
 >
-> Cada funcionalidade ganha um **plano detalhado** (tarefas pequenas, com testes) quando começa, em `docs/superpowers/plans/`. Planos: [Fundação](superpowers/plans/2026-12-03-fundacao.md) (pronta em 19/12/2026), [Conta e login](superpowers/plans/2026-12-19-conta-e-login.md), [Criar partida](superpowers/plans/2026-12-19-criar-partida.md) e [Lista de jogos](superpowers/plans/2026-12-19-lista-de-jogos.md).
+> Cada funcionalidade ganha um **plano detalhado** (tarefas pequenas, com testes) quando começa, em `docs/superpowers/plans/`. Planos: [Fundação](superpowers/plans/2026-12-03-fundacao.md) (pronta em 19/12/2026), [Conta e login](superpowers/plans/2026-12-19-conta-e-login.md), [Criar partida](superpowers/plans/2026-12-19-criar-partida.md), [Lista de jogos](superpowers/plans/2026-12-19-lista-de-jogos.md) e [Pedir e aprovar](superpowers/plans/2026-12-19-pedir-e-aprovar.md).
 
 ## 1. Como cada funcionalidade é construída
 

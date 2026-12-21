@@ -49,12 +49,22 @@ export function faltamParaOMinimo({ minimo, confirmados }: Partida): number {
   return Math.max(minimo - confirmados.length, 0);
 }
 
+/** Os co-organizadores entram aqui na funcionalidade deles (RN-21). */
+export function adminsDa({ organizadorId }: Partida): string[] {
+  return [organizadorId];
+}
+
 export function ehAdmin(partida: Partida, pessoaId: string): boolean {
-  return partida.organizadorId === pessoaId;
+  return adminsDa(partida).includes(pessoaId);
 }
 
 export function estaConfirmado({ confirmados }: Partida, pessoaId: string): boolean {
   return confirmados.some((confirmado) => confirmado.pessoaId === pessoaId);
+}
+
+/** Até o admin poder dizer o que houve, conta o jogo que terminou com o mínimo (D-101). */
+export function foiCumprida(partida: Partida, agora: Date): boolean {
+  return fimDa(partida) <= agora && faltamParaOMinimo(partida) === 0;
 }
 
 export function fimDa({ inicio, duracaoMin }: Partida): Date {

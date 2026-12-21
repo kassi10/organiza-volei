@@ -93,16 +93,16 @@ describe('Relógio com o Postgres', () => {
     ]);
   });
 
-  it('na quinta falha marca como falhou', async () => {
+  it('na sexta falha marca como falhou', async () => {
     await agenda.agendar({ tipo: 'teste', venceEm: VENCIDA });
-    await teste.banco.atual().update(tarefasAgendadas).set({ tentativas: 4 });
+    await teste.banco.atual().update(tarefasAgendadas).set({ tentativas: 5 });
 
     await montar(async () => {
       throw new Error('deu errado');
     }).executar();
 
     expect(await tarefas()).toEqual([
-      expect.objectContaining({ situacao: 'falhou', tentativas: 5, ultimoErro: 'deu errado' }),
+      expect.objectContaining({ situacao: 'falhou', tentativas: 6, ultimoErro: 'deu errado' }),
     ]);
   });
 

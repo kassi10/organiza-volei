@@ -54,6 +54,9 @@ export const partidas = pgTable(
     orientacoes: text('orientacoes'),
     publica: boolean('publica').notNull(),
     criadaEm: timestamp('criada_em', { withTimezone: true }).notNull(),
+    /** A última vez em que os admins foram avisados e lembrados dos pedidos (RN-63 e RN-70). */
+    pedidosAvisadosEm: timestamp('pedidos_avisados_em', { withTimezone: true }),
+    pedidosLembradosEm: timestamp('pedidos_lembrados_em', { withTimezone: true }),
   },
   (tabela) => [
     // Também serve para buscar as partidas de um organizador.
@@ -62,3 +65,5 @@ export const partidas = pgTable(
     check('partidas_minimo_cabe', sql`${tabela.minimo} <= ${tabela.vagas}`),
   ],
 ).enableRLS();
+
+export const FIM_DA_PARTIDA = sql`${partidas.inicio} + make_interval(mins => ${partidas.duracaoMin})`;
