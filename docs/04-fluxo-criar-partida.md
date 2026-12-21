@@ -57,7 +57,7 @@ Hoje uma partida começa de dois jeitos, e o app atende os dois (D-22):
    Adicionar fixos · Adicionar co-organizador
 ```
 
-**[DEFINIDO]** Cada passo é uma tela curta, com os botões **Voltar** e **Continuar**, porque a pessoa preenche pelo celular (D-23).
+**[DEFINIDO]** Cada passo é uma tela curta, com os botões **Voltar** e **Continuar**, porque a pessoa preenche pelo celular (D-23). Embaixo, **Cancelar** joga fora a partida pela metade e volta para a tela de antes (D-118). Sair pelo menu deixa a partida guardada, como na D-95.
 
 ## 4. Passo a passo
 
@@ -93,7 +93,7 @@ Só aparece para quem não está logado (RN-02).
 | Campo | Como preencher | Padrão |
 |---|---|---|
 | Data | Calendário | Nenhum |
-| Hora de início | Relógio | Nenhum |
+| Hora de início | Duas listas: horas e minutos de 5 em 5 (D-119) | Nenhum |
 | Duração | Opções rápidas (1h, 1h30, 2h, 3h) ou outro valor | 2 horas |
 | Já tem quadra reservada? | Sim ou Não | Nenhum |
 | Nome da quadra | Só aparece se a resposta for "Sim" | Vazio |

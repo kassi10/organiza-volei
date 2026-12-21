@@ -46,7 +46,7 @@
 - **RN-07 [DEFINIDO]** No cadastro, a pessoa aceita os termos de uso e a política de privacidade. Ela pode excluir a própria conta quando quiser.
   - **[DEFINIDO]** Ao excluir a conta, os dados pessoais são apagados. As participações em partidas passadas continuam registradas, mas sem o nome da pessoa.
 - **RN-08 [FUTURO]** O jogador terá um nível (iniciante, intermediário ou avançado). Quem define esse nível ainda está em aberto.
-- **RN-102 [DEFINIDO]** Quem está logado vê três abas: **Jogos**, **Minhas partidas** e **Perfil**. O app sempre abre em Jogos. Quando há algo pendente, aparece um aviso no topo que leva a Minhas partidas.
+- **RN-102 [DEFINIDO]** Quem está logado vê três abas: **Jogos**, **Minhas partidas** e **Perfil**. O menu delas fica sempre à vista, também fora das abas, menos no login e nos textos legais (D-118). O app sempre abre em Jogos. Quando há algo pendente, aparece um aviso no topo que leva a Minhas partidas.
 - **RN-103 [DEFINIDO]** Em Minhas partidas, a seção **Precisa de você** reúne tudo o que espera uma resposta da pessoa e tem prazo, com o prazo mais próximo primeiro:
   - para o jogador: oferta de vaga, nova confirmação e convite de fixo;
   - para o admin: pedidos para aprovar, decisão de prazo vencido sem o mínimo, local a definir com o time já fechado e a pergunta "O jogo aconteceu?".
