@@ -103,7 +103,7 @@ Valem as [restrições do plano de conta e login](2026-12-19-conta-e-login.md#re
 
 ### Tarefa 5: Revisão e publicação
 
-- [ ] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
+- [x] **Passo 1:** revisão final por um revisor novo, e uma rodada de correções com teste.
 - [ ] **Passo 2 (dono do produto):** ver os prints e aprovar.
 - [ ] **Passo 3 (dono do produto):** merge, depois de fixos e co-organizadores.
 - [ ] **Passo 4:** conferir em produção e marcar como pronta no documento 15.
