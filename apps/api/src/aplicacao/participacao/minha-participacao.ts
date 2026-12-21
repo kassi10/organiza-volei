@@ -1,8 +1,11 @@
 import { ErroDeRegra } from '../../dominio/comum/erro-de-regra.js';
+import { confirmarPresenca, recusarConvite } from '../../dominio/participacao/convidar.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { type DadosDoPedido, mudarPosicao, pedir, sair } from '../../dominio/participacao/pedir.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
+import { avisarSeFechou } from '../avisos/avisar-se-fechou.js';
+import type { Avisos } from '../avisos/avisos.js';
 import type { AvisosDosPedidos } from '../avisos/avisos-dos-pedidos.js';
 import { acharPartida } from '../partida/achar-partida.js';
 import { mostrarPartidas, type PartidaVista } from '../partida/partida-vista.js';
@@ -23,6 +26,7 @@ interface Dependencias {
   partidas: Partidas;
   participacoes: Participacoes;
   pessoas: Pessoas;
+  avisos: Avisos;
   avisosDosPedidos: AvisosDosPedidos;
 }
 
@@ -46,6 +50,19 @@ export class MinhaParticipacao {
     return this.mudar(pessoaId, codigo, (partida, atual, agora) => sair(partida, atual, agora));
   }
 
+  /** O fixo responde ao convite (RN-26). */
+  confirmar(pessoaId: string, codigo: string, posicoes: readonly Posicao[]): Promise<PartidaVista> {
+    return this.mudar(pessoaId, codigo, (partida, atual, agora) =>
+      confirmarPresenca(partida, atual, posicoes, agora),
+    );
+  }
+
+  recusarConvite(pessoaId: string, codigo: string): Promise<PartidaVista> {
+    return this.mudar(pessoaId, codigo, (partida, atual, agora) =>
+      recusarConvite(partida, atual, agora),
+    );
+  }
+
   mudarPosicao(
     pessoaId: string,
     codigo: string,
@@ -65,7 +82,7 @@ export class MinhaParticipacao {
       agora: Date,
     ) => Participacao | Promise<Participacao>,
   ): Promise<PartidaVista> {
-    const { relogio, transacao, partidas, participacoes, pessoas } = this.deps;
+    const { relogio, transacao, partidas, participacoes, pessoas, avisos } = this.deps;
     const agora = relogio.agora();
 
     const partida = await transacao.executar(async () => {
@@ -78,7 +95,9 @@ export class MinhaParticipacao {
         return travada;
       }
       await participacoes.salvar([nova]);
-      return acharPartida(codigo, (valido) => partidas.porCodigo(valido));
+      const depois = await acharPartida(codigo, (valido) => partidas.porCodigo(valido));
+      await avisarSeFechou(avisos, travada, depois, pessoaId, agora);
+      return depois;
     });
 
     const [vista] = await mostrarPartidas([partida], pessoaId, this.deps, agora);

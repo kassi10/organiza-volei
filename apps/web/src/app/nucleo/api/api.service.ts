@@ -1,19 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
+  BuscaDePessoas,
   ChaveDosAvisos,
   EdicaoDoPerfil,
   FiltroDaLista,
   InscricaoDeAviso,
   MinhasPartidas,
   NovaPartida,
+  NovoCoOrganizador,
   NovoPedido,
+  NovosConvites,
   PartidaCriada,
   PartidaDaApi,
   PedidoDeCadastro,
   PedidoParaRecusar,
   PedidosDaPartida,
   PedidosParaAprovar,
+  PessoaAchada,
   PessoaLogada,
   Posicao,
   RespostaDeLogin,
@@ -86,6 +90,15 @@ export class ApiService {
     return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/pedido`)));
   }
 
+  /** O fixo responde ao convite. */
+  confirmarPresenca(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
+    return this.postar(`${daPartida(codigo)}/presenca`, { posicoes });
+  }
+
+  recusarConvite(codigo: string): Promise<PartidaDaApi> {
+    return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/presenca`)));
+  }
+
   mudarPosicao(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
     const rota = endereco(`${daPartida(codigo)}/posicao`);
     return esperar(this.http.put<PartidaDaApi>(rota, { posicoes }));
@@ -103,6 +116,33 @@ export class ApiService {
 
   recusarPedido(codigo: string, pedido: PedidoParaRecusar): Promise<PedidosDaPartida> {
     return this.postar(`${daPartida(codigo)}/pedidos/recusar`, pedido);
+  }
+
+  /** O texto vai no corpo, porque pode ser um telefone. */
+  buscarPessoas(codigo: string, busca: string): Promise<PessoaAchada[]> {
+    const corpo: BuscaDePessoas = { busca };
+    return this.postar(`${daPartida(codigo)}/pessoas`, corpo);
+  }
+
+  convidar(codigo: string, pessoas: string[]): Promise<PartidaDaApi> {
+    const corpo: NovosConvites = { pessoas };
+    return this.postar(`${daPartida(codigo)}/convites`, corpo);
+  }
+
+  cancelarConvite(codigo: string, pessoa: string): Promise<PartidaDaApi> {
+    const rota = endereco(`${daPartida(codigo)}/convites/${pessoa}`);
+    return esperar(this.http.delete<PartidaDaApi>(rota));
+  }
+
+  /** Só para quem criou a partida. */
+  adicionarCoOrganizador(codigo: string, pessoa: string): Promise<PartidaDaApi> {
+    const corpo: NovoCoOrganizador = { pessoa };
+    return this.postar(`${daPartida(codigo)}/organizadores`, corpo);
+  }
+
+  tirarCoOrganizador(codigo: string, pessoa: string): Promise<PartidaDaApi> {
+    const rota = endereco(`${daPartida(codigo)}/organizadores/${pessoa}`);
+    return esperar(this.http.delete<PartidaDaApi>(rota));
   }
 
   chaveDosAvisos(): Promise<ChaveDosAvisos> {

@@ -3,19 +3,25 @@ import { TestBed } from '@angular/core/testing';
 import type { MeuLugar, PartidaDaApi } from '@voleka/contratos';
 import { abrir, type TelaAberta } from '../../testes/abrir';
 import { NavegadorDeTeste, simularIphone } from '../../testes/navegador-de-teste';
-import { partidaDeTeste } from '../../testes/partida-de-teste';
+import { lugarDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
 const ROTA = '/p/abcde23456';
-const SEM_LOGIN: Partial<PartidaDaApi> = {
+const NAO_ADMIN: Partial<PartidaDaApi> = {
   souAdmin: false,
+  souOrganizador: false,
+  convidados: null,
+  coOrganizadores: null,
+};
+const SEM_LOGIN: Partial<PartidaDaApi> = {
+  ...NAO_ADMIN,
   souConfirmado: false,
   organizador: null,
   confirmados: null,
   orientacoes: null,
 };
 const QUEM_SO_OLHA: Partial<PartidaDaApi> = {
-  souAdmin: false,
+  ...NAO_ADMIN,
   souConfirmado: false,
   orientacoes: null,
 };
@@ -120,7 +126,7 @@ describe('Página da partida', () => {
   });
 
   it('o confirmado vê as orientações', async () => {
-    const tela = await abrirPartida({ souAdmin: false });
+    const tela = await abrirPartida(NAO_ADMIN);
 
     expect(texto(tela)).toContain('Orientações Levar água');
   });
@@ -176,13 +182,12 @@ describe('Página da partida', () => {
     const DE_FORA: Partial<PartidaDaApi> = { ...QUEM_SO_OLHA, minha: null, pedidosPendentes: null };
     const meu = (mudancas: Partial<MeuLugar>): Partial<PartidaDaApi> => ({
       ...DE_FORA,
-      minha: {
+      minha: lugarDeTeste({
         situacao: 'pendente',
         posicoes: ['central'],
         pedidoEm: '2026-12-19T21:02:00.000Z',
-        lugarNaEspera: null,
         ...mudancas,
-      },
+      }),
     });
     const botoesDePedir = (tela: TelaAberta) => CHAMAR.filter((texto) => tela.botao(texto));
 
@@ -274,6 +279,123 @@ describe('Página da partida', () => {
       expect(tela.botao('Cancelar pedido')).toBeUndefined();
     });
 
+    describe('o fixo convidado (seção 5.4)', () => {
+      const PRESENCA = '/partidas/abcde23456/presenca';
+      const CONVITE = meu({
+        situacao: 'convidado',
+        posicoes: [],
+        pedidoEm: null,
+        convidadoPor: 'Ana Souza',
+        conviteAte: '2026-12-23T23:00:00.000Z',
+      });
+
+      it('marca a posição, confirma e passa a ver as orientações (RN-26 e RN-109)', async () => {
+        const tela = await abrirPartida(CONVITE);
+        expect(texto(tela)).toContain(
+          'Você foi convidado por Ana Souza Confirme até qua, 23/12, às 20h. Depois disso, a vaga é liberada.',
+        );
+        expect(botoesDePedir(tela)).toEqual([]);
+        expect(tela.botao('Mudar posição')).toBeUndefined();
+
+        tela.botao('Confirmar presença').click();
+        await tela.pronta();
+        expect(texto(tela)).toContain('Marque pelo menos uma posição.');
+        tela.semChamada(PRESENCA);
+
+        await tela.escolher('posicoes', 'Central', 'Oposto');
+        tela.botao('Confirmar presença').click();
+        tela.botao('Confirmar presença').click();
+        const chamada = tela.chamada(PRESENCA);
+        expect(chamada.request.method).toBe('POST');
+        expect(chamada.request.body).toEqual({ posicoes: ['central', 'oposto'] });
+        const confirmada = meu({ situacao: 'confirmado', posicoes: ['central', 'oposto'] });
+        chamada.flush(partidaDeTeste({ ...confirmada, orientacoes: 'Levar água' }));
+        await tela.pronta();
+        expect(texto(tela)).toContain('Sua vaga está confirmada');
+        expect(texto(tela)).toContain('Orientações Levar água');
+        expect(tela.botao('Confirmar presença')).toBeUndefined();
+      });
+
+      it('no rodízio, confirma com um toque', async () => {
+        const tela = await abrirPartida({ ...CONVITE, jeitoDeJogar: 'rodizio' });
+        expect(texto(tela)).not.toMatch(/posição/i);
+        tela.botao('Confirmar presença').click();
+        expect(tela.chamada(PRESENCA).request.body).toEqual({ posicoes: [] });
+      });
+
+      it('não vou: a página volta a ter o botão de qualquer pessoa (RN-65)', async () => {
+        const tela = await abrirPartida(CONVITE);
+        tela.botao('Não vou').click();
+        const chamada = tela.chamada(PRESENCA);
+        expect(chamada.request.method).toBe('DELETE');
+        chamada.flush(partidaDeTeste(DE_FORA));
+        await tela.pronta();
+        expect(texto(tela)).not.toContain('Você foi convidado');
+        expect(botoesDePedir(tela)).toEqual(['Pedir para participar']);
+      });
+
+      it('o convite que não vale mais diz isso, e deixa pedir', async () => {
+        const tela = await abrirPartida({ ...CONVITE, jeitoDeJogar: 'rodizio' });
+        tela.botao('Confirmar presença').click();
+        const mensagem = 'Este convite não vale mais. Você pode pedir para participar.';
+        await tela.recusar(PRESENCA, 'CONVITE_NAO_VALE', mensagem);
+        tela.chamada('/partidas/abcde23456').flush(partidaDeTeste(DE_FORA));
+        await tela.pronta();
+        expect(texto(tela)).toContain(mensagem);
+        expect(botoesDePedir(tela)).toEqual(['Pedir para participar']);
+      });
+
+      it('quem organiza e se convidou também confirma aqui (D-110)', async () => {
+        const tela = await abrirPartida({
+          jeitoDeJogar: 'rodizio',
+          souConfirmado: false,
+          minha: CONVITE.minha,
+        });
+        expect(texto(tela)).toContain('Falta confirmar a sua presença');
+        expect(texto(tela)).not.toContain('Você foi convidado');
+        expect(tela.botao('Confirmar presença')).toBeDefined();
+      });
+    });
+
+    it('as vagas reservadas aparecem de outro jeito, e a conta fecha (RN-25)', async () => {
+      const tela = await abrirPartida({ ...DE_FORA, vagasRestantes: 8 });
+      const bolas = [...tela.elemento.querySelectorAll('.bolas span')].map(
+        (bola) => bola.className,
+      );
+      expect(bolas).toEqual(['cheia', 'reservada', 'reservada', 'reservada', ...Array(8).fill('')]);
+      expect(texto(tela)).toContain('8 vagas faltam 9 para o mínimo 3 reservadas para convidados');
+
+      TestBed.resetTestingModule();
+      const uma = await abrirPartida({ ...DE_FORA, vagasRestantes: 10 });
+      expect(texto(uma)).toContain('1 reservada para convidado');
+      TestBed.resetTestingModule();
+      expect(texto(await abrirPartida(DE_FORA))).not.toContain('reservada');
+    });
+
+    describe.each<[string, Partial<PartidaDaApi>]>([
+      ['com posição', {}],
+      ['no rodízio', { jeitoDeJogar: 'rodizio' }],
+    ])('quem virou co-organizador enquanto esperava, %s', (_nome, jogo) => {
+      const ajudante = { ...jogo, souAdmin: true, souOrganizador: false };
+
+      it('continua vendo o pedido, e pode cancelar (RN-32)', async () => {
+        const tela = await abrirPartida({ ...meu({}), ...ajudante });
+        expect(texto(tela)).toContain('Aguardando aprovação Pedido enviado hoje, às 18h02.');
+        tela.botao('Cancelar pedido').click();
+        tela.chamada('/partidas/abcde23456/pedido').flush(partidaDeTeste());
+      });
+
+      it('continua vendo o lugar na fila, e pode sair (RN-72 e RN-73)', async () => {
+        const tela = await abrirPartida({
+          ...meu({ situacao: 'espera', lugarNaEspera: 2 }),
+          ...LOTADA,
+          ...ajudante,
+        });
+        expect(texto(tela)).toContain('Lista de espera: 2º lugar');
+        expect(tela.botao('Sair da lista')).toBeDefined();
+      });
+    });
+
     it('quem está na partida muda a posição (RN-110)', async () => {
       const tela = await abrirPartida(meu({}));
       expect(texto(tela)).toContain('Sua posição: Central');
@@ -324,7 +446,7 @@ describe('Página da partida', () => {
     const PERGUNTA = 'Quer ser avisado quando o organizador responder?';
     const comPedido = (pedidoEm: string, situacao: MeuLugar['situacao'] = 'pendente') => ({
       ...QUEM_SO_OLHA,
-      minha: { situacao, posicoes: [], pedidoEm, lugarNaEspera: null },
+      minha: lugarDeTeste({ situacao, pedidoEm }),
     });
     const PEDIDO = comPedido('2026-12-19T21:02:00.000Z');
 

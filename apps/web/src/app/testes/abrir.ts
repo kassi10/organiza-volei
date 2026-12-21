@@ -53,6 +53,8 @@ export async function abrir(
       { provide: AMBIENTE_DO_GOOGLE, useValue: google },
     ],
   });
+  // O navegador dos testes não rola a página.
+  Element.prototype.scrollIntoView ??= () => undefined;
   const api = TestBed.inject(HttpTestingController);
   const harness = await RouterTestingHarness.create(rota);
   const elemento = harness.fixture.nativeElement as HTMLElement;

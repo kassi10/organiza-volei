@@ -13,6 +13,13 @@
       <p class="leve">Agora chame o pessoal.</p>
       }
       <vk-compartilhar [partida]="partida" />
+      <nav>
+        @if (!impedimentoPara('fixo', partida)) {
+        <a [routerLink]="['/p', partida.codigo, 'fixos']">Adicionar fixos</a>
+        } @if (!impedimentoPara('co-organizador', partida)) {
+        <a [routerLink]="['/p', partida.codigo, 'organizadores']">Adicionar co-organizador</a>
+        }
+      </nav>
     </section>
     }
 
@@ -42,10 +49,16 @@
         <strong>{{ partida.vagasRestantes }}</strong>
         {{ partida.vagasRestantes === 1 ? 'vaga' : 'vagas' }} }
         <p>{{ textoDoMinimo(partida.faltamParaOMinimo) }}</p>
+        @if (reservadas(); as reservadas) {
+        <p>
+          {{ reservadas === 1 ? '1 reservada para convidado' : reservadas + ' reservadas para
+          convidados' }}
+        </p>
+        }
       </div>
       <div class="bolas" aria-hidden="true">
-        @for (cheia of bolas(); track $index) {
-        <span [class.cheia]="cheia"></span>
+        @for (bola of bolas(); track $index) {
+        <span [class]="bola"></span>
         }
       </div>
     </div>
@@ -54,11 +67,20 @@
       {{ partida.pedidosPendentes === 1 ? '1 pedido' : partida.pedidosPendentes + ' pedidos' }}
       esperando resposta
     </a>
-    } @if (temMeuLugar()) {
+    } @if (recusa(); as mensagem) {
+    <vk-erro class="recusa">{{ mensagem }}</vk-erro>
+    } @if (partida.minha?.situacao === 'convidado') {
+    <vk-convite
+      [partida]="partida"
+      (mudou)="receber($event); confirmouAgora.set(true)"
+      (envelheceu)="buscarDeNovo($event)"
+    />
+    } @else if (temMeuLugar()) {
     <vk-meu-lugar
       [partida]="partida"
-      (mudou)="busca.receber($event)"
-      (envelheceu)="busca.carregar()"
+      [chegouAgora]="confirmouAgora()"
+      (mudou)="receber($event)"
+      (envelheceu)="buscarDeNovo($event)"
     />
     } @if (partida.minha?.situacao === 'pendente') {
     <vk-convite-de-avisos [pedidoEm]="partida.minha!.pedidoEm!" />
@@ -146,7 +168,13 @@
       }
     </section>
 
-    @if (podePedir(partida)) {
+    @if (partida.souAdmin && partida.situacao !== 'encerrada') {
+    <vk-organizacao
+      [partida]="partida"
+      (mudou)="receber($event)"
+      (envelheceu)="buscarDeNovo($event)"
+    />
+    } @if (podePedir(partida)) {
     <div class="pe">
       <button vkBotao type="button" (click)="pedir()">{{ convite() }}</button>
     </div>

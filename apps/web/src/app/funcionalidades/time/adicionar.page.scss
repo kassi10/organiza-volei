@@ -1,0 +1,90 @@
+h1 + .apoio {
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  margin: 1.25rem 0 0;
+}
+
+form {
+  margin-bottom: 0;
+}
+
+.leve {
+  color: var(--vk-neutro);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.pessoas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    align-items: center;
+    border-bottom: 1px solid var(--vk-linha);
+    display: flex;
+    gap: 0.875rem;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+  }
+
+  // A linha inteira marca a pessoa
+  label {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    flex: 1;
+    gap: 0.875rem;
+    margin: -0.75rem 0;
+    min-width: 0;
+    padding: 0.75rem 0;
+  }
+
+  input {
+    accent-color: var(--vk-azul);
+    flex: none;
+    height: 1.5rem;
+    margin: 0;
+    width: 1.5rem;
+  }
+
+  .dados {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+
+  button {
+    flex: none;
+    width: auto;
+  }
+}
+
+vk-erro {
+  margin: 1rem 0;
+}
+
+.pe {
+  margin-top: 1.5rem;
+
+  // Já está sempre à vista
+  vk-erro {
+    margin: 0 0 0.75rem;
+    scroll-margin: 0;
+
+    &:last-child {
+      margin: 0;
+    }
+  }
+}

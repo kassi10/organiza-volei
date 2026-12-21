@@ -1,30 +1,19 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import type { PartidaDaApi } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
+import { CopiarComponent } from '../../compartilhado/copiar/copiar.component';
+import { copiarLinkDa, linkDa } from '../../compartilhado/partida/link';
 import { mensagemDaPartida } from './mensagem-da-partida';
 
 /** Leva a partida para o grupo, sem a API paga do WhatsApp (D-08). */
 @Component({
   selector: 'vk-compartilhar',
-  imports: [BotaoComponent],
+  imports: [BotaoComponent, CopiarComponent],
   template: `
     <a vkBotao class="whatsapp" target="_blank" rel="noopener" [href]="whatsapp()">
       Compartilhar
     </a>
-    <div>
-      <button vkBotao secundario type="button" (click)="copiar(link(), 'Link copiado')">
-        Copiar link
-      </button>
-      <button vkBotao secundario type="button" (click)="copiar(mensagem(), 'Mensagem copiada')">
-        Copiar mensagem
-      </button>
-    </div>
-    <p role="status">{{ aviso() }}</p>
-    @if (naoCopiado(); as texto) {
-      <textarea class="entrada" readonly rows="4" aria-label="Texto para copiar">{{
-        texto
-      }}</textarea>
-    }
+    <vk-copiar [textos]="textos()" />
   `,
   styles: `
     :host {
@@ -39,47 +28,19 @@ import { mensagemDaPartida } from './mensagem-da-partida';
       color: #052e16;
       min-height: 3.25rem;
     }
-
-    div {
-      display: flex;
-      gap: 0.75rem;
-
-      button {
-        padding: 0.5rem 0.25rem;
-      }
-    }
-
-    p {
-      color: var(--vk-neutro);
-      margin: 0;
-      text-align: center;
-
-      &:empty {
-        display: none;
-      }
-    }
   `,
 })
 export class CompartilharComponent {
   readonly partida = input.required<PartidaDaApi>();
 
-  protected readonly aviso = signal('');
-  protected readonly naoCopiado = signal<string | null>(null);
-
-  protected readonly link = computed(() => `${location.origin}/p/${this.partida().codigo}`);
-  protected readonly mensagem = computed(() => mensagemDaPartida(this.partida(), this.link()));
+  private readonly mensagem = computed(() =>
+    mensagemDaPartida(this.partida(), linkDa(this.partida().codigo)),
+  );
+  protected readonly textos = computed(() => [
+    copiarLinkDa(this.partida().codigo),
+    { botao: 'Copiar mensagem', texto: this.mensagem(), aviso: 'Mensagem copiada' },
+  ]);
   protected readonly whatsapp = computed(
     () => `https://wa.me/?text=${encodeURIComponent(this.mensagem())}`,
   );
-
-  protected async copiar(texto: string, aviso: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(texto);
-      this.naoCopiado.set(null);
-      this.aviso.set(aviso);
-    } catch {
-      this.naoCopiado.set(texto);
-      this.aviso.set('O navegador não deixou copiar. Copie o texto abaixo.');
-    }
-  }
 }

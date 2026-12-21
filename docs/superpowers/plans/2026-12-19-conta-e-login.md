@@ -432,7 +432,7 @@ class SessaoService {
 }
 class AcaoPendenteService {
   guardar(acao: { rota: string; acao?: string }): void;
-  continuar(): Promise<void>;                           // vai para rota?acao=..., ou /jogos se não houver
+  continuar(): Promise<void>;                           // vai para a rota, com a ação no estado da navegação, ou /jogos
 }
 const exigeLogin: CanActivateFn;                        // guarda a rota e manda para /entrar
 function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou 'Sem conexão. Tente de novo.'
@@ -441,7 +441,7 @@ function mensagemDe(erro: unknown): string;             // ErroDaApi.mensagem ou
 - [x] **Passo 1: escrever os testes que falham**
 
 - `quem não está logado e abre Perfil vai para /entrar, e depois volta para Perfil (RN-02)`. O mesmo para Minhas partidas. Jogos abre sem login.
-- `a ação continua sozinha (D-31)`: com `{ rota: '/partida/1', acao: 'pedir' }`, `continuar()` navega para `/partida/1?acao=pedir` e limpa o que guardou.
+- `a ação continua sozinha (D-31)`: com `{ rota: '/partida/1', acao: 'pedir' }`, `continuar()` navega para `/partida/1` com `{ acao: 'pedir' }` no estado da navegação, fora do endereço, e limpa o que guardou.
 - `uma ação guardada há mais de 1 hora é esquecida`, e `só aceita rota do próprio site`: `'https://outro.com'` e `'//outro.com'` viram `/jogos`.
 - `o token vai só para a API do Voleka`: com cabeçalho para `environment.apiUrl`, sem cabeçalho para outro endereço.
 - `resposta 401 encerra a sessão` e `falha de rede não encerra a sessão`.

@@ -26,6 +26,15 @@ export class PessoasPostgres implements Pessoas {
     return new Map([...contatos].map(([id, { nome }]) => [id, nome]));
   }
 
+  async porTelefone(telefone: string): Promise<Map<string, string>> {
+    const linhas = await this.banco
+      .atual()
+      .select({ id: pessoas.id, nome: pessoas.nome })
+      .from(pessoas)
+      .where(eq(pessoas.telefone, telefone));
+    return new Map(linhas.map(({ id, nome }) => [id, nome]));
+  }
+
   async contatosDe(ids: readonly string[]): Promise<Map<string, Contato>> {
     if (ids.length === 0) {
       return new Map();

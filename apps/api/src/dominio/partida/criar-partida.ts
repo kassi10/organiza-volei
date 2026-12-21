@@ -89,6 +89,8 @@ export function criarPartida(
     publica,
     criadaEm: agora,
     confirmados,
+    convidados: [],
+    coOrganizadores: [],
   };
 }
 
@@ -102,7 +104,12 @@ export function nasceuDe(dados: DadosDaPartida, partida: Partida): boolean {
     return false; // Estes dados nem passariam nas regras.
   }
   const organizador = partida.confirmados.filter(({ pessoaId }) => pessoaId === organizadorId);
-  const original: Partida = { ...partida, confirmados: organizador };
+  const original: Partida = {
+    ...partida,
+    confirmados: organizador,
+    convidados: [],
+    coOrganizadores: [],
+  };
   return (Object.keys(outra) as (keyof Partida)[]).every(
     (campo) => JSON.stringify(outra[campo]) === JSON.stringify(original[campo]),
   );

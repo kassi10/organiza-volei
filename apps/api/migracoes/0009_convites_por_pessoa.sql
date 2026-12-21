@@ -1,0 +1,1 @@
+ALTER TABLE "participacoes" ADD COLUMN "convites" integer DEFAULT 0 NOT NULL;

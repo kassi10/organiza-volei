@@ -1,3 +1,4 @@
+import { participacaoDeTeste } from '../../../test/fakes/participacao-de-teste.js';
 import { dadosDaPartida, partidaDeTeste } from '../../../test/fakes/partida-de-teste.js';
 import { ParticipacoesEmMemoria } from '../../../test/fakes/participacoes-em-memoria.js';
 import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
@@ -84,6 +85,18 @@ describe('Partidas', () => {
 
       expect(segunda).toEqual({ ...primeira, comOutrosDados: true });
       expect(partidas.todas).toHaveLength(1);
+    });
+
+    it('convidar fixos e chamar ajuda depois de criar não conta como outros dados', async () => {
+      await criar.executar(ANA, dadosDaPartida(), 'chave-1');
+      const [{ id }] = partidas.todas;
+      partidas.participacoes.push(
+        participacaoDeTeste({ partidaId: id, situacao: 'convidado', convidadoEm: relogio.agora() }),
+      );
+      await partidas.salvarCoOrganizadores(id, [{ pessoaId: BIA, desde: relogio.agora() }]);
+
+      const repetida = await criar.executar(ANA, dadosDaPartida(), 'chave-1');
+      expect(repetida).toMatchObject({ comOutrosDados: false, vagasRestantes: 10 });
     });
 
     it('RN-121: 20 partidas em 24 horas, e repetir uma já criada não conta', async () => {

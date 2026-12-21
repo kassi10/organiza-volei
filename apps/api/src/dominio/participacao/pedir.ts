@@ -2,6 +2,7 @@ import { ErroDeRegra } from '../comum/erro-de-regra.js';
 import { ehAdmin, type Partida } from '../partida/partida.js';
 import { lerPosicoes, type Posicao } from '../partida/posicao.js';
 import { lerTexto } from '../partida/textos.js';
+import { conviteVale } from './convidar.js';
 import {
   exigirQueNaoComecou,
   type Participacao,
@@ -31,7 +32,7 @@ export function pedir(
   if (atual?.situacao === 'recusado') {
     throw new ErroDeRegra('NAO_PODE_PEDIR_DE_NOVO'); // RN-33
   }
-  if (atual && DENTRO.includes(atual.situacao)) {
+  if (atual && (DENTRO.includes(atual.situacao) || conviteVale(partida, atual, agora))) {
     return atual;
   }
   return {
@@ -45,6 +46,9 @@ export function pedir(
     respondidoEm: null,
     motivo: null,
     desde: null,
+    convidadoPor: null,
+    convidadoEm: null,
+    convites: atual?.convites ?? 0,
   };
 }
 

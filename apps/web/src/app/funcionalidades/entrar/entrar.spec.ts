@@ -279,7 +279,7 @@ describe('Entrar', () => {
     it('cria a conta e continua o que a pessoa ia fazer', async () => {
       provarEmail();
       const tela = await preencher();
-      TestBed.inject(AcaoPendenteService).guardar({ rota: '/jogos', acao: 'pedir' });
+      TestBed.inject(AcaoPendenteService).guardar({ rota: '/termos', acao: 'pedir' });
       tela.campo('aceite').checked = true;
 
       await tela.enviar();
@@ -295,7 +295,7 @@ describe('Entrar', () => {
       pedido.flush(DENTRO);
       await tela.pronta();
 
-      expect(tela.router.url).toBe('/jogos?acao=pedir');
+      expect(tela.router.url).toBe('/termos');
       expect(localStorage.getItem('vk.login')).toBeNull();
     });
 

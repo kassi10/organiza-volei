@@ -117,11 +117,14 @@ export function nomeDaFaixa(nivel: FaixaDeNivel): string {
 }
 
 /** O papel e o lugar da pessoa na partida (documento 12, seção 5). */
-export function etiquetasDe({ souAdmin, minha }: PartidaDaApi): string[] {
-  const etiquetas = souAdmin ? ['Organizador'] : [];
+export function etiquetasDe({ souAdmin, souOrganizador, minha }: PartidaDaApi): string[] {
+  const etiquetas = souAdmin ? [souOrganizador ? 'Organizador' : 'Co-organizador'] : [];
   switch (minha?.situacao) {
     case 'confirmado':
       etiquetas.push('Confirmado');
+      break;
+    case 'convidado':
+      etiquetas.push('Convite para confirmar');
       break;
     case 'pendente':
       etiquetas.push('Pedido pendente');

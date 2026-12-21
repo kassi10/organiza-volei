@@ -1,5 +1,14 @@
-import { Location } from '@angular/common';
-import { Component, computed, inject, input, type OnInit } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  type OnInit,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { PartidaCriada, PartidaDaApi } from '@voleka/contratos';
 import { BotaoComponent } from '../../compartilhado/botao/botao.component';
@@ -20,11 +29,15 @@ import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { SituacaoComponent } from '../../compartilhado/situacao/situacao.component';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
+import { tirarDoEstado } from '../../nucleo/navegacao/tirar-do-estado';
 import { AcaoPendenteService } from '../../nucleo/sessao/acao-pendente.service';
 import { SessaoService } from '../../nucleo/sessao/sessao.service';
+import { OrganizacaoComponent } from '../time/organizacao.component';
+import { impedimentoPara } from '../time/pode-adicionar';
 import { CompartilharComponent } from './compartilhar.component';
+import { ConviteComponent } from './convite.component';
 import { MeuLugarComponent } from './meu-lugar.component';
-import { podePedir } from './pode-pedir';
+import { esperaVaga, podePedir, QUERO_JOGAR } from './pode-pedir';
 
 /** O link que vai para o grupo abre aqui, com e sem login (RN-02 e RN-14). */
 @Component({
@@ -32,9 +45,11 @@ import { podePedir } from './pode-pedir';
   imports: [
     BotaoComponent,
     CompartilharComponent,
+    ConviteComponent,
     ConviteDeAvisosComponent,
     ErroComponent,
     MeuLugarComponent,
+    OrganizacaoComponent,
     RouterLink,
     SituacaoComponent,
     TelaComponent,
@@ -45,14 +60,16 @@ import { podePedir } from './pode-pedir';
 export class PartidaPage implements OnInit {
   private readonly acoes = inject(AcaoPendenteService);
   private readonly api = inject(ApiService);
-  private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly sessao = inject(SessaoService);
+  private readonly injetor = inject(Injector);
+  private readonly tela = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** Vem do endereço: /p/abcde23456. */
   readonly codigo = input.required<string>();
 
-  protected readonly recemCriada = this.tirarRecemCriada();
+  /** A tela de criar manda a partida pronta. Depois de mostrada, recarregar busca de novo. */
+  protected readonly recemCriada = tirarDoEstado<PartidaCriada>('criada');
   protected readonly busca = new Carregamento<PartidaDaApi>(
     () => this.api.verPartida(this.codigo()),
     this.recemCriada,
@@ -73,19 +90,31 @@ export class PartidaPage implements OnInit {
       .map((regra) => `${regra}.`)
       .join(' '),
   );
+  /** As vagas dos convites que esperam resposta (RN-25). */
+  protected readonly reservadas = computed(() => {
+    const { vagas, vagasRestantes, quantosConfirmados } = this.partida()!;
+    return Math.max(0, vagas - vagasRestantes - quantosConfirmados);
+  });
   /** Uma bola para cada vaga, cheia quando já tem alguém. */
   protected readonly bolas = computed(() => {
     const { vagas, quantosConfirmados } = this.partida()!;
-    return Array.from({ length: vagas }, (_, i) => i < quantosConfirmados);
+    const ocupadas = quantosConfirmados + this.reservadas();
+    return Array.from({ length: vagas }, (_, i) =>
+      i < quantosConfirmados ? 'cheia' : i < ocupadas ? 'reservada' : '',
+    );
   });
 
-  /** Para quem organiza e já está no jogo, só sobra a posição, se a partida pede uma. */
+  /** A API não deixou fazer o que a pessoa tentou, porque a partida já era outra. */
+  protected readonly recusa = signal<string | null>(null);
+  protected readonly confirmouAgora = signal(false);
+
+  /** Para quem organiza e já tem vaga, só sobra a posição, se a partida pede uma. */
   protected readonly temMeuLugar = computed(() => {
     const partida = this.partida()!;
     return (
       partida.minha !== null &&
       partida.situacao !== 'encerrada' &&
-      (!partida.souAdmin || posicoesPossiveis(partida).length > 0)
+      (!partida.souAdmin || esperaVaga(partida.minha) || posicoesPossiveis(partida).length > 0)
     );
   });
   protected readonly convite = computed(() => {
@@ -103,6 +132,7 @@ export class PartidaPage implements OnInit {
     return deFora && partida.situacao !== 'encerrada' && jaComecou(partida);
   });
 
+  protected readonly impedimentoPara = impedimentoPara;
   protected readonly podePedir = podePedir;
   protected readonly SITUACAO = SITUACAO;
   protected readonly formatarPreco = formatarPreco;
@@ -117,12 +147,30 @@ export class PartidaPage implements OnInit {
     }
   }
 
-  /** Sem login, a própria tela do pedido leva a pessoa para entrar, e depois continua (D-31). */
+  /** Sem login, a pessoa entra antes, e depois o app continua daqui (D-31). */
   protected pedir(): void {
-    if (this.partida()!.organizador === null) {
-      this.esquecerLoginVencido();
+    const rota = `/p/${this.codigo()}/pedir`;
+    if (this.partida()!.organizador !== null) {
+      void this.router.navigateByUrl(rota);
+      return;
     }
-    void this.router.navigate(['/p', this.codigo(), 'pedir']);
+    this.esquecerLoginVencido();
+    this.acoes.guardar({ rota, acao: QUERO_JOGAR });
+    void this.router.navigateByUrl('/entrar');
+  }
+
+  protected receber(partida: PartidaDaApi): void {
+    this.recusa.set(null);
+    this.busca.receber(partida);
+  }
+
+  protected buscarDeNovo(recusa: string): void {
+    this.recusa.set(recusa);
+    // O botão tocado pode estar longe da mensagem.
+    afterNextRender(() => this.tela.querySelector('.recusa')?.scrollIntoView({ block: 'center' }), {
+      injector: this.injetor,
+    });
+    void this.busca.carregar();
   }
 
   protected entrar(): void {
@@ -136,15 +184,5 @@ export class PartidaPage implements OnInit {
     if (this.sessao.logada()) {
       this.sessao.esquecer();
     }
-  }
-
-  /** A tela de criar manda a partida pronta. Depois de mostrada, recarregar busca de novo. */
-  private tirarRecemCriada(): PartidaCriada | null {
-    const { criada } = (this.location.getState() ?? {}) as { criada?: PartidaCriada };
-    if (!criada) {
-      return null;
-    }
-    this.location.replaceState(this.location.path(), '', {});
-    return criada;
   }
 }

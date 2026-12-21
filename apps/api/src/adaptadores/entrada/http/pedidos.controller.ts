@@ -1,13 +1,4 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Param,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import type { PedidosDaPartida as PedidosDaApi } from '@voleka/contratos';
 import {
   PedidosDaPartida,
@@ -15,13 +6,12 @@ import {
 } from '../../../aplicacao/participacao/pedidos-da-partida.js';
 import type { Pessoa } from '../../../dominio/pessoa/pessoa.js';
 import { lerObjeto, lerOpcao, lerUuid, ouNulo } from './ler-corpo.js';
+import { lerPessoas } from './ler-pessoas.js';
 import { paraPartidaDaApi } from './para-partida-da-api.js';
 import { QuemEstaLogado } from './pessoa-logada.decorator.js';
 import { SessaoGuard } from './sessao.guard.js';
 
 const MOTIVOS = ['time-fechado', 'nivel', 'historico'] as const;
-/** Bem mais que os pedidos de uma partida de 40 vagas. */
-const MAXIMO_POR_VEZ = 200;
 
 /** Só para quem organiza: é aqui que aparecem o telefone e a mensagem de quem pediu. */
 @Controller('partidas/:codigo/pedidos')
@@ -44,12 +34,7 @@ export class PedidosController {
     @Param('codigo') codigo: string,
     @Body() corpo: unknown,
   ): Promise<PedidosDaApi> {
-    const { pessoas } = lerObjeto(corpo, 'corpo');
-    if (!Array.isArray(pessoas) || pessoas.length > MAXIMO_POR_VEZ) {
-      throw new BadRequestException('Valor errado em: pessoas');
-    }
-    const ids = pessoas.map((id: unknown) => lerUuid({ pessoas: id }, 'pessoas'));
-    return paraPedidosDaApi(await this.pedidos.aprovar(pessoa.id, codigo, ids));
+    return paraPedidosDaApi(await this.pedidos.aprovar(pessoa.id, codigo, lerPessoas(corpo)));
   }
 
   @Post('recusar')

@@ -1,7 +1,12 @@
 import type { AvisosFeitos, Partidas } from '../../src/aplicacao/portas/partidas.js';
 import type { Participacao } from '../../src/dominio/participacao/participacao.js';
 import { apareceNaLista, type FiltroDeJogos } from '../../src/dominio/partida/filtro-de-jogos.js';
-import { fimDa, type Partida } from '../../src/dominio/partida/partida.js';
+import {
+  type CoOrganizador,
+  ehAdmin,
+  fimDa,
+  type Partida,
+} from '../../src/dominio/partida/partida.js';
 
 export class PartidasEmMemoria implements Partidas {
   private readonly guardadas: { partida: Partida; chave: string }[] = [];
@@ -15,6 +20,9 @@ export class PartidasEmMemoria implements Partidas {
       confirmados: this.participacoes
         .filter(({ partidaId, situacao }) => partidaId === partida.id && situacao === 'confirmado')
         .map(({ pessoaId, posicoes, desde }) => ({ pessoaId, posicoes, desde: desde! })),
+      convidados: this.participacoes
+        .filter(({ partidaId, situacao }) => partidaId === partida.id && situacao === 'convidado')
+        .map(({ pessoaId, convidadoEm }) => ({ pessoaId, convidadoEm: convidadoEm! })),
     }));
   }
 
@@ -33,6 +41,9 @@ export class PartidasEmMemoria implements Partidas {
         respondidoPor: null,
         respondidoEm: null,
         motivo: null,
+        convidadoPor: null,
+        convidadoEm: null,
+        convites: 0,
       });
     }
   }
@@ -58,7 +69,8 @@ export class PartidasEmMemoria implements Partidas {
       .filter(
         (partida) =>
           this.organizaOuJoga(partida, pessoaId) ||
-          (partida.inicio > agora && this.esta(partida, pessoaId, 'pendente', 'espera')),
+          (partida.inicio > agora &&
+            this.esta(partida, pessoaId, 'pendente', 'espera', 'convidado')),
       )
       .slice(0, limite);
   }
@@ -82,6 +94,12 @@ export class PartidasEmMemoria implements Partidas {
     ).length;
   }
 
+  async salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void> {
+    this.guardadas.find(({ partida }) => partida.id === partidaId)!.partida.coOrganizadores = [
+      ...lista,
+    ];
+  }
+
   async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
     return this.avisos.get(partidaId) ?? { avisadosEm: null, lembradosEm: null };
   }
@@ -91,7 +109,7 @@ export class PartidasEmMemoria implements Partidas {
   }
 
   private organizaOuJoga(partida: Partida, pessoaId: string): boolean {
-    return partida.organizadorId === pessoaId || this.esta(partida, pessoaId, 'confirmado');
+    return ehAdmin(partida, pessoaId) || this.esta(partida, pessoaId, 'confirmado');
   }
 
   private esta(

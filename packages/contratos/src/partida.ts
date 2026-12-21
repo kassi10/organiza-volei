@@ -71,11 +71,24 @@ export interface ResumoDaPartida extends OpcoesDoJogo {
 
 /** O lugar de quem está vendo a partida. */
 export interface MeuLugar {
-  situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado';
+  situacao: 'pendente' | 'confirmado' | 'espera' | 'recusado' | 'convidado';
   posicoes: Posicao[];
   pedidoEm: string | null;
   /** 1 é o primeiro da fila. null para quem não está na lista de espera. */
   lugarNaEspera: number | null;
+  /** O nome do admin que chamou. null para quem não tem convite esperando resposta. */
+  convidadoPor: string | null;
+  /** Até quando dá para confirmar (RN-27). null sem convite. */
+  conviteAte: string | null;
+}
+
+/** Alguém que o admin pode tirar do convite ou da organização. */
+export interface PessoaNaPartida {
+  /** O que identifica a pessoa nas rotas. */
+  pessoa: string;
+  nome: string;
+  /** É quem está vendo. */
+  eu: boolean;
 }
 
 /** O que a pessoa manda ao pedir para participar. A mensagem opcional vai vazia. */
@@ -87,6 +100,8 @@ export interface NovoPedido {
 /** A partida como quem pediu pode ver. */
 export interface PartidaDaApi extends ResumoDaPartida {
   souAdmin: boolean;
+  /** Quem criou a partida. Só ele muda quem organiza (RN-22). */
+  souOrganizador: boolean;
   souConfirmado: boolean;
   /** null sem login (RN-06). */
   organizador: string | null;
@@ -98,6 +113,10 @@ export interface PartidaDaApi extends ResumoDaPartida {
   minha: MeuLugar | null;
   /** Quantos esperam resposta. null para quem não é admin. */
   pedidosPendentes: number | null;
+  /** Os fixos que ainda não responderam. null para quem não é admin. */
+  convidados: PessoaNaPartida[] | null;
+  /** null para quem não é admin. */
+  coOrganizadores: PessoaNaPartida[] | null;
 }
 
 /** A resposta de quem cria uma partida. */

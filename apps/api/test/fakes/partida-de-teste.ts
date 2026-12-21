@@ -57,6 +57,8 @@ export function partidaDeTeste(mudancas: Partial<Partida> = {}): Partida {
     publica: true,
     criadaEm,
     confirmados: [{ pessoaId: 'pessoa-1', posicoes: ['ponteiro', 'oposto'], desde: criadaEm }],
+    convidados: [],
+    coOrganizadores: [],
     ...mudancas,
   };
 }

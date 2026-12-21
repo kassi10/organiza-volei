@@ -97,6 +97,10 @@ export class MontarAviso {
               ],
             })
           : null;
+      case 'convite-cancelado':
+        return montar('Seu convite foi cancelado', {
+          paragrafos: ['Se quiser jogar, você ainda pode pedir para participar.'],
+        });
       case 'recusado':
         return montar('Seu pedido não foi aceito', {
           paragrafos: minha.motivo ? [`Motivo: ${MOTIVO[minha.motivo]}.`] : [],

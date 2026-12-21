@@ -292,23 +292,26 @@ describe('Sessão', () => {
     });
 
     const destino = () => String(navegar.mock.lastCall?.[0]);
+    const estado = () => navegar.mock.lastCall?.[1].state;
 
     it('volta para a partida com a ação, uma vez só', async () => {
       acoes.guardar({ rota: '/partida/1', acao: 'pedir' });
 
       await acoes.continuar();
-      expect(destino()).toBe('/partida/1?acao=pedir');
+      expect(destino()).toBe('/partida/1');
+      expect(estado()).toEqual({ acao: 'pedir' });
 
       await acoes.continuar();
       expect(destino()).toBe('/jogos');
+      expect(estado()).toBeUndefined();
     });
 
-    it('mantém os filtros do endereço', async () => {
+    it('mantém os filtros do endereço, sem a ação: o link copiado não pode agir', async () => {
       acoes.guardar({ rota: '/jogos?dia=sabado', acao: 'pedir' });
 
       await acoes.continuar();
 
-      expect(destino()).toBe('/jogos?dia=sabado&acao=pedir');
+      expect(destino()).toBe('/jogos?dia=sabado');
     });
 
     it('uma ação guardada há mais de 1 hora é esquecida', async () => {

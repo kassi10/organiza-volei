@@ -1,6 +1,6 @@
 import type { MeuLugar, MinhasPartidas } from '@voleka/contratos';
 import { abrir } from '../../testes/abrir';
-import { partidaDeTeste } from '../../testes/partida-de-teste';
+import { lugarDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
 import { textoDe } from '../../testes/texto-de';
 
 describe('Minhas partidas', () => {
@@ -47,7 +47,8 @@ describe('Minhas partidas', () => {
       partidaDeTeste({
         codigo: `${situacao}${lugarNaEspera ?? ''}`,
         souAdmin: false,
-        minha: { situacao, posicoes: [], pedidoEm: null, lugarNaEspera },
+        souOrganizador: false,
+        minha: lugarDeTeste({ situacao, lugarNaEspera }),
       });
     tela.chamada('/minhas-partidas').flush({
       proximas: [
@@ -56,6 +57,8 @@ describe('Minhas partidas', () => {
         comLugar('confirmado'),
         comLugar('pendente'),
         comLugar('espera', 2),
+        comLugar('convidado'),
+        partidaDeTeste({ codigo: 'ajuda', souOrganizador: false, minha: null }),
       ],
       anteriores: [],
     } satisfies MinhasPartidas);
@@ -70,6 +73,8 @@ describe('Minhas partidas', () => {
       ['Confirmado'],
       ['Pedido pendente'],
       ['Lista de espera (2º)'],
+      ['Convite para confirmar'],
+      ['Co-organizador'],
     ]);
   });
 
