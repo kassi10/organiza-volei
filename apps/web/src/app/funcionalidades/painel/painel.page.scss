@@ -1,0 +1,35 @@
+dl {
+  border-top: 1px solid var(--vk-linha);
+  margin: 1.25rem 0;
+
+  div {
+    border-bottom: 1px solid var(--vk-linha);
+    padding: 0.75rem 0;
+  }
+}
+
+dt {
+  color: var(--vk-neutro);
+  font-size: 0.875rem;
+}
+
+dd {
+  font-size: 1.0625rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.comparacao {
+  color: var(--vk-neutro);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.apoio {
+  color: var(--vk-neutro);
+}
+
+dd .apoio {
+  display: block;
+  font-size: 0.875rem;
+}

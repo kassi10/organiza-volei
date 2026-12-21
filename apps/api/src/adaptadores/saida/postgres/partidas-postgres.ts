@@ -142,6 +142,10 @@ export class PartidasPostgres implements Partidas {
       .where(eq(partidas.id, partidaId));
   }
 
+  naoComecaram(agora: Date): Promise<Partida[]> {
+    return this.listar(gt(partidas.inicio, agora));
+  }
+
   async salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void> {
     const banco = this.banco.atual();
     const ids = lista.map(({ pessoaId }) => pessoaId);
@@ -185,18 +189,20 @@ export class PartidasPostgres implements Partidas {
     return partida ?? null;
   }
 
+  /** Sem limite, traz todas. */
   private async listar(
     condicao: SQL | undefined,
-    limite: number,
+    limite?: number,
     ordem: SQL = asc(partidas.inicio),
   ): Promise<Partida[]> {
-    const linhas = await this.banco
+    const consulta = this.banco
       .atual()
       .select()
       .from(partidas)
       .where(condicao)
       .orderBy(ordem, asc(partidas.id))
-      .limit(limite);
+      .$dynamic();
+    const linhas = await (limite === undefined ? consulta : consulta.limit(limite));
     const ids = linhas.map(({ id }) => id);
     const gente = await this.genteDe(ids);
     return linhas.map((linha) => paraPartida(linha, gente.get(linha.id)!));

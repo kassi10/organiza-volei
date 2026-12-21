@@ -94,6 +94,10 @@ export class PartidasEmMemoria implements Partidas {
     ).length;
   }
 
+  async naoComecaram(agora: Date): Promise<Partida[]> {
+    return this.emOrdem().filter((partida) => partida.inicio > agora);
+  }
+
   async salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void> {
     this.guardadas.find(({ partida }) => partida.id === partidaId)!.partida.coOrganizadores = [
       ...lista,

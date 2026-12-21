@@ -1,6 +1,6 @@
 # Decisões e Pendências
 
-> Última atualização: 19/12/2026
+> Última atualização: 21/12/2026
 
 ## 1. Decisões tomadas
 
@@ -92,7 +92,7 @@
 | D-84 | Mudar formato ou regras combinadas gera só um aviso. Mudar o formato não altera o total de vagas sozinho | A pessoa continua no mesmo jogo. O total de vagas pode ter sido ajustado de propósito (RN-118) |
 | D-85 | O site é feito em **Angular, sem Ionic**. Cabeçalho, abas e os outros componentes de tela são do próprio projeto, em cima da base visual (D-70). Muda a tecnologia do site prevista na D-71; o resto da D-71 continua | Escolha do dono do produto em 19/12/2026, durante a fundação. O Capacitor, se um dia for preciso, não depende do Ionic |
 | D-86 | O repositório no GitHub **continua público**, inclusive com as cópias do banco guardadas como artefatos do GitHub Actions | Qualquer conta do GitHub pode baixar as cópias, mas elas são criptografadas, e só o criador tem a chave. No plano grátis, um repositório privado perde a proteção da `main`. Decidido em 19/12/2026 |
-| D-87 | **Existe um usuário root: o dono do produto** (RN-119). O e-mail dele fica na variável `EMAILS_ROOT` do Render, nunca no repositório nem no banco. Por enquanto, sem poder a mais | Escolha do dono do produto em 19/12/2026. Fora do banco, ninguém vira root por uma falha do app, e tirar o e-mail do Render tira o poder na hora |
+| D-87 | **Existe um usuário root: o dono do produto** (RN-119). O e-mail dele fica na variável `EMAILS_ROOT` do Render, nunca no repositório nem no banco. O primeiro poder dele é o painel de números (D-120) | Escolha do dono do produto em 19/12/2026. Fora do banco, ninguém vira root por uma falha do app, e tirar o e-mail do Render tira o poder na hora |
 | D-88 | **[ESCOLHA DO CLAUDE]** O Google só entra direto numa conta criada por e-mail quando ele **garante aquele endereço**: Gmail ou conta de empresa (Workspace). Nos outros casos, a pessoa confirma com o código por e-mail | O Google avisa que, fora desses casos, o dono do endereço pode ter mudado. Sem isso, alguém poderia entrar na conta de outra pessoa, inclusive na do root |
 | D-89 | **[ESCOLHA DO CLAUDE]** **Termos e política provisórios**, com a versão `teste-2026-12`, até os textos finais (P-07) | O cadastro exige o aceite (RN-07), e os textos finais só saem na funcionalidade 14. Quando saírem, todos aceitam de novo |
 | D-90 | O cadastro também pede a **altura**, opcional e editável no perfil. Por enquanto só a própria pessoa vê | Pedido do dono do produto em 19/12/2026. Opcional, para ninguém desistir da conta por causa dela, e porque a LGPD pede só o necessário (RN-120) |
@@ -125,6 +125,7 @@
 | D-117 | **[ESCOLHA DO CLAUDE]** **Para o organizador, o pedido de quem foi confirmado em outro jogo aparece só como cancelado** | O motivo diria onde a pessoa vai jogar |
 | D-118 | **O menu de baixo fica sempre à vista**, também na página da partida, em Criar partida, nos pedidos, nos fixos e nos co-organizadores. Só fica de fora no login e nos textos legais. Criar partida tem o botão **Cancelar**, que joga fora a partida pela metade | Pedido do dono do produto: sem o menu, a pessoa ficava presa nessas telas, só com a seta de voltar |
 | D-119 | **[ESCOLHA DO CLAUDE]** **As horas da partida e dos prazos saem de duas listas:** horas e minutos de 5 em 5 | O relógio do Android corta os próprios botões quando o celular está com a fonte grande, e o site não consegue mudar isso |
+| D-120 | **O root vê um painel só com números**: cadastros, pessoas ativas, jogos agora, jogos criados, organizadores recorrentes e pedidos, com a semana comparada com a anterior. Nenhum nome, e-mail ou telefone (RN-119) | Pedido do dono do produto em 21/12/2026, para acompanhar o engajamento. Só números, para a política de privacidade continuar valendo |
 
 ## 2. Login
 

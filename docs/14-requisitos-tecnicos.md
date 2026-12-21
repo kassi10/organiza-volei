@@ -1,6 +1,6 @@
 # Requisitos Técnicos
 
-> Última atualização: 19/12/2026
+> Última atualização: 21/12/2026
 >
 > Este documento diz **como** o Voleka será construído. **O que** ele faz está nos documentos 01 a 12. As decisões citadas (D-xx) estão no [documento 03](03-decisoes-e-pendencias.md), e as regras (RN-xx) no [documento 02](02-regras-de-negocio.md).
 >
@@ -31,7 +31,7 @@ Quatro coisas tornam o Voleka difícil do ponto de vista técnico:
 
 - Apps nas lojas (D-71), API do WhatsApp (D-08), SMS (D-36), pagamento (D-03), recorrência (RN-11) e outras cidades. O modelo de dados já guarda a cidade e permite agrupar partidas numa série no futuro.
 - Ambiente de testes na nuvem (seção 5.12).
-- Painel de métricas. As medições ficam no banco e são lidas por consultas (seção 5.10).
+- Painel de métricas completo. O root tem só o painel de números (D-120), e as outras medições são lidas por consultas (seção 5.10).
 
 ### 2.3 O que seria um fracasso, mesmo com tudo funcionando
 
@@ -236,7 +236,7 @@ O mesmo relógio mantém o Render acordado (sem a espera de 1 minuto para quem a
 
 ### 5.10 Medições
 
-**[ESCOLHA DO CLAUDE]** As medições ficam no banco e são lidas por consultas SQL. Não há painel no MVP.
+**[ESCOLHA DO CLAUDE]** As medições ficam no banco e são lidas por consultas SQL. Os números de engajamento do dia a dia aparecem no painel do root (D-120).
 
 | Medição | Para decidir |
 |---|---|

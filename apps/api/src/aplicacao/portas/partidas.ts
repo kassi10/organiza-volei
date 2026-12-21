@@ -24,6 +24,8 @@ export interface Partidas {
   /** As que aparecem na lista de jogos (filtro-de-jogos.ts), da mais perto para a mais longe. */
   jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;
   quantasCriou(organizadorId: string, desde: Date): Promise<number>;
+  /** Todas as que ainda não começaram, públicas e privadas, sem limite (D-120). */
+  naoComecaram(agora: Date): Promise<Partida[]>;
   /** Troca a lista inteira. Quem muda trava a partida antes. */
   salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void>;
   avisosDosPedidos(partidaId: string): Promise<AvisosFeitos>;

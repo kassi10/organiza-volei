@@ -12,6 +12,7 @@ import type {
   NovoCoOrganizador,
   NovoPedido,
   NovosConvites,
+  Painel,
   PartidaCriada,
   PartidaDaApi,
   PedidoDeCadastro,
@@ -162,6 +163,11 @@ export class ApiService {
   esquecerAparelho(aparelho: string): Promise<void> {
     const body = { endereco: aparelho };
     return esperar(this.http.delete<void>(endereco('/avisos/inscricao'), { body }));
+  }
+
+  /** Só o root recebe (RN-119). */
+  painel(): Promise<Painel> {
+    return this.buscar('/painel');
   }
 
   private buscar<T>(rota: string, params: Record<string, string> = {}): Promise<T> {
