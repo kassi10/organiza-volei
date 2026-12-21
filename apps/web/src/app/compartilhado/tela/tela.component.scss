@@ -1,7 +1,17 @@
 :host {
+  // O que o pé da tela precisa deixar livre embaixo: a faixa do gesto do iPhone, ou o menu
+  --vk-livre-embaixo: env(safe-area-inset-bottom);
+  --vk-acima-do-menu: 0px;
+
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+}
+
+// O menu já cuida da faixa do gesto
+:host(.com-menu) {
+  --vk-livre-embaixo: 0px;
+  --vk-acima-do-menu: calc(var(--vk-altura-do-menu) + env(safe-area-inset-bottom));
 }
 
 header {
@@ -91,6 +101,6 @@ main {
   flex: 1;
   margin: 0 auto;
   max-width: 30rem;
-  padding: 1.5rem 1.5rem calc(env(safe-area-inset-bottom) + 1.5rem);
+  padding: 1.5rem 1.5rem calc(var(--vk-livre-embaixo) + 1.5rem);
   width: 100%;
 }

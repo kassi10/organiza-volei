@@ -37,7 +37,7 @@ describe('Criar partida', () => {
 
   async function preencherQuando(tela: TelaAberta): Promise<void> {
     await tela.digitar('data', '2026-12-24');
-    await tela.digitar('hora', '20:00');
+    await tela.marcarHora('hora', '20:00');
     await tela.escolher('temQuadra', 'Sim');
     await tela.digitar('quadra', 'Arena Exemplo');
   }
@@ -198,11 +198,11 @@ describe('Criar partida', () => {
   describe('passo 2: quando e onde', () => {
     it.each([
       ['sem data', '', '20:00', 'Confira a data e a hora do jogo.'],
-      ['no passado', '2026-12-19', '08:59', 'Esse horário já passou. Escolha outro.'],
+      ['no passado', '2026-12-19', '08:55', 'Esse horário já passou. Escolha outro.'],
     ])('%s, não avança', async (_nome, data, hora, mensagem) => {
       const tela = await abrirNoPasso(2);
       await tela.digitar('data', data);
-      await tela.digitar('hora', hora);
+      await tela.marcarHora('hora', hora);
       await tela.escolher('temQuadra', 'Não');
 
       await tela.enviar();
@@ -236,6 +236,35 @@ describe('Criar partida', () => {
       await tela.enviar();
       expect(titulo(tela)).toBe('Vagas e prazos');
       expect(localStorage.getItem('vk.pessoa.rascunho')).toContain('"duracaoMin":150');
+    });
+
+    const nomesDasOpcoes = (tela: TelaAberta, lista: string) =>
+      [...tela.campo(lista).querySelectorAll('option')].map((opcao) => opcao.textContent!.trim());
+    const deDoisDigitos = (quantos: number, passo = 1) =>
+      Array.from({ length: quantos }, (_, i) => String(i * passo).padStart(2, '0'));
+
+    it('a hora sai de duas listas, e não do relógio do celular, que corta com a fonte grande', async () => {
+      const tela = await abrirNoPasso(2);
+
+      expect(tela.elemento.querySelector('input[type=time]')).toBeNull();
+      expect(nomesDasOpcoes(tela, 'hora')).toEqual(['--', ...deDoisDigitos(24)]);
+      expect(nomesDasOpcoes(tela, 'hora-minutos')).toEqual(deDoisDigitos(12, 5));
+      expect(tela.campo('hora').value).toBe('');
+    });
+
+    it('os minutos escolhidos antes da hora valem quando a hora chega', async () => {
+      const tela = await abrirNoPasso(2);
+      const escolher = async (lista: string, valor: string) => {
+        tela.campo(lista).value = valor;
+        tela.campo(lista).dispatchEvent(new Event('change'));
+        await tela.pronta();
+      };
+
+      await escolher('hora-minutos', '30');
+      expect(tela.campo('hora-minutos').value).toBe('30');
+      await escolher('hora', '19');
+
+      expect(localStorage.getItem('vk.pessoa.rascunho')).toContain('"hora":"19:30"');
     });
   });
 
@@ -340,7 +369,7 @@ describe('Criar partida', () => {
       const tela = await abrirNoPasso(2);
       await preencherQuando(tela);
       await tela.digitar('data', '2026-12-19');
-      await tela.digitar('hora', '20:00');
+      await tela.marcarHora('hora', '20:00');
       await tela.enviar();
 
       expect(tela.opcoes('prazoParaFechar', ':disabled')).toEqual(['12h', '24h', '48h']);
@@ -351,7 +380,7 @@ describe('Criar partida', () => {
       const tela = await abrirNoPasso(2);
       await preencherQuando(tela);
       await tela.digitar('data', '2026-12-19');
-      await tela.digitar('hora', '10:30');
+      await tela.marcarHora('hora', '10:30');
       await tela.enviar();
       await tela.escolher('posicoes', 'Central');
 
@@ -362,13 +391,13 @@ describe('Criar partida', () => {
       for (const prazo of ['prazoParaFechar', 'prazoParaDesistir']) {
         await tela.escolher(prazo, 'Outro horário');
         await tela.digitar(`${prazo}-data`, '2026-12-19');
-        await tela.digitar(`${prazo}-hora`, '10:30');
+        await tela.marcarHora(`${prazo}-hora`, '10:30');
       }
       await tela.enviar();
       expect(texto(tela)).toContain('Esse prazo precisa ficar entre agora e o início do jogo.');
 
-      await tela.digitar('prazoParaFechar-hora', '10:00');
-      await tela.digitar('prazoParaDesistir-hora', '10:00');
+      await tela.marcarHora('prazoParaFechar-hora', '10:00');
+      await tela.marcarHora('prazoParaDesistir-hora', '10:00');
       await tela.enviar();
       expect(titulo(tela)).toBe('Detalhes e revisão');
       expect(texto(tela)).toContain('Fechar o time até sáb, 19/12, às 10h');
@@ -515,7 +544,7 @@ describe('Criar partida', () => {
       await responder(tela, { outroJogo: outroJogoDeTeste() });
       tela.botao('Voltar').click();
       await tela.pronta();
-      await tela.digitar('hora', '10:00');
+      await tela.marcarHora('hora', '10:00');
       await tela.enviar();
 
       expect(titulo(tela)).toBe('Vagas e prazos');
@@ -529,7 +558,7 @@ describe('Criar partida', () => {
       const antiga = tela.chamada(HORARIO);
       tela.botao('Voltar').click();
       await tela.pronta();
-      await tela.digitar('hora', '10:00');
+      await tela.marcarHora('hora', '10:00');
       await tela.enviar();
       tela
         .chamada('/meu-horario?data=2026-12-24&hora=10:00&duracaoMin=120')
@@ -627,7 +656,7 @@ describe('Criar partida', () => {
 
       await tela.digitar('data', '2026-12-24');
       expect(titulo(tela)).toBe('Quando e onde');
-      await tela.digitar('hora', '21:00');
+      await tela.marcarHora('hora', '21:00');
       await tela.enviar();
       expect(titulo(tela)).toBe('Vagas e prazos');
       expect(tela.opcoes('posicoes', '[aria-pressed=true]')).toEqual(['Ponteiro']);
@@ -638,7 +667,7 @@ describe('Criar partida', () => {
       await antes.escolher('posicoes', 'Ponteiro');
       await antes.escolher('prazoParaFechar', 'Outro horário');
       await antes.digitar('prazoParaFechar-data', '2026-12-19');
-      await antes.digitar('prazoParaFechar-hora', '20:00');
+      await antes.marcarHora('prazoParaFechar-hora', '20:00');
       await antes.enviar();
       expect(titulo(antes)).toBe('Detalhes e revisão');
 
@@ -714,7 +743,54 @@ describe('Criar partida', () => {
       await tela.pronta();
 
       expect(titulo(tela)).toBe('Quando e onde');
-      expect(tela.campo('hora').value).toBe('20:00');
+      expect(tela.campo('hora').value).toBe('20');
+      expect(tela.campo('hora-minutos').value).toBe('00');
+    });
+
+    it('um horário de antes das listas, fora dos 5 em 5 minutos, continua como estava', async () => {
+      await abrirNoPasso(3);
+      const guardado = localStorage.getItem('vk.pessoa.rascunho')!;
+      localStorage.setItem(
+        'vk.pessoa.rascunho',
+        guardado.replace('"hora":"20:00"', '"hora":"20:32"'),
+      );
+      TestBed.resetTestingModule();
+
+      const tela = await abrir(`${ROTA}?passo=2`);
+
+      expect(tela.campo('hora').value).toBe('20');
+      expect(tela.campo('hora-minutos').value).toBe('32');
+    });
+
+    it('Cancelar apaga a partida pela metade e volta para a tela de antes', async () => {
+      const tela = await abrir('/jogos');
+      tela.chamada('/partidas').flush([]);
+      await tela.router.navigateByUrl(ROTA);
+      await tela.pronta();
+      await preencherJogo(tela);
+      await tela.enviar();
+      await preencherQuando(tela);
+
+      tela.botao('Cancelar').click();
+      await tela.pronta();
+
+      expect(tela.router.url).toBe('/jogos');
+      expect(localStorage.getItem('vk.pessoa.rascunho')).toBeNull();
+      await tela.router.navigateByUrl(ROTA);
+      await tela.pronta();
+      expect(titulo(tela)).toBe('O jogo');
+      expect(tela.opcoes('modalidade', '[aria-pressed=true]')).toEqual([]);
+    });
+
+    it('Cancelar na partida aberta direto pelo endereço leva para Jogos', async () => {
+      const tela = await abrir(ROTA);
+      await preencherJogo(tela);
+
+      tela.botao('Cancelar').click();
+      await tela.pronta();
+
+      expect(tela.router.url).toBe('/jogos');
+      expect(localStorage.getItem('vk.pessoa.rascunho')).toBeNull();
     });
 
     it('não abre um passo antes de os anteriores estarem prontos', async () => {

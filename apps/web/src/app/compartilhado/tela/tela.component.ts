@@ -3,11 +3,16 @@ import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
 import { LogoComponent } from '../logo/logo.component';
+import { MenuComponent } from './menu.component';
 
-/** Uma tela fora das abas: cabeçalho com o logo e, se a tela pedir, a seta de voltar. */
+/**
+ * Uma tela fora das abas: cabeçalho com o logo, a seta de voltar se a tela pedir, e o menu de baixo,
+ * que só fica de fora no login e nos textos legais.
+ */
 @Component({
   selector: 'vk-tela',
-  imports: [LogoComponent, RouterLink],
+  imports: [LogoComponent, MenuComponent, RouterLink],
+  host: { '[class.com-menu]': '!semMenu()' },
   template: `
     <header [class.alto]="alto()">
       @if (alto()) {
@@ -37,6 +42,10 @@ import { LogoComponent } from '../logo/logo.component';
     </header>
 
     <main><ng-content /></main>
+
+    @if (!semMenu()) {
+      <vk-menu />
+    }
   `,
   styleUrl: './tela.component.scss',
 })
@@ -51,6 +60,8 @@ export class TelaComponent {
   readonly voltarPara = input<string>();
   /** A seta volta para a tela anterior, qualquer que seja. Se não há, vale voltarPara. */
   readonly fecha = input(false, { transform: booleanAttribute });
+  /** Sem o menu de baixo: no login, que ainda não deixa ir para as abas, e nos textos legais. */
+  readonly semMenu = input(false, { transform: booleanAttribute });
 
   /** A tela abriu numa aba nova. Se o navegador não deixar fechar a aba, sobra ir para o começo. */
   protected fecharAba(): void {

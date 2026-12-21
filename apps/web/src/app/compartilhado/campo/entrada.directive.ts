@@ -1,9 +1,9 @@
 import { computed, Directive, effect, ElementRef, inject, input } from '@angular/core';
 import { CampoComponent } from './campo.component';
 
-/** Campo de texto. Dentro de um vk-campo, pega dele o id, a dica e o erro. */
+/** Campo de texto ou lista. Dentro de um vk-campo, pega dele o id, a dica e o erro. */
 @Directive({
-  selector: 'input[vkEntrada], textarea[vkEntrada]',
+  selector: 'input[vkEntrada], textarea[vkEntrada], select[vkEntrada]',
   host: {
     class: 'entrada',
     '[attr.id]': 'id()',
@@ -13,7 +13,7 @@ import { CampoComponent } from './campo.component';
 })
 export class EntradaDirective {
   private readonly campo = inject(CampoComponent, { optional: true });
-  private readonly elemento: HTMLInputElement | HTMLTextAreaElement =
+  private readonly elemento: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement =
     inject(ElementRef).nativeElement;
 
   /** Para os campos fora de um vk-campo, como os da data de nascimento. */

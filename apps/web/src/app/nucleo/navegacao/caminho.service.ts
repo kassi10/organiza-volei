@@ -18,6 +18,8 @@ export class CaminhoService {
   private url: string | null = null;
 
   readonly temAnterior = computed(() => this.lugar() > 0);
+  /** Quantas telas do app vêm antes desta no histórico. */
+  readonly telasAntes = this.lugar.asReadonly();
 
   constructor() {
     this.router.events.subscribe((evento) => {

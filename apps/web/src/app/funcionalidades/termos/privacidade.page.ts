@@ -6,7 +6,7 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
   selector: 'vk-privacidade',
   imports: [SituacaoComponent, TelaComponent],
   template: `
-    <vk-tela fecha>
+    <vk-tela fecha semMenu>
       <h1>Política de privacidade</h1>
       <vk-situacao tom="atencao">Versão de teste</vk-situacao>
 

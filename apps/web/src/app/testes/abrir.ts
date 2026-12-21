@@ -38,6 +38,8 @@ export interface TelaAberta {
   /** A seta do cabeçalho: um link quando sobe, um botão quando volta. */
   seta(): HTMLElement;
   digitar(id: string, texto: string): Promise<void>;
+  /** Escolhe a hora e os minutos nas duas listas de um vk-hora. Vazio deixa a hora sem escolher. */
+  marcarHora(id: string, hora: string): Promise<void>;
   enviar(): Promise<void>;
   /** Toca numa opção de um vk-escolha. */
   escolher(grupo: string, ...opcoes: string[]): Promise<void>;
@@ -101,6 +103,17 @@ export async function abrir(
       campo(id).value = texto;
       campo(id).dispatchEvent(new Event('input'));
       await pronta();
+    },
+    async marcarHora(id, hora) {
+      const [horas = '', minutos = '00'] = hora.split(':');
+      for (const [lista, valor] of [
+        [id, horas],
+        [`${id}-minutos`, minutos],
+      ] as const) {
+        campo(lista).value = valor;
+        campo(lista).dispatchEvent(new Event('change'));
+        await pronta();
+      }
     },
     async enviar() {
       elemento.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));

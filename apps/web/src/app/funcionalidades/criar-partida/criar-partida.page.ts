@@ -21,6 +21,7 @@ import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { campoDoErro, Formulario } from '../../compartilhado/formulario/formulario';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
+import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
 import { PassoDetalhesComponent } from './passo-detalhes.component';
 import { PassoJogoComponent } from './passo-jogo.component';
 import { PassoQuandoComponent } from './passo-quando.component';
@@ -99,6 +100,14 @@ const PASSO_DO_CAMPO: Record<string, number> = {
             {{ atual() === titulos.length ? 'Criar partida' : 'Continuar' }}
           </button>
         </div>
+        <button
+          class="link cancelar"
+          type="button"
+          [disabled]="formulario.ocupado()"
+          (click)="cancelar()"
+        >
+          Cancelar
+        </button>
       </form>
     </vk-tela>
   `,
@@ -106,6 +115,7 @@ const PASSO_DO_CAMPO: Record<string, number> = {
 })
 export class CriarPartidaPage {
   private readonly api = inject(ApiService);
+  private readonly caminho = inject(CaminhoService);
   private readonly injector = inject(Injector);
   private readonly location = inject(Location);
   private readonly rascunho = inject(RascunhoService);
@@ -177,6 +187,18 @@ export class CriarPartidaPage {
 
   protected voltar(): void {
     this.recuar(1, this.atual() - 1);
+  }
+
+  /** Joga fora a partida pela metade e volta para a tela de antes do formulário. */
+  protected cancelar(): void {
+    this.rascunho.apagar();
+    const passos = this.passosAtras() + 1;
+    if (this.caminho.telasAntes() >= passos) {
+      this.location.historyGo(-passos);
+      return;
+    }
+    // Abriu direto pelo endereço: não há tela do app antes do formulário.
+    void this.router.navigateByUrl('/jogos', { replaceUrl: true });
   }
 
   private primeiroIncompleto(): number {

@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
 import { EntradaDirective } from '../../compartilhado/campo/entrada.directive';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
+import { HoraComponent } from '../../compartilhado/hora/hora.component';
 import {
   EscolhaComponent,
   type Opcao,
@@ -13,7 +14,7 @@ import { RascunhoService } from './rascunho.service';
 
 @Component({
   selector: 'vk-passo-quando',
-  imports: [CampoComponent, EntradaDirective, ErroComponent, EscolhaComponent],
+  imports: [CampoComponent, EntradaDirective, ErroComponent, EscolhaComponent, HoraComponent],
   template: `
     <div>
       <div class="dois">
@@ -28,16 +29,13 @@ import { RascunhoService } from './rascunho.service';
             (input)="rascunho.mudar({ data: data.value })"
           />
         </vk-campo>
-        <vk-campo nome="hora" rotulo="Início">
-          <input
-            #hora
-            vkEntrada
-            type="time"
-            [invalida]="formulario().erroEm('data') !== null"
-            [value]="valores().hora"
-            (input)="rascunho.mudar({ hora: hora.value })"
-          />
-        </vk-campo>
+        <vk-hora
+          nome="hora"
+          rotulo="Início"
+          [invalida]="formulario().erroEm('data') !== null"
+          [valor]="valores().hora"
+          (mudou)="rascunho.mudar({ hora: $event })"
+        />
       </div>
       @if (formulario().erroEm('data'); as mensagem) {
         <vk-erro class="de-dois">{{ mensagem }}</vk-erro>
