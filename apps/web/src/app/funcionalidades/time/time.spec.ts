@@ -294,7 +294,7 @@ describe('Fixos e co-organizadores', () => {
       await tela.pronta();
       const links = [...tela.elemento.querySelectorAll('.criada a')].map(textoDe);
       expect(links).toEqual([
-        'Compartilhar no grupo',
+        'Compartilhar',
         'Adicionar fixos',
         'Adicionar co-organizador',
       ]);

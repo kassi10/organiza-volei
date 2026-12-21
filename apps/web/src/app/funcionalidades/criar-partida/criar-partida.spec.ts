@@ -595,7 +595,7 @@ describe('Criar partida', () => {
     expect(titulo(tela)).toBe('Esta partida já tinha sido criada');
     expect(texto(tela)).toContain('o que você mudou depois não entrou');
     expect(texto(tela)).not.toContain('Partida criada!');
-    expect(tela.link('Compartilhar no grupo')).toBeDefined();
+    expect(tela.link('Compartilhar')).toBeDefined();
   });
 
   describe('rascunho', () => {

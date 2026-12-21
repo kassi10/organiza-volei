@@ -36,11 +36,11 @@ Página da partida
 
 Confirmar mesmo assim
   "O jogo vai acontecer com 8. Todos serão avisados."
-  [Confirmar]  [Voltar]  → [Compartilhar no grupo]
+  [Confirmar]  [Voltar]  → [Compartilhar]
 
 Prorrogar o prazo
   Novo prazo: [2h] [6h] [12h] antes do jogo, ou data e hora
-  [Prorrogar]  → [Compartilhar no grupo]:
+  [Prorrogar]  → [Compartilhar]:
                  "Faltam 2 para fechar o time de quinta!"
 
 Cancelar a partida
@@ -66,7 +66,7 @@ JOGADOR (confirmado)
 1. O admin toca em **Confirmar mesmo assim**.
 2. O app confirma: "O jogo vai acontecer com 8. Todos serão avisados." Os botões são **Confirmar** e **Voltar**.
 3. A partida passa para **Confirmada**, e os participantes recebem o aviso de partida confirmada.
-4. O app oferece **Compartilhar no grupo**, com a mensagem pronta (seção 8).
+4. O app oferece **Compartilhar**, com a mensagem pronta (seção 8).
 5. **A partida continua Confirmada mesmo que mais gente saia depois** (RN-92). O admin já aceitou jogar com menos gente, recebe o aviso de cada desistência (RN-80) e pode cancelar quando quiser.
 6. Se o local ainda estiver a definir, os admins recebem o lembrete para reservar a quadra e informar o local (RN-57).
 
@@ -77,7 +77,7 @@ JOGADOR (confirmado)
 3. O novo prazo precisa ser no futuro e antes do início do jogo.
 4. A partida volta para **Aberta** e continua buscando jogadores.
 5. Os confirmados recebem um aviso curto: "O prazo de Vôlei qui 04/12 foi prorrogado até qui 04/12 às 14h."
-6. O app oferece **Compartilhar no grupo**, com a mensagem pronta para chamar mais gente (seção 8).
+6. O app oferece **Compartilhar**, com a mensagem pronta para chamar mais gente (seção 8).
 7. Dá para prorrogar mais de uma vez. Se o novo prazo também vencer sem o mínimo, a partida volta para Aguardando decisão.
 8. **Os convites que expiraram no prazo original não voltam** (RN-93). O admin pode convidar de novo, se houver vaga (RN-25).
 
