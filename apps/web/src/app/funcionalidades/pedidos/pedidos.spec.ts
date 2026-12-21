@@ -253,7 +253,7 @@ describe('Pedidos', () => {
     expect(texto(tela)).toContain(
       'O pedido de Caio Reis já tinha sido recusado por Ana Souza (hoje, às 18h20).',
     );
-    expect(texto(tela)).toContain('Duda Melo cancelou o pedido.');
+    expect(texto(tela)).toContain('O pedido de Duda Melo foi cancelado.');
   });
 
   it('se a aprovação falha, o erro aparece na confirmação, e dá para tentar de novo', async () => {

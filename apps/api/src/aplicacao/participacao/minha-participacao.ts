@@ -14,6 +14,7 @@ import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
 import type { Relogio } from '../portas/relogio.js';
 import type { Transacao } from '../portas/transacao.js';
+import { exigirHorarioLivre, outrasNoHorario, tirarDasOutras } from './tirar-das-outras.js';
 
 // RN-122
 const LIMITE = 20;
@@ -87,14 +88,19 @@ export class MinhaParticipacao {
 
     const partida = await transacao.executar(async () => {
       // Sempre nesta ordem, primeiro a pessoa e depois a partida (documento 14, seção 5.8).
-      await pessoas.travar(pessoaId);
+      await pessoas.travar([pessoaId]);
       const travada = await acharPartida(codigo, (valido) => partidas.travar(valido));
       const atual = await participacoes.da(travada.id, pessoaId);
       const nova = await regra(travada, atual, agora);
       if (nova === atual) {
         return travada;
       }
+      const saiuDe = await this.acertarOHorario(travada, atual, nova, agora);
       await participacoes.salvar([nova]);
+      if (saiuDe.length > 0) {
+        const aviso = { tipo: 'saiu-das-outras', codigo: travada.codigo, saiuDe } as const;
+        await avisos.avisar([pessoaId], aviso, agora);
+      }
       const depois = await acharPartida(codigo, (valido) => partidas.porCodigo(valido));
       await avisarSeFechou(avisos, travada, depois, pessoaId, agora);
       return depois;
@@ -102,6 +108,25 @@ export class MinhaParticipacao {
 
     const [vista] = await mostrarPartidas([partida], pessoaId, this.deps, agora);
     return vista;
+  }
+
+  /** Quem pede ou confirma precisa do horário livre, e quem confirma sai das outras (RN-35 e RN-37). */
+  private async acertarOHorario(
+    partida: Partida,
+    atual: Participacao | null,
+    { situacao, pessoaId }: Participacao,
+    agora: Date,
+  ): Promise<string[]> {
+    const entrou = situacao !== atual?.situacao;
+    if (!entrou || (situacao !== 'pendente' && situacao !== 'confirmado')) {
+      return [];
+    }
+    const { participacoes } = this.deps;
+    const horario = (await outrasNoHorario(participacoes, partida, [pessoaId], agora)).get(
+      pessoaId,
+    )!;
+    exigirHorarioLivre(horario);
+    return situacao === 'confirmado' ? tirarDasOutras(participacoes, horario) : [];
   }
 
   /** Cada pedido pode mandar um e-mail a quem organiza, por isso os cancelados também contam. */

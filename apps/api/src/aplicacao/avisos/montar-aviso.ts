@@ -1,4 +1,5 @@
 import { intervaloDo, SEM_FILTRO } from '../../dominio/partida/filtro-de-jogos.js';
+import { noHorario } from '../../dominio/participacao/outras.js';
 import { ehAdmin, type Partida, vagasRestantes } from '../../dominio/partida/partida.js';
 import { situacaoDa } from '../../dominio/partida/situacao.js';
 import { noRelogioDeChapeco } from '../../dominio/tempo/instante-em-chapeco.js';
@@ -47,7 +48,7 @@ export class MontarAviso {
 
   async executar(
     pessoaId: string,
-    { tipo, codigo }: Aviso,
+    { tipo, codigo, saiuDe = [] }: Aviso,
     agora: Date,
   ): Promise<ConteudoDoAviso | null> {
     const { partidas, participacoes } = this.deps;
@@ -60,11 +61,12 @@ export class MontarAviso {
     }
 
     const minha = await participacoes.da(partida.id, pessoaId);
-    const esperada = tipo === 'partida-confirmada' ? 'confirmado' : tipo;
+    const comVaga = tipo === 'partida-confirmada' || tipo === 'saiu-das-outras';
+    const esperada = comVaga ? 'confirmado' : tipo;
     if (minha?.situacao !== esperada) {
       return null;
     }
-    const jogo = `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
+    const jogo = jogoEHora(partida);
     const montar = (titulo: string, resto: Partial<ConteudoDoAviso>): ConteudoDoAviso => ({
       assunto: `${titulo}: ${jogo}`,
       titulo,
@@ -78,10 +80,23 @@ export class MontarAviso {
     switch (tipo) {
       case 'confirmado':
         return montar('Sua vaga está confirmada', {
-          paragrafos: partida.orientacoes
-            ? [localDa(partida), 'As orientações do jogo estão na página da partida.']
-            : [localDa(partida)],
+          paragrafos: [
+            localDa(partida),
+            ...(partida.orientacoes ? ['As orientações do jogo estão na página da partida.'] : []),
+            ...(saiuDe.length > 0
+              ? [`Por ser no mesmo horário, você saiu de: ${await this.quais(saiuDe)}.`]
+              : []),
+          ],
         });
+      case 'saiu-das-outras': {
+        const titulo = `Você saiu de ${contar(saiuDe.length, 'partida', 'partidas')}`;
+        const outras = await this.quais(saiuDe);
+        return montar(titulo, {
+          assunto: `${titulo}: ${outras}`,
+          jogo: outras,
+          paragrafos: [`Você está confirmado em ${jogo}, no mesmo horário.`],
+        });
+      }
       case 'espera':
         return montar('Você está na lista de espera', {
           paragrafos: [
@@ -110,6 +125,14 @@ export class MontarAviso {
     }
   }
 
+  /** 'Vôlei de areia, qui 24/12 às 19h; Futevôlei, qui 24/12 às 20h' */
+  private async quais(codigos: readonly string[]): Promise<string> {
+    const achadas = await Promise.all(
+      codigos.map((codigo) => this.deps.partidas.porCodigo(codigo)),
+    );
+    return achadas.flatMap((partida) => (partida ? [jogoEHora(partida)] : [])).join('; ');
+  }
+
   private async dosPedidos(partida: Partida, agora: Date): Promise<ConteudoDoAviso | null> {
     const quantos = (await quemEspera(this.deps.participacoes, partida, agora)).length;
     if (quantos === 0) {
@@ -128,7 +151,10 @@ export class MontarAviso {
     };
   }
 
-  /** Públicos, com vaga, no mesmo dia, e em que a pessoa ainda não está nem foi recusada (RN-69). */
+  /**
+   * Públicos, com vaga, no mesmo dia, em que a pessoa ainda não está nem foi recusada, e fora do
+   * horário em que ela já joga (RN-69 e RN-35).
+   */
   private async outrosJogos(pessoaId: string, partida: Partida, agora: Date): Promise<Link[]> {
     const { partidas, participacoes } = this.deps;
     const quando = intervaloDo({ data: noRelogioDeChapeco(partida.inicio).data }, agora);
@@ -137,9 +163,14 @@ export class MontarAviso {
       pessoaId,
       doDia.map(({ id }) => id),
     );
+    const lugares = await participacoes.emAberto([pessoaId], agora);
     return doDia
       .filter(
-        (jogo) => vagasRestantes(jogo) > 0 && !ehAdmin(jogo, pessoaId) && !minhas.has(jogo.id),
+        (jogo) =>
+          vagasRestantes(jogo) > 0 &&
+          !ehAdmin(jogo, pessoaId) &&
+          !minhas.has(jogo.id) &&
+          noHorario(jogo, lugares, agora).joga === null,
       )
       .slice(0, SUGESTOES)
       .map((jogo) => ({
@@ -151,6 +182,11 @@ export class MontarAviso {
         rota: `/p/${jogo.codigo}`,
       }));
   }
+}
+
+/** 'Vôlei de quadra, qui 24/12 às 20h' */
+function jogoEHora(partida: Partida): string {
+  return `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
 }
 
 function localDa({ local }: Partida): string {

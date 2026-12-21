@@ -17,6 +17,7 @@ import { ConviteDeAvisosComponent } from '../../compartilhado/avisos/convite-de-
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { formatarPreco } from '../../compartilhado/formatos';
 import { formatarDia, formatarHorario, jaComecou } from '../../compartilhado/partida/horario';
+import { JaJogaComponent } from '../../compartilhado/partida/ja-joga.component';
 import {
   nomeDasPosicoes,
   nomeDoJogo,
@@ -48,6 +49,7 @@ import { esperaVaga, podePedir, QUERO_JOGAR } from './pode-pedir';
     ConviteComponent,
     ConviteDeAvisosComponent,
     ErroComponent,
+    JaJogaComponent,
     MeuLugarComponent,
     OrganizacaoComponent,
     RouterLink,

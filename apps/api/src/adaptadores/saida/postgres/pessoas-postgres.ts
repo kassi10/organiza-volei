@@ -1,4 +1,4 @@
-import { eq, getTableColumns, inArray, type SQL } from 'drizzle-orm';
+import { asc, eq, getTableColumns, inArray, type SQL } from 'drizzle-orm';
 import type { Contato, EdicaoDePessoa, Pessoas } from '../../../aplicacao/portas/pessoas.js';
 import type { Pessoa } from '../../../dominio/pessoa/pessoa.js';
 import type { BancoPostgres } from './banco-postgres.js';
@@ -47,13 +47,18 @@ export class PessoasPostgres implements Pessoas {
     return new Map(linhas.map(({ id, ...contato }) => [id, contato]));
   }
 
-  async travar(id: string): Promise<void> {
+  async travar(ids: readonly string[]): Promise<void> {
+    if (ids.length === 0) {
+      return;
+    }
     // A trava mais leve que serve: a comum também seguraria quem só cita a pessoa em outra tabela.
+    // Sempre na mesma ordem, para duas ações com as mesmas pessoas não esperarem uma pela outra.
     await this.banco
       .atual()
       .select({ id: pessoas.id })
       .from(pessoas)
-      .where(eq(pessoas.id, id))
+      .where(inArray(pessoas.id, [...ids]))
+      .orderBy(asc(pessoas.id))
       .for('no key update');
   }
 

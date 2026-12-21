@@ -9,12 +9,16 @@ export function esperaVaga({ situacao }: MeuLugar): boolean {
   return situacao === 'pendente' || situacao === 'espera';
 }
 
-/** Quem não está na partida pode pedir até o jogo começar (documento 05, seção 5.2). */
+/**
+ * Quem não está na partida, nem confirmado em outra no mesmo horário, pode pedir até o jogo começar
+ * (documento 05, seção 5.2).
+ */
 export function podePedir(partida: PartidaDaApi): boolean {
   return (
     partida.minha === null &&
     !partida.souAdmin &&
     partida.situacao !== 'encerrada' &&
-    !jaComecou(partida)
+    !jaComecou(partida) &&
+    !partida.outroJogo
   );
 }

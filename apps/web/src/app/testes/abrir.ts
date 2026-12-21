@@ -6,12 +6,18 @@ import {
 } from '@angular/common/http/testing';
 import { inject, provideEnvironmentInitializer } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  Router,
+  RouteReuseStrategy,
+  withComponentInputBinding,
+} from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../environments/environment';
 import { routes } from '../app.routes';
 import { AMBIENTE_DO_GOOGLE } from '../funcionalidades/entrar/pode-usar-google';
 import { CaminhoService } from '../nucleo/navegacao/caminho.service';
+import { UmaPaginaPorEndereco } from '../nucleo/navegacao/uma-pagina-por-endereco';
 import { tokenInterceptor } from '../nucleo/sessao/token.interceptor';
 
 export interface TelaAberta {
@@ -47,6 +53,7 @@ export async function abrir(
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes, withComponentInputBinding()),
+      { provide: RouteReuseStrategy, useClass: UmaPaginaPorEndereco },
       provideEnvironmentInitializer(() => void inject(CaminhoService)),
       provideHttpClient(withInterceptors([tokenInterceptor])),
       provideHttpClientTesting(),

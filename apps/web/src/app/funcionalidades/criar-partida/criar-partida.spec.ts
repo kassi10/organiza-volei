@@ -1,10 +1,11 @@
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { type Event as EventoDaRota, NavigationEnd, Scroll } from '@angular/router';
-import type { NovaPartida, PartidaCriada } from '@voleka/contratos';
+import type { MeuHorario, NovaPartida, PartidaCriada } from '@voleka/contratos';
 import type { Subject } from 'rxjs';
 import { abrir, type TelaAberta } from '../../testes/abrir';
-import { partidaDeTeste } from '../../testes/partida-de-teste';
+import { outroJogoDeTeste, partidaDeTeste } from '../../testes/partida-de-teste';
+import { textoDe } from '../../testes/texto-de';
 
 const ROTA = '/partidas/nova';
 
@@ -454,6 +455,112 @@ describe('Criar partida', () => {
       await tela.enviar();
       const segunda = tela.chamada('/partidas');
       expect(segunda.request.body).toEqual(primeira.request.body);
+    });
+  });
+
+  describe('outra partida no mesmo horário (RN-35, RN-37 e RN-60)', () => {
+    const HORARIO = '/meu-horario?data=2026-12-24&hora=20:00&duracaoMin=120';
+    const JA_JOGA = 'Você já está confirmado em Vôlei de areia, qui, 24/12, às 19h, nesse horário.';
+    const SAI = 'Ao criar, você sai de: Vôlei de areia, qui, 24/12, às 19h (convite)';
+    const jogar = (tela: TelaAberta) => [
+      tela.opcoes('organizadorJoga', '[aria-pressed=true]'),
+      tela.opcoes('organizadorJoga', ':disabled'),
+    ];
+    async function responder(tela: TelaAberta, horario: Partial<MeuHorario>): Promise<void> {
+      tela.chamada(HORARIO).flush({ outroJogo: null, vaiSairDe: [], ...horario });
+      await tela.pronta();
+    }
+    const CONVITE = { vaiSairDe: [outroJogoDeTeste({ situacao: 'convidado' })] };
+
+    it('quem já joga em outra cria sem jogar, e vê por quê', async () => {
+      const tela = await abrirNoPasso(3);
+      expect(jogar(tela)).toEqual([['Sim'], []]);
+
+      await responder(tela, { outroJogo: outroJogoDeTeste() });
+      expect(jogar(tela)).toEqual([['Não'], ['Sim']]);
+      expect(tela.campo('posicoes')).toBeNull();
+      expect(texto(tela)).toContain(JA_JOGA);
+      const link = tela.link('Vôlei de areia, qui, 24/12, às 19h');
+      expect(link.getAttribute('href')).toBe('/p/areia22222');
+
+      await tela.enviar();
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+      await responder(tela, { outroJogo: outroJogoDeTeste() });
+      expect(texto(tela)).toContain(JA_JOGA);
+      expect(texto(tela)).toContain('Você não joga.');
+      await tela.enviar();
+      const { body } = tela.chamada('/partidas').request;
+      expect(body).toMatchObject({ organizadorJoga: false, posicoes: [] });
+    });
+
+    it('quem vai sair de outra sabe antes de criar, e só se for jogar', async () => {
+      const tela = await abrirNoPasso(3);
+      await responder(tela, CONVITE);
+      expect(textoDe(tela.elemento)).toContain(SAI);
+      await tela.escolher('organizadorJoga', 'Não');
+      expect(texto(tela)).not.toContain('você sai de');
+      await tela.escolher('organizadorJoga', 'Sim');
+      await tela.escolher('posicoes', 'Ponteiro');
+
+      await tela.enviar();
+      await responder(tela, CONVITE);
+      expect(titulo(tela)).toBe('Detalhes e revisão');
+      expect(textoDe(tela.elemento)).toContain(SAI);
+      await tela.enviar();
+      expect(tela.chamada('/partidas').request.body).toMatchObject({ organizadorJoga: true });
+    });
+
+    it('mudar o horário esquece a resposta do horário antigo', async () => {
+      const tela = await abrirNoPasso(3);
+      await responder(tela, { outroJogo: outroJogoDeTeste() });
+      tela.botao('Voltar').click();
+      await tela.pronta();
+      await tela.digitar('hora', '10:00');
+      await tela.enviar();
+
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(jogar(tela)).toEqual([['Sim'], []]);
+      expect(texto(tela)).not.toContain('Você já está confirmado');
+      tela.chamada('/meu-horario?data=2026-12-24&hora=10:00&duracaoMin=120');
+    });
+
+    it('a resposta que chega depois de mudar o horário não vale', async () => {
+      const tela = await abrirNoPasso(3);
+      const antiga = tela.chamada(HORARIO);
+      tela.botao('Voltar').click();
+      await tela.pronta();
+      await tela.digitar('hora', '10:00');
+      await tela.enviar();
+      tela
+        .chamada('/meu-horario?data=2026-12-24&hora=10:00&duracaoMin=120')
+        .flush({ outroJogo: null, ...CONVITE });
+      antiga.flush({ outroJogo: outroJogoDeTeste(), vaiSairDe: [] });
+      await tela.pronta();
+      expect(jogar(tela)).toEqual([['Sim'], []]);
+      expect(textoDe(tela.elemento)).toContain(SAI);
+    });
+
+    it('sem conexão para conferir, a criação segue, e a API decide', async () => {
+      const tela = await abrirNoPasso(3);
+      tela.chamada(HORARIO).error(new ProgressEvent('error'));
+      await tela.pronta();
+      expect(jogar(tela)).toEqual([['Sim'], []]);
+      expect(tela.elemento.querySelector('[role=alert]')).toBeNull();
+      await tela.escolher('posicoes', 'Ponteiro');
+      await tela.enviar();
+      tela.chamada(HORARIO).error(new ProgressEvent('error'));
+      await tela.pronta();
+
+      await tela.enviar();
+      const mensagem = 'Você já está confirmado em outra partida nesse horário.';
+      await tela.recusar('/partidas', 'JA_JOGA_NO_HORARIO', mensagem);
+      expect(titulo(tela)).toBe('Vagas e prazos');
+      expect(texto(tela)).toContain(mensagem);
+      expect(document.activeElement?.id).toBe('organizadorJoga');
+
+      await responder(tela, { outroJogo: outroJogoDeTeste() });
+      expect(texto(tela)).not.toContain(mensagem);
+      expect(texto(tela)).toContain(JA_JOGA);
     });
   });
 

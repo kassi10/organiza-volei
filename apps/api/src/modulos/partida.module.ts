@@ -15,6 +15,7 @@ import { CriarPartida } from '../aplicacao/partida/criar-partida.js';
 import { ListarJogos } from '../aplicacao/partida/listar-jogos.js';
 import { MinhasPartidas } from '../aplicacao/partida/minhas-partidas.js';
 import { OrganizacaoDaPartida } from '../aplicacao/partida/organizacao-da-partida.js';
+import { VerMeuHorario } from '../aplicacao/partida/ver-meu-horario.js';
 import { VerPartida } from '../aplicacao/partida/ver-partida.js';
 import { type Agenda, AGENDA } from '../aplicacao/portas/agenda.js';
 import { type Participacoes, PARTICIPACOES } from '../aplicacao/portas/participacoes.js';
@@ -90,6 +91,7 @@ const casoDeUso = <T>(classe: new (deps: Dependencias) => T) => ({
     casoDeUso(CriarPartida),
     casoDeUso(ListarJogos),
     casoDeUso(VerPartida),
+    casoDeUso(VerMeuHorario),
     casoDeUso(MinhasPartidas),
     casoDeUso(MinhaParticipacao),
     casoDeUso(PedidosDaPartida),

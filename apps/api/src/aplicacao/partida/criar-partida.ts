@@ -5,6 +5,12 @@ import {
   nasceuDe,
 } from '../../dominio/partida/criar-partida.js';
 import type { Partida } from '../../dominio/partida/partida.js';
+import type { Avisos } from '../avisos/avisos.js';
+import {
+  exigirHorarioLivre,
+  outrasNoHorario,
+  tirarDasOutras,
+} from '../participacao/tirar-das-outras.js';
 import type { Participacoes } from '../portas/participacoes.js';
 import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
@@ -24,6 +30,7 @@ interface Dependencias {
   participacoes: Participacoes;
   pessoas: Pessoas;
   segredos: Segredos;
+  avisos: Avisos;
 }
 
 export interface PartidaCriada extends PartidaVista {
@@ -45,7 +52,7 @@ export class CriarPartida {
 
     const { partida, comOutrosDados } = await transacao.executar(async () => {
       // Sem a trava, dois envios ao mesmo tempo furariam o limite ou repetiriam a partida.
-      await pessoas.travar(organizadorId);
+      await pessoas.travar([organizadorId]);
       const jaCriada = await partidas.porChave(organizadorId, chave);
       return jaCriada
         ? { partida: jaCriada, comOutrosDados: !nasceuDe(dados, jaCriada) }
@@ -59,19 +66,39 @@ export class CriarPartida {
     return { ...vista, comOutrosDados };
   }
 
+  /** Quem cria e joga já nasce confirmado (RN-60). */
+  private async liberarOHorario(
+    partida: Partida,
+    organizadorId: string,
+    agora: Date,
+  ): Promise<string[]> {
+    const { participacoes } = this.deps;
+    const horarios = await outrasNoHorario(participacoes, partida, [organizadorId], agora);
+    const horario = horarios.get(organizadorId)!;
+    exigirHorarioLivre(horario);
+    return tirarDasOutras(participacoes, horario);
+  }
+
   private async criar(
     organizadorId: string,
     dados: DadosDaPartida,
     chave: string,
     agora: Date,
   ): Promise<Partida> {
-    const { partidas, segredos } = this.deps;
+    const { avisos, partidas, segredos } = this.deps;
     const quem = { id: segredos.novoId(), codigo: segredos.codigoDoLink(), organizadorId };
     const partida = criarPartida(dados, quem, agora);
     if ((await partidas.quantasCriou(organizadorId, new Date(+agora - JANELA_MS))) >= LIMITE) {
       throw new ErroDeRegra('MUITAS_PARTIDAS');
     }
+    const saiuDe = dados.organizadorJoga
+      ? await this.liberarOHorario(partida, organizadorId, agora)
+      : [];
     await partidas.criar(partida, chave);
+    if (saiuDe.length > 0) {
+      const aviso = { tipo: 'saiu-das-outras', codigo: partida.codigo, saiuDe } as const;
+      await avisos.avisar([organizadorId], aviso, agora);
+    }
     return partida;
   }
 }

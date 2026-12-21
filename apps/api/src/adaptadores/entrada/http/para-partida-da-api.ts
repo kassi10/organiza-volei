@@ -1,8 +1,15 @@
-import type { PartidaDaApi, PessoaNaPartida, ResumoDaPartida } from '@voleka/contratos';
+import type {
+  MeuHorario,
+  OutroJogo,
+  PartidaDaApi,
+  PessoaNaPartida,
+  ResumoDaPartida,
+} from '@voleka/contratos';
 import type {
   PartidaVista,
   PessoaNaPartida as PessoaNaPartidaVista,
 } from '../../../aplicacao/partida/partida-vista.js';
+import type { LugarEmPartida, NoHorario } from '../../../dominio/participacao/outras.js';
 
 /** Campo por campo, para um dado novo da partida nunca sair sem alguém decidir. */
 export function paraResumoDaApi({ partida, ...vista }: PartidaVista): ResumoDaPartida {
@@ -49,6 +56,23 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
     pedidosPendentes: vista.pedidosPendentes,
     convidados: vista.convidados?.map(paraPessoaDaApi) ?? null,
     coOrganizadores: vista.coOrganizadores?.map(paraPessoaDaApi) ?? null,
+    outroJogo: vista.outroJogo && paraOutroJogo(vista.outroJogo),
+    vaiSairDe: vista.vaiSairDe.map(paraOutroJogo),
+  };
+}
+
+export function paraMeuHorario({ joga, sai }: NoHorario): MeuHorario {
+  return { outroJogo: joga && paraOutroJogo(joga), vaiSairDe: sai.map(paraOutroJogo) };
+}
+
+function paraOutroJogo({ partida, minha }: LugarEmPartida): OutroJogo {
+  return {
+    codigo: partida.codigo,
+    modalidade: partida.modalidade,
+    formato: partida.formato,
+    inicio: partida.inicio.toISOString(),
+    duracaoMin: partida.duracaoMin,
+    situacao: minha.situacao as OutroJogo['situacao'],
   };
 }
 

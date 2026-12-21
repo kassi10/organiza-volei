@@ -6,6 +6,7 @@ import {
   vagasRestantes,
 } from '../../dominio/partida/partida.js';
 import { conviteVale, limiteDoConvite } from '../../dominio/participacao/convidar.js';
+import { type LugarEmPartida, noHorario } from '../../dominio/participacao/outras.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { esperaResposta } from '../../dominio/participacao/responder.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
@@ -63,6 +64,10 @@ export interface PartidaVista {
   convidados: PessoaNaPartida[] | null;
   /** null para quem não é admin. */
   coOrganizadores: PessoaNaPartida[] | null;
+  /** Onde quem está vendo já joga nesse horário, e por isso não pode entrar nesta (RN-35). */
+  outroJogo: LugarEmPartida | null;
+  /** De onde o convidado sai se confirmar (RN-37). */
+  vaiSairDe: LugarEmPartida[];
 }
 
 interface Fontes {
@@ -77,6 +82,8 @@ interface QuemVe {
   minhas: ReadonlyMap<string, Participacao>;
   /** Pedidos e lista de espera, na ordem do pedido. */
   fila: readonly Participacao[];
+  /** Onde ela está, em todas as partidas que não terminaram. */
+  lugares: readonly LugarEmPartida[];
 }
 
 /** Quem vê é null quando não há login: aí nada além do que todos veem é buscado. */
@@ -86,7 +93,7 @@ export async function mostrarPartidas(
   fontes: Fontes,
   agora: Date,
 ): Promise<PartidaVista[]> {
-  const pessoa = quemVe === null ? null : await buscarPara(quemVe, partidas, fontes);
+  const pessoa = quemVe === null ? null : await buscarPara(quemVe, partidas, fontes, agora);
   return partidas.map((partida) => mostrar(partida, pessoa, agora));
 }
 
@@ -94,6 +101,7 @@ async function buscarPara(
   id: string,
   partidas: readonly Partida[],
   { pessoas, participacoes }: Fontes,
+  agora: Date,
 ): Promise<QuemVe> {
   const minhas = await participacoes.daPessoa(
     id,
@@ -108,7 +116,8 @@ async function buscarPara(
     comFila.map((partida) => partida.id),
     ['pendente', 'espera'],
   );
-  return { id, nomes, minhas, fila };
+  const lugares = await participacoes.emAberto([id], agora);
+  return { id, nomes, minhas, fila, lugares };
 }
 
 function idsDe({ organizadorId, confirmados, convidados, coOrganizadores }: Partida): string[] {
@@ -129,6 +138,11 @@ function mostrar(completa: Partida, quemVe: QuemVe | null, agora: Date): Partida
   });
   const fila = quemVe?.fila.filter(({ partidaId }) => partidaId === completa.id) ?? [];
 
+  const minha = meuLugar(completa, quemVe?.minhas.get(completa.id), fila, nomeDe, agora);
+  const convidado = minha?.situacao === 'convidado';
+  const podeEntrar = agora < completa.inicio && (convidado || (minha === null && !souAdmin));
+  const { joga, sai } = noHorario(completa, (podeEntrar && quemVe?.lugares) || [], agora);
+
   return {
     partida,
     quantosConfirmados: confirmados.length,
@@ -142,12 +156,14 @@ function mostrar(completa: Partida, quemVe: QuemVe | null, agora: Date): Partida
     confirmados:
       quemVe && confirmados.map(({ pessoaId, posicoes }) => ({ nome: nomeDe(pessoaId), posicoes })),
     orientacoes: souAdmin || souConfirmado ? orientacoes : null,
-    minha: meuLugar(completa, quemVe?.minhas.get(completa.id), fila, nomeDe, agora),
+    minha,
     pedidosPendentes: souAdmin
       ? fila.filter((pedido) => esperaResposta(pedido, completa, agora)).length
       : null,
     convidados: souAdmin ? convidados.map(comNome) : null,
     coOrganizadores: souAdmin ? coOrganizadores.map(comNome) : null,
+    outroJogo: joga,
+    vaiSairDe: convidado ? sai : [],
   };
 }
 

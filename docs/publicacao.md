@@ -24,7 +24,14 @@ Nenhum deles pede cartão. Se algum pedir, pare: o caso volta para o dono do pro
 | `RELOGIO_SEGREDO` | Segredo entre o banco e a API | `openssl rand -hex 32`. O mesmo valor vai para o Vault do Supabase |
 | `HEALTHCHECKS_URL` | Endereço de ping | healthchecks.io |
 | `ORIGEM_DO_SITE` | Único site que pode chamar a API pelo navegador | `https://voleka.pages.dev` |
+| `LOGIN_SEGREDO` | Segredo dos códigos de login e das sessões. Obrigatório a partir do login: sem ele, a API não sobe | `openssl rand -hex 32`. Não troque depois de publicar: todos teriam de entrar de novo |
+| `GOOGLE_CLIENT_ID` | O registro do Voleka no Google, para o botão "Entrar com Google". Obrigatório a partir do login. Não é secreto | Google Cloud, *APIs e serviços → Credenciais* |
+| `BREVO_CHAVE` | Chave da API do Brevo, que manda os e-mails. Obrigatória a partir do login | Brevo, *SMTP e API → Chaves de API*, com acesso **Restrito** e só **E-mails transacionais: Todos**. A chave atual foi criada em 21/12/2026 |
+| `EMAIL_REMETENTE` | O remetente dos e-mails, confirmado no Brevo | Brevo, *Remetentes, domínios e IPs dedicados* |
+| `EMAILS_ROOT` | O e-mail do root (RN-119). Opcional, separado por vírgula | O dono do produto |
 | `VAPID_PUBLICA` e `VAPID_PRIVADA` | O par de chaves das notificações no celular. Opcionais: sem elas, os avisos vão só por e-mail. Com só uma, a API não sobe | `npx web-push generate-vapid-keys`, na pasta do projeto. A privada é secreta |
+
+**A chave do Brevo vence.** A atual vale até **21/12/2027**, e vence antes se passar 90 dias sem uso. Vencida, nenhum e-mail sai, nem o código de login. Antes disso, gere uma chave nova no Brevo, com as mesmas permissões, troque o `BREVO_CHAVE` no Render e apague a antiga. No Brevo, o bloqueio por IP fica desligado, porque o Render muda de IP sem avisar.
 
 **Não troque o par VAPID depois de publicar.** Cada celular se inscreve com a chave pública, e um par novo silencia todos até cada pessoa abrir o site de novo.
 

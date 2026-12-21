@@ -15,6 +15,7 @@ const CAMPO_DO_ERRO: Record<string, string> = {
   QUADRA_INVALIDA: 'quadra',
   VAGAS_INVALIDAS: 'vagas',
   MINIMO_INVALIDO: 'minimo',
+  JA_JOGA_NO_HORARIO: 'organizadorJoga',
   POSICAO_INVALIDA: 'posicoes',
   PRAZO_PARA_FECHAR_INVALIDO: 'prazoParaFechar',
   PRAZO_PARA_DESISTIR_INVALIDO: 'prazoParaDesistir',

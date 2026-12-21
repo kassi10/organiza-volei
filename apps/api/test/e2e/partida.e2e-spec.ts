@@ -121,6 +121,8 @@ describe('Partida', () => {
         souOrganizador: true,
         convidados: [],
         coOrganizadores: [],
+        outroJogo: null,
+        vaiSairDe: [],
         comOutrosDados: false,
       });
     });
@@ -148,7 +150,9 @@ describe('Partida', () => {
     });
 
     it('RN-121: pedidos ao mesmo tempo não furam o limite de 20 em 24 horas', async () => {
-      const respostas = await Promise.all(Array.from({ length: 22 }, () => criar(nova())));
+      const respostas = await Promise.all(
+        Array.from({ length: 22 }, () => criar(nova({ organizadorJoga: false, posicoes: [] }))),
+      );
 
       const recusadas = respostas.filter(({ status }) => status === 429);
       expect(recusadas.map(({ body }) => body.codigo)).toEqual([
@@ -238,7 +242,9 @@ describe('Partida', () => {
         usaLibero: null,
         vagas: 4,
         minimo: 4,
-      } as const;
+        organizadorJoga: false,
+        posicoes: [],
+      } satisfies Partial<NovaPartida>;
       await criada({ ...areia, modalidade: 'areia', data: '2026-12-20', hora: '19:00' });
       const codigos = async (filtro: string) =>
         (await ver(`/partidas?${filtro}`)).body.map(({ codigo }: PartidaDaApi) => codigo);

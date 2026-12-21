@@ -6,6 +6,7 @@ import type {
   EdicaoDoPerfil,
   FiltroDaLista,
   InscricaoDeAviso,
+  MeuHorario,
   MinhasPartidas,
   NovaPartida,
   NovoCoOrganizador,
@@ -79,6 +80,11 @@ export class ApiService {
 
   minhasPartidas(): Promise<MinhasPartidas> {
     return this.buscar('/minhas-partidas');
+  }
+
+  /** O que a pessoa já tem no horário da partida que está criando. */
+  meuHorario(data: string, hora: string, duracaoMin: number): Promise<MeuHorario> {
+    return this.buscar('/meu-horario', { data, hora, duracaoMin: String(duracaoMin) });
   }
 
   pedirParaParticipar(codigo: string, pedido: NovoPedido): Promise<PartidaDaApi> {

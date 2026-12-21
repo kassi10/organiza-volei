@@ -82,6 +82,25 @@ export interface MeuLugar {
   conviteAte: string | null;
 }
 
+/** Outra partida em que a pessoa está, no mesmo horário. Só ela vê. */
+export interface OutroJogo {
+  codigo: string;
+  modalidade: Modalidade;
+  formato: Formato;
+  inicio: string;
+  duracaoMin: number;
+  /** O lugar dela lá. */
+  situacao: 'confirmado' | 'pendente' | 'espera' | 'convidado';
+}
+
+/** O que a pessoa já tem no horário da partida que está criando (RN-60). */
+export interface MeuHorario {
+  /** Onde ela já está confirmada, e por isso não pode jogar na nova (RN-35). */
+  outroJogo: OutroJogo | null;
+  /** De onde ela sai se criar e jogar (RN-37). */
+  vaiSairDe: OutroJogo[];
+}
+
 /** Alguém que o admin pode tirar do convite ou da organização. */
 export interface PessoaNaPartida {
   /** O que identifica a pessoa nas rotas. */
@@ -117,6 +136,10 @@ export interface PartidaDaApi extends ResumoDaPartida {
   convidados: PessoaNaPartida[] | null;
   /** null para quem não é admin. */
   coOrganizadores: PessoaNaPartida[] | null;
+  /** Onde quem pediu já joga nesse horário, e por isso não pode entrar nesta (RN-35). */
+  outroJogo: OutroJogo | null;
+  /** De onde o convidado sai se confirmar (RN-37). */
+  vaiSairDe: OutroJogo[];
 }
 
 /** A resposta de quem cria uma partida. */

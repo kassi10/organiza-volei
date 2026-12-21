@@ -64,7 +64,11 @@ export function limiteDoConvite(
 }
 
 /** O convite ainda segura a vaga? Vale também no minuto entre o prazo e o relógio rodar. */
-export function conviteVale(partida: Partida, atual: Participacao | null, agora: Date): boolean {
+export function conviteVale(
+  partida: Pick<Partida, 'prazoParaFechar' | 'inicio'>,
+  atual: Participacao | null,
+  agora: Date,
+): boolean {
   return atual?.situacao === 'convidado' && agora < limiteDoConvite(partida, atual.convidadoEm!);
 }
 

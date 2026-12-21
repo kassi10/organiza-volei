@@ -1,10 +1,11 @@
 import type { Participacoes } from '../../src/aplicacao/portas/participacoes.js';
+import type { LugarEmPartida } from '../../src/dominio/participacao/outras.js';
 import type {
   Participacao,
   SituacaoDaParticipacao,
 } from '../../src/dominio/participacao/participacao.js';
 import { naOrdemDoPedido } from '../../src/dominio/participacao/responder.js';
-import { adminsDa, estaConfirmado, foiCumprida } from '../../src/dominio/partida/partida.js';
+import { adminsDa, estaConfirmado, fimDa, foiCumprida } from '../../src/dominio/partida/partida.js';
 import type { PartidasEmMemoria } from './partidas-em-memoria.js';
 
 /** Como no banco: quem está confirmado na partida é quem tem uma participação confirmada. */
@@ -34,6 +35,24 @@ export class ParticipacoesEmMemoria implements Participacoes {
     return this.partidas.participacoes
       .filter((uma) => partidaIds.includes(uma.partidaId) && situacoes.includes(uma.situacao))
       .toSorted(naOrdemDoPedido);
+  }
+
+  async emAberto(pessoaIds: readonly string[], agora: Date): Promise<LugarEmPartida[]> {
+    const abertas = ['confirmado', 'pendente', 'espera', 'convidado'];
+    return this.partidas.todas
+      .filter((partida) => fimDa(partida) > agora)
+      .toSorted((a, b) => a.inicio.getTime() - b.inicio.getTime())
+      .flatMap((partida) =>
+        this.partidas.participacoes
+          .filter(
+            (uma) =>
+              uma.partidaId === partida.id &&
+              pessoaIds.includes(uma.pessoaId) &&
+              abertas.includes(uma.situacao),
+          )
+          .toSorted((a, b) => (a.pessoaId < b.pessoaId ? -1 : 1))
+          .map((minha) => ({ partida, minha })),
+      );
   }
 
   async salvar(participacoes: readonly Participacao[]): Promise<void> {

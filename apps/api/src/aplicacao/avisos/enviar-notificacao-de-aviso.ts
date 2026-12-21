@@ -1,7 +1,7 @@
 import type { EnvioDeNotificacao } from '../portas/envio-de-notificacao.js';
 import type { ExecutorDeTarefa } from '../portas/executor-de-tarefa.js';
 import type { Inscricoes } from '../portas/inscricoes.js';
-import { ENVIAR_NOTIFICACAO_DE_AVISO, type TipoDeAviso } from './avisos.js';
+import { ENVIAR_NOTIFICACAO_DE_AVISO, lerAviso } from './avisos.js';
 import type { MontarAviso } from './montar-aviso.js';
 
 const VALIDADE_MAXIMA_S = 7 * 24 * 60 * 60;
@@ -21,7 +21,7 @@ export class EnviarNotificacaoDeAviso implements ExecutorDeTarefa {
   async executar(dados: Record<string, unknown>, agora: Date): Promise<void> {
     const { inscricoes, envio, montarAviso } = this.deps;
     const pessoaId = String(dados.pessoaId);
-    const aviso = { tipo: dados.aviso as TipoDeAviso, codigo: String(dados.codigo) };
+    const aviso = lerAviso(dados);
 
     const inscricao = await inscricoes.porId(String(dados.inscricaoId));
     if (inscricao?.pessoaId !== pessoaId) {

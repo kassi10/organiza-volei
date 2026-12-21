@@ -1,5 +1,6 @@
 import { type CodigoDeErro, ErroDeRegra } from '../comum/erro-de-regra.js';
 import { instanteEmChapeco } from '../tempo/instante-em-chapeco.js';
+import type { Horario } from './horario.js';
 import { type Categoria, type FaixaDeNivel, opcoesCoerentes, type OpcoesDoJogo } from './opcoes.js';
 import type { Local, Partida } from './partida.js';
 import { lerPosicoes, type Posicao } from './posicao.js';
@@ -45,8 +46,7 @@ export function criarPartida(
   const { modalidade, categoria, nivel, formato, publica } = dados;
   const { jeitoDeJogar, bloqueioContaToque, usaLibero } = dados;
 
-  const inicio = lerInicio(dados, agora);
-  const duracaoMin = lerInteiro(dados.duracaoMin, DURACAO_MIN, 'DURACAO_INVALIDA');
+  const { inicio, duracaoMin } = lerHorario(dados, agora);
   const local = lerLocal(dados.local);
 
   const vagas = lerInteiro(dados.vagas, VAGAS, 'VAGAS_INVALIDAS');
@@ -115,7 +115,16 @@ export function nasceuDe(dados: DadosDaPartida, partida: Partida): boolean {
   );
 }
 
-function lerInicio({ data, hora }: DadosDaPartida, agora: Date): Date {
+export type DadosDoHorario = Pick<DadosDaPartida, 'data' | 'hora' | 'duracaoMin'>;
+
+export function lerHorario(dados: DadosDoHorario, agora: Date): Horario {
+  return {
+    inicio: lerInicio(dados, agora),
+    duracaoMin: lerInteiro(dados.duracaoMin, DURACAO_MIN, 'DURACAO_INVALIDA'),
+  };
+}
+
+function lerInicio({ data, hora }: DadosDoHorario, agora: Date): Date {
   const inicio = instanteEmChapeco(data, hora);
   if (!inicio) {
     throw new ErroDeRegra('HORARIO_INVALIDO');

@@ -82,6 +82,6 @@ export function foiCumprida(partida: Partida, agora: Date): boolean {
   return fimDa(partida) <= agora && faltamParaOMinimo(partida) === 0;
 }
 
-export function fimDa({ inicio, duracaoMin }: Partida): Date {
+export function fimDa({ inicio, duracaoMin }: Pick<Partida, 'inicio' | 'duracaoMin'>): Date {
   return new Date(inicio.getTime() + duracaoMin * 60_000);
 }

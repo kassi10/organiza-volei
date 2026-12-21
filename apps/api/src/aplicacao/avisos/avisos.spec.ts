@@ -348,6 +348,22 @@ describe('Avisos', () => {
       expect(texto).toContain('Vôlei de areia, às 8h, 1 vaga');
       expect(texto).toContain('Vôlei de quadra, às 19h30, 11 vagas');
     });
+
+    it('não sugere jogo no horário em que a pessoa já está confirmada (RN-69 e RN-35)', async () => {
+      const noDia = (hora: string) => new Date(`2026-12-24T${hora}:00-03:00`);
+      const outra = (codigo: string, hora: string) =>
+        criar({ id: codigo, codigo, inicio: noDia(hora) });
+      await outra('confirmad2', '10:00');
+      await participacoes.salvar([
+        participacaoDeTeste({ partidaId: 'confirmad2', pessoaId: BIA, situacao: 'confirmado' }),
+      ]);
+      await outra('mesmahora2', '11:00');
+      await outra('colada2222', '12:00');
+
+      const { texto } = await recusar(null);
+
+      expect(texto.match(/\/p\/\w+/g)).toEqual(['/p/colada2222']);
+    });
   });
 
   describe('a notificação nos aparelhos', () => {

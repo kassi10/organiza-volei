@@ -36,6 +36,7 @@ const PASSO_DO_CAMPO: Record<string, number> = {
   quadra: 2,
   vagas: 3,
   minimo: 3,
+  organizadorJoga: 3,
   posicoes: 3,
   prazoParaFechar: 3,
   prazoParaDesistir: 3,
@@ -184,6 +185,9 @@ export class CriarPartidaPage {
 
   private aoAbrir(passo: number): void {
     this.formulario.limpar();
+    if (passo > 2) {
+      void this.rascunho.conferirHorario();
+    }
     const falta = this.rascunho.falta(passo);
     const primeiraVez = !this.jaAbriu;
     this.jaAbriu = true;

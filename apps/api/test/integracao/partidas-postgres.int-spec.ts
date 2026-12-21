@@ -251,14 +251,14 @@ describe('Partidas com o Postgres', () => {
     const primeiraTravou = new Promise<void>((resolver) => (travou = resolver));
 
     const primeira = teste.banco.emTransacao(async () => {
-      await pessoas.travar(ana);
+      await pessoas.travar([ana]);
       travou();
       await new Promise((seguir) => setTimeout(seguir, 100));
       ordem.push('primeira');
     });
     await primeiraTravou;
     const segunda = teste.banco.emTransacao(async () => {
-      await pessoas.travar(ana);
+      await pessoas.travar([ana]);
       ordem.push('segunda');
     });
     await Promise.all([primeira, segunda]);
