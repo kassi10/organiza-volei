@@ -1,4 +1,5 @@
 import type { Partidas } from '../../src/aplicacao/portas/partidas.js';
+import { apareceNaLista, type FiltroDeJogos } from '../../src/dominio/partida/filtro-de-jogos.js';
 import { estaConfirmado, fimDa, type Partida } from '../../src/dominio/partida/partida.js';
 
 export class PartidasEmMemoria implements Partidas {
@@ -35,6 +36,12 @@ export class PartidasEmMemoria implements Partidas {
       .slice(0, limite);
   }
 
+  async jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]> {
+    return this.emOrdem()
+      .filter((partida) => apareceNaLista(partida, filtro, agora))
+      .slice(0, limite);
+  }
+
   async quantasCriou(organizadorId: string, desde: Date): Promise<number> {
     return this.todas.filter(
       ({ partida }) => partida.organizadorId === organizadorId && partida.criadaEm > desde,
@@ -42,9 +49,14 @@ export class PartidasEmMemoria implements Partidas {
   }
 
   private daPessoa(pessoaId: string): Partida[] {
+    return this.emOrdem().filter(
+      (uma) => uma.organizadorId === pessoaId || estaConfirmado(uma, pessoaId),
+    );
+  }
+
+  private emOrdem(): Partida[] {
     return this.todas
       .map(({ partida }) => partida)
-      .filter((uma) => uma.organizadorId === pessoaId || estaConfirmado(uma, pessoaId))
       .toSorted((a, b) => a.inicio.getTime() - b.inicio.getTime());
   }
 }

@@ -1,4 +1,5 @@
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
+/** A partir do ano 1000: antes dele, o JavaScript escreve a data de outro jeito. */
+const DATA = /^[1-9]\d{3}-\d{2}-\d{2}$/;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // O formato sueco escreve AAAA-MM-DD HH:MM:SS.
@@ -21,6 +22,12 @@ export function instanteEmChapeco(data: string, hora: string): Date | null {
   // A diferença é medida duas vezes porque, perto de uma troca de horário, ela muda no caminho.
   const aproximado = new Date(comoSeFosseUtc.getTime() - diferencaEm(comoSeFosseUtc));
   return new Date(comoSeFosseUtc.getTime() - diferencaEm(aproximado));
+}
+
+/** O dia (AAAA-MM-DD) e a hora cheia que o relógio de Chapecó marca neste instante. */
+export function noRelogioDeChapeco(instante: Date): { data: string; hora: number } {
+  const [data, horario] = NO_RELOGIO_DE_CHAPECO.format(instante).split(' ');
+  return { data, hora: Number(horario.slice(0, 2)) };
 }
 
 /** Quanto o relógio de Chapecó está adiante do UTC, em milissegundos. Hoje, -3 horas. */

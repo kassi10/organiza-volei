@@ -98,6 +98,7 @@ describe('Criar partida', () => {
 
   it('depois de criada, o botão voltar não passa pelo formulário, e a próxima começa vazia', async () => {
     const tela = await abrir('/jogos');
+    tela.chamada('/partidas').flush([]);
     await tela.router.navigateByUrl(ROTA);
     await tela.pronta();
     await preencherJogo(tela);

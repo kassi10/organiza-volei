@@ -1,3 +1,4 @@
+import type { FiltroDeJogos } from '../../dominio/partida/filtro-de-jogos.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 
 export interface Partidas {
@@ -9,6 +10,8 @@ export interface Partidas {
   proximasDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]>;
   /** As que já terminaram, da mais recente para a mais antiga. */
   anterioresDe(pessoaId: string, agora: Date, limite: number): Promise<Partida[]>;
+  /** As que aparecem na lista de jogos (filtro-de-jogos.ts), da mais perto para a mais longe. */
+  jogos(filtro: FiltroDeJogos, agora: Date, limite: number): Promise<Partida[]>;
   quantasCriou(organizadorId: string, desde: Date): Promise<number>;
 }
 

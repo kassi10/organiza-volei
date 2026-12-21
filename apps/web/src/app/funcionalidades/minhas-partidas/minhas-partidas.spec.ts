@@ -30,7 +30,7 @@ describe('Minhas partidas', () => {
       '/p/antiga2345',
     ]);
     expect(textos[0]).toBe(
-      'qui, 24/12, 20h às 22h Aberta Vôlei de quadra, 6x6 Misto, intermediário a avançado ' +
+      'qui, 24/12, 20h às 22h Aberta Vôlei de quadra, 6x6, posições definidas Misto, intermediário a avançado ' +
         'Arena Exemplo 11 vagas, faltam 9 para o mínimo',
     );
     expect(textos[1]).toContain('Local a definir Lotada');

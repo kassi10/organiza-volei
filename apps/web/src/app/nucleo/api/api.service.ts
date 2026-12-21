@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type {
   EdicaoDoPerfil,
+  FiltroDaLista,
   MinhasPartidas,
   NovaPartida,
   PartidaCriada,
@@ -9,6 +10,7 @@ import type {
   PedidoDeCadastro,
   PessoaLogada,
   RespostaDeLogin,
+  ResumoDaPartida,
 } from '@voleka/contratos';
 import { firstValueFrom, type Observable, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -53,6 +55,10 @@ export class ApiService {
     return this.postar('/partidas', nova);
   }
 
+  jogos(filtro: FiltroDaLista): Promise<ResumoDaPartida[]> {
+    return this.buscar('/partidas', { ...filtro });
+  }
+
   /** Funciona com e sem login. A API só manda o que a pessoa pode ver. */
   verPartida(codigo: string): Promise<PartidaDaApi> {
     return this.buscar(`/partidas/${encodeURIComponent(codigo)}`);
@@ -62,8 +68,8 @@ export class ApiService {
     return this.buscar('/minhas-partidas');
   }
 
-  private buscar<T>(rota: string): Promise<T> {
-    return esperar(this.http.get<T>(endereco(rota)));
+  private buscar<T>(rota: string, params: Record<string, string> = {}): Promise<T> {
+    return esperar(this.http.get<T>(endereco(rota), { params }));
   }
 
   private postar<T>(rota: string, corpo: object = {}): Promise<T> {

@@ -1,8 +1,8 @@
-import type { PartidaDaApi } from '@voleka/contratos';
+import type { PartidaDaApi, ResumoDaPartida } from '@voleka/contratos';
 import type { PartidaVista } from '../../../aplicacao/partida/partida-vista.js';
 
 /** Campo por campo, para um dado novo da partida nunca sair sem alguém decidir. */
-export function paraPartidaDaApi({ partida, ...vista }: PartidaVista): PartidaDaApi {
+export function paraResumoDaApi({ partida, ...vista }: PartidaVista): ResumoDaPartida {
   return {
     codigo: partida.codigo,
     modalidade: partida.modalidade,
@@ -26,6 +26,12 @@ export function paraPartidaDaApi({ partida, ...vista }: PartidaVista): PartidaDa
     prazoParaDesistir: partida.prazoParaDesistir.toISOString(),
     precoCentavos: partida.precoCentavos,
     publica: partida.publica,
+  };
+}
+
+export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
+  return {
+    ...paraResumoDaApi(vista),
     souAdmin: vista.souAdmin,
     souConfirmado: vista.souConfirmado,
     organizador: vista.organizador,

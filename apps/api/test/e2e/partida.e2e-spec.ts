@@ -188,6 +188,74 @@ describe('Partida', () => {
     });
   });
 
+  describe('GET /partidas', () => {
+    it('sem login, traz os jogos públicos, do mais próximo para o mais longe (RN-02 e RN-55)', async () => {
+      const depois = await criada({ data: '2026-12-26' });
+      const antes = await criada({ data: '2026-12-21' });
+      await criada({ publica: false });
+
+      const resposta = await ver('/partidas');
+
+      expect(resposta.status).toBe(200);
+      expect(resposta.body.map(({ codigo }: PartidaDaApi) => codigo)).toEqual([
+        antes.codigo,
+        depois.codigo,
+      ]);
+      expect(resposta.body[0]).toMatchObject({ vagasRestantes: 11, situacao: 'aberta' });
+    });
+
+    it('não traz nome, posição nem orientação, nem para quem organiza', async () => {
+      await criada();
+
+      const { text } = await ver('/partidas', ana.token);
+
+      expect(text).toContain('Arena Exemplo');
+      expect(text).not.toMatch(
+        /Ana|ponteiro|Levar água|organizador|confirmados"|orientacoes|souAdmin/,
+      );
+      expect(text).not.toContain(ana.id);
+    });
+
+    it('os filtros se combinam (RN-54)', async () => {
+      const certa = await criada({ data: '2026-12-20', hora: '19:00' });
+      await criada({ data: '2026-12-20', hora: '10:00' });
+      await criada({ data: '2026-12-21', hora: '19:00' });
+      const areia = {
+        formato: '2x2',
+        jeitoDeJogar: null,
+        usaLibero: null,
+        vagas: 4,
+        minimo: 4,
+      } as const;
+      await criada({ ...areia, modalidade: 'areia', data: '2026-12-20', hora: '19:00' });
+      const codigos = async (filtro: string) =>
+        (await ver(`/partidas?${filtro}`)).body.map(({ codigo }: PartidaDaApi) => codigo);
+
+      const resto = 'modalidade=quadra&categoria=misto&nivel=avancado&periodo=noite';
+      expect(await codigos(`${resto}&dia=amanha`)).toEqual([certa.codigo]);
+      expect(await codigos(`${resto}&dia=2026-12-20`)).toEqual([certa.codigo]);
+      expect(await codigos(`${resto}&dia=hoje`)).toEqual([]);
+      expect(await codigos('dia=7dias')).toHaveLength(4);
+    });
+
+    it.each([
+      'modalidade=valor-errado',
+      'modalidade=',
+      'modalidade=constructor',
+      'modalidade=quadra&modalidade=areia',
+      'categoria=valor-errado',
+      'nivel=livre',
+      'dia=valor-errado',
+      'dia=2026-02-30',
+      'periodo=madrugada',
+    ])('o filtro %s responde 400, sem repetir o valor', async (filtro) => {
+      const resposta = await ver(`/partidas?${filtro}`);
+
+      expect(resposta.status).toBe(400);
+      expect(resposta.text).not.toContain('valor-errado');
+    });
+  });
+
   describe('GET /partidas/:codigo', () => {
     it('sem login, a resposta não tem nome de ninguém (RN-06)', async () => {
       const { codigo } = await criada();

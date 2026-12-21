@@ -3,6 +3,13 @@ import { partidas as tabelaPartidas } from '../../src/adaptadores/saida/postgres
 import { PartidasPostgres } from '../../src/adaptadores/saida/postgres/partidas-postgres.js';
 import { PessoasPostgres } from '../../src/adaptadores/saida/postgres/pessoas-postgres.js';
 import { SegredosDoNode } from '../../src/adaptadores/saida/segredos/segredos-do-node.js';
+import {
+  apareceNaLista,
+  type FiltroDeJogos,
+  intervaloDo,
+  SEM_FILTRO,
+} from '../../src/dominio/partida/filtro-de-jogos.js';
+import type { FaixaDeNivel } from '../../src/dominio/partida/opcoes.js';
 import type { Partida } from '../../src/dominio/partida/partida.js';
 import { partidaDeTeste } from '../fakes/partida-de-teste.js';
 import { pessoaDeTeste } from '../fakes/pessoa-de-teste.js';
@@ -138,6 +145,82 @@ describe('Partidas com o Postgres', () => {
     ]);
     expect(await partidas.anterioresDe(ana, agora, 1)).toEqual([acabouDeTerminar]);
     expect(await partidas.proximasDe(segredos.novoId(), agora, 50)).toEqual([]);
+  });
+
+  describe('jogos', () => {
+    const AGORA = new Date('2026-12-19T15:30:00Z');
+    const FAIXAS: FaixaDeNivel[] = [
+      null,
+      { de: 'iniciante', ate: 'iniciante' },
+      { de: 'iniciante', ate: 'intermediario' },
+      { de: 'iniciante', ate: 'avancado' },
+      { de: 'intermediario', ate: 'avancado' },
+      { de: 'avancado', ate: 'avancado' },
+    ];
+    // Em Chapecó: 12h30 (agora), 12h31, 18h, 23h59 de hoje, 0h e 11h59 de amanhã, e um dia longe.
+    const INICIOS = [
+      '2026-12-19T15:30:00Z',
+      '2026-12-19T15:31:00Z',
+      '2026-12-19T21:00:00Z',
+      '2026-12-20T02:59:00Z',
+      '2026-12-20T03:00:00Z',
+      '2026-12-20T14:59:00Z',
+      '2027-01-15T20:59:00Z',
+    ];
+    let todas: Partida[];
+
+    beforeEach(async () => {
+      todas = INICIOS.flatMap((inicio, i) =>
+        FAIXAS.map((nivel, j) =>
+          nova({
+            inicio: new Date(inicio),
+            nivel,
+            modalidade: (['quadra', 'areia', 'futevolei'] as const)[(i + j) % 3],
+            categoria: (['masculino', 'feminino', 'misto'] as const)[j % 3],
+            publica: (i + j) % 4 !== 0,
+          }),
+        ),
+      );
+      for (const partida of todas) {
+        await partidas.criar(partida, segredos.novoId());
+      }
+    });
+
+    it.each<[string, Partial<FiltroDeJogos>]>([
+      ['sem filtro', {}],
+      ['quadra', { modalidade: 'quadra' }],
+      ['feminino', { categoria: 'feminino' }],
+      ['iniciante', { nivel: 'iniciante' }],
+      ['intermediário', { nivel: 'intermediario' }],
+      ['avançado', { nivel: 'avancado' }],
+      ['hoje', { quando: intervaloDo('hoje', AGORA) }],
+      ['amanhã', { quando: intervaloDo('amanha', AGORA) }],
+      ['próximos 7 dias', { quando: intervaloDo('7dias', AGORA) }],
+      ['manhã', { periodo: 'manha' }],
+      ['tarde', { periodo: 'tarde' }],
+      ['noite', { periodo: 'noite' }],
+      ['tudo junto', { modalidade: 'areia', categoria: 'misto', nivel: 'iniciante' }],
+      ['hoje à noite', { quando: intervaloDo('hoje', AGORA), periodo: 'noite' }],
+    ])('%s: o banco devolve o mesmo que a regra', async (_nome, mudancas) => {
+      const filtro = { ...SEM_FILTRO, ...mudancas };
+      const esperadas = todas.filter((partida) => apareceNaLista(partida, filtro, AGORA));
+      expect(esperadas.length).toBeGreaterThan(0);
+
+      const jogos = await partidas.jogos(filtro, AGORA, 100);
+
+      expect(codigos(jogos).toSorted()).toEqual(codigos(esperadas).toSorted());
+      const inicios = jogos.map(({ inicio }) => inicio.getTime());
+      expect(inicios).toEqual(inicios.toSorted((a, b) => a - b));
+    });
+
+    it('respeita o limite, com as mais próximas', async () => {
+      const jogos = await partidas.jogos(SEM_FILTRO, AGORA, 3);
+
+      expect(jogos).toHaveLength(3);
+      expect(jogos[0].inicio).toEqual(new Date('2026-12-19T15:31:00Z'));
+    });
+
+    const codigos = (lista: Partida[]) => lista.map(({ codigo }) => codigo);
   });
 
   it('quantasCriou conta só as da pessoa, depois do instante', async () => {
