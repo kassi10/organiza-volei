@@ -31,7 +31,7 @@ interface DadosDigitados {
     TelaComponent,
   ],
   template: `
-    <vk-tela voltarPara="/entrar">
+    <vk-tela semMenu voltarPara="/entrar">
       <h1>Falta pouco</h1>
       <p class="apoio">Só na primeira vez. Depois você entra direto.</p>
 

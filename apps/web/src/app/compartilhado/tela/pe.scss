@@ -1,9 +1,9 @@
-// A ação principal acompanha a rolagem no pé de uma vk-tela, de ponta a ponta
+// A ação principal acompanha a rolagem no pé de uma vk-tela, de ponta a ponta, logo acima do menu
 .pe {
   background: var(--vk-fundo);
   border-top: 1px solid var(--vk-linha);
-  bottom: 0;
-  margin: 0 -1.5rem calc(env(safe-area-inset-bottom) * -1 - 1.5rem);
-  padding: 0.75rem 1.5rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  bottom: var(--vk-acima-do-menu, 0px);
+  margin: 0 -1.5rem calc(var(--vk-livre-embaixo, env(safe-area-inset-bottom)) * -1 - 1.5rem);
+  padding: 0.75rem 1.5rem calc(var(--vk-livre-embaixo, env(safe-area-inset-bottom)) + 0.75rem);
   position: sticky;
 }

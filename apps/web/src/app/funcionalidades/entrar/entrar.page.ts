@@ -23,7 +23,7 @@ import { ESPERA_PARA_REENVIAR_MS, VALIDADE_DO_CODIGO_MS } from './reenvio';
     TelaComponent,
   ],
   template: `
-    <vk-tela alto voltarPara="/jogos">
+    <vk-tela alto semMenu voltarPara="/jogos">
       <h1>Entrar no Voleka</h1>
       <p class="apoio">Para pedir vaga ou criar uma partida.</p>
 

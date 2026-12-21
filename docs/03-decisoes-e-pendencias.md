@@ -123,6 +123,8 @@
 | D-115 | **[ESCOLHA DO CLAUDE]** **O organizador pode convidar quem já joga em outra partida naquele horário, e o app não conta isso a ele.** A pessoa vê o bloqueio e só pode tocar em **Não vou** | Mostrar isso ao organizador revelaria onde a pessoa vai jogar |
 | D-116 | **[ESCOLHA DO CLAUDE]** **O aviso da saída vai num envio só:** junto com o da vaga, quando o pedido é aprovado, ou sozinho, quando a própria pessoa confirma ou cria | Os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
 | D-117 | **[ESCOLHA DO CLAUDE]** **Para o organizador, o pedido de quem foi confirmado em outro jogo aparece só como cancelado** | O motivo diria onde a pessoa vai jogar |
+| D-118 | **O menu de baixo fica sempre à vista**, também na página da partida, em Criar partida, nos pedidos, nos fixos e nos co-organizadores. Só fica de fora no login e nos textos legais. Criar partida tem o botão **Cancelar**, que joga fora a partida pela metade | Pedido do dono do produto: sem o menu, a pessoa ficava presa nessas telas, só com a seta de voltar |
+| D-119 | **[ESCOLHA DO CLAUDE]** **As horas da partida e dos prazos saem de duas listas:** horas e minutos de 5 em 5 | O relógio do Android corta os próprios botões quando o celular está com a fonte grande, e o site não consegue mudar isso |
 
 ## 2. Login
 

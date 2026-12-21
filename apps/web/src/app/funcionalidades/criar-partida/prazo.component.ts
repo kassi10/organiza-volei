@@ -3,6 +3,7 @@ import type { Prazo } from '@voleka/contratos';
 import { CampoComponent } from '../../compartilhado/campo/campo.component';
 import { EntradaDirective } from '../../compartilhado/campo/entrada.directive';
 import { EscolhaComponent, type Opcao } from '../../compartilhado/escolha/escolha.component';
+import { HoraComponent } from '../../compartilhado/hora/hora.component';
 import { horasEntre } from './sugestoes';
 
 const HORAS = [2, 6, 12, 24, 48];
@@ -10,7 +11,7 @@ const HORAS = [2, 6, 12, 24, 48];
 /** Um prazo em horas antes do jogo, ou com dia e hora. */
 @Component({
   selector: 'vk-prazo',
-  imports: [CampoComponent, EntradaDirective, EscolhaComponent],
+  imports: [CampoComponent, EntradaDirective, EscolhaComponent, HoraComponent],
   template: `
     <vk-escolha
       [nome]="nome()"
@@ -32,15 +33,12 @@ const HORAS = [2, 6, 12, 24, 48];
             (input)="mudou.emit({ data: data.value, hora: exato.hora })"
           />
         </vk-campo>
-        <vk-campo [nome]="nome() + '-hora'" rotulo="Hora">
-          <input
-            #hora
-            vkEntrada
-            type="time"
-            [value]="exato.hora"
-            (input)="mudou.emit({ data: exato.data, hora: hora.value })"
-          />
-        </vk-campo>
+        <vk-hora
+          [nome]="nome() + '-hora'"
+          rotulo="Hora"
+          [valor]="exato.hora"
+          (mudou)="mudou.emit({ data: exato.data, hora: $event })"
+        />
       </div>
     }
   `,

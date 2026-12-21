@@ -25,7 +25,7 @@ const DIGITOS = 6;
   selector: 'vk-codigo',
   imports: [BotaoComponent, CampoComponent, EntradaDirective, RouterLink, TelaComponent],
   template: `
-    <vk-tela voltarPara="/entrar">
+    <vk-tela semMenu voltarPara="/entrar">
       <h1>Digite o código</h1>
       <p class="apoio">
         Enviamos 6 números para <strong>{{ pedido().email }}</strong>
