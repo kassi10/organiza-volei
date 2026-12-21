@@ -24,7 +24,7 @@ ADMIN — editar
   [Salvar]
    → "Mudar o horário vai pedir que 9 confirmados confirmem
       de novo até qua 03/12 às 20h."  [Salvar mudança] [Voltar]
-   → [Compartilhar no grupo], com a mensagem pronta da mudança
+   → [Compartilhar], com a mensagem pronta da mudança
   Página da partida: "Confirmaram de novo: 6 de 9"
 
 JOGADOR — confirmar de novo
@@ -42,7 +42,7 @@ ADMIN — cancelar
   Quer explicar o motivo? (opcional)
   [ Ex.: a quadra fechou por causa da chuva ]
   [Cancelar partida]  [Voltar]
-   → [Compartilhar no grupo], com a mensagem pronta
+   → [Compartilhar], com a mensagem pronta
 ```
 
 ## 3. Editar (admin)
@@ -88,7 +88,7 @@ de novo até qua 03/12 às 20h.
 [ Salvar mudança ]   [ Voltar ]
 ```
 
-3. Depois de salvar, o app oferece **Compartilhar no grupo**, com a mensagem pronta da mudança (seção 6).
+3. Depois de salvar, o app oferece **Compartilhar**, com a mensagem pronta da mudança (seção 6).
 
 ### 3.5 Acompanhar quem confirmou de novo
 
@@ -182,7 +182,7 @@ Quer explicar o motivo? (opcional)
 - Todos são avisados por notificação push e e-mail, com o motivo, se o admin escreveu: confirmados, quem aguarda reconfirmação, fixos com convite pendente, lista de espera e quem tem pedido pendente (RN-20).
 - **Ninguém fica com registro** de desistência (RN-90).
 - Os pedidos pendentes são cancelados, a lista de espera é encerrada e as ofertas em andamento deixam de valer (RN-90).
-- O app oferece **Compartilhar no grupo**, com a mensagem pronta do cancelamento (seção 6).
+- O app oferece **Compartilhar**, com a mensagem pronta do cancelamento (seção 6).
 - Na página da partida cancelada, os admins veem o botão **Criar de novo** (RN-61), para remarcar.
 
 ## 6. Mensagens prontas
