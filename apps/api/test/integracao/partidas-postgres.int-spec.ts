@@ -231,6 +231,25 @@ describe('Partidas com o Postgres', () => {
     expect(await partidas.quantasCriou(ana, new Date('2026-12-18T12:00:00Z'))).toBe(1);
   });
 
+  it('naoComecaram traz públicas e privadas que ainda não começaram, com os confirmados (D-120)', async () => {
+    const dia = 24 * 60 * 60 * 1000;
+    const publica = nova({ inicio: new Date(DESDE.getTime() + dia) });
+    const privada = nova({
+      publica: false,
+      confirmados: [],
+      inicio: new Date(DESDE.getTime() + 2 * dia),
+    });
+    const comecou = nova({ inicio: new Date(DESDE.getTime() - 60 * 60 * 1000) });
+    for (const partida of [privada, comecou, publica]) {
+      await partidas.criar(partida, segredos.novoId());
+    }
+
+    const lista = await partidas.naoComecaram(DESDE);
+
+    expect(lista.map(({ codigo }) => codigo)).toEqual([publica.codigo, privada.codigo]);
+    expect(lista[0].confirmados).toHaveLength(1);
+  });
+
   it('o banco recusa um mínimo maior que as vagas', async () => {
     await expect(partidas.criar(nova({ vagas: 4, minimo: 5 }), CHAVE)).rejects.toThrow('23514');
   });
