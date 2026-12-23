@@ -10,14 +10,15 @@ import { posicoesPossiveis } from '../../compartilhado/partida/posicoes';
 import { FALTA_POSICAO, PosicoesComponent } from '../../compartilhado/partida/posicoes.component';
 import { ApiService } from '../../nucleo/api/api.service';
 import { codigoDe, mensagemDe } from '../../nucleo/api/erro-da-api';
+import { DesistirComponent } from './desistir.component';
 import { esperaVaga } from './pode-pedir';
 
 /** O lugar de quem está vendo a partida, e o que dá para fazer com ele (documento 05, 5.2). */
 @Component({
   selector: 'vk-meu-lugar',
-  imports: [BotaoComponent, ErroComponent, FocoDirective, PosicoesComponent],
+  imports: [BotaoComponent, DesistirComponent, ErroComponent, FocoDirective, PosicoesComponent],
   template: `
-    @if (!partida().souAdmin || podeSair()) {
+    @if (!partida().souAdmin || podeSair() || podeDesistir()) {
       @switch (meu().situacao) {
         @case ('pendente') {
           <h2>Aguardando aprovação</h2>
@@ -77,9 +78,35 @@ import { esperaVaga } from './pode-pedir';
       <vk-erro>{{ mensagem }}</vk-erro>
     }
     @if (podeSair() && !mudando()) {
-      <button vkBotao secundario type="button" [ocupado]="formulario.ocupado()" (click)="sair()">
-        {{ meu().situacao === 'espera' ? 'Sair da lista' : 'Cancelar pedido' }}
-      </button>
+      @if (saindo()) {
+        <h3 vkFoco>{{ naEspera() ? 'Sair da lista de espera?' : 'Cancelar o pedido?' }}</h3>
+        <p>Para voltar, você precisa pedir de novo, e o organizador precisa aprovar.</p>
+        <div class="lado-a-lado">
+          <button
+            vkBotao
+            secundario
+            type="button"
+            [ocupado]="formulario.ocupado()"
+            (click)="saindo.set(false); formulario.limpar()"
+          >
+            Voltar
+          </button>
+          <button vkBotao type="button" [ocupado]="formulario.ocupado()" (click)="sair()">
+            {{ naEspera() ? 'Sim, sair' : 'Sim, cancelar' }}
+          </button>
+        </div>
+      } @else {
+        <button vkBotao secundario type="button" (click)="saindo.set(true)">
+          {{ naEspera() ? 'Sair da lista' : 'Cancelar pedido' }}
+        </button>
+      }
+    }
+    @if (podeDesistir() && meu().situacao === 'confirmado' && !comecou() && !mudando()) {
+      <vk-desistir
+        [partida]="partida()"
+        (mudou)="mudou.emit($event)"
+        (envelheceu)="envelheceu.emit($event)"
+      />
     }
   `,
   styleUrl: './meu-lugar.component.scss',
@@ -91,6 +118,9 @@ export class MeuLugarComponent {
   /** A pessoa acabou de confirmar: o leitor de tela lê o resultado. */
   readonly chegouAgora = input(false);
 
+  /** Mostra a saída para quem está confirmado. Fica de fora da partida que acabou de nascer. */
+  readonly podeDesistir = input(false);
+
   readonly mudou = output<PartidaDaApi>();
   /** O que está na tela já não vale, com a mensagem da API: outra pessoa mexeu antes. */
   readonly envelheceu = output<string>();
@@ -99,7 +129,11 @@ export class MeuLugarComponent {
   /** As posições que a pessoa está escolhendo, ou null fora da troca. */
   protected readonly mudando = signal<Posicao[] | null>(null);
 
+  /** A pergunta antes de cancelar o pedido ou sair da lista. */
+  protected readonly saindo = signal(false);
+
   protected readonly meu = computed<MeuLugar>(() => this.partida().minha!);
+  protected readonly naEspera = computed(() => this.meu().situacao === 'espera');
   protected readonly comecou = computed(() => jaComecou(this.partida()));
   protected readonly quando = computed(() => formatarQuando(this.meu().pedidoEm!));
   protected readonly temPosicao = computed(
@@ -134,6 +168,7 @@ export class MeuLugarComponent {
           throw erro;
         }
         this.mudando.set(null);
+        this.saindo.set(false);
         this.envelheceu.emit(mensagemDe(erro));
       }
     });

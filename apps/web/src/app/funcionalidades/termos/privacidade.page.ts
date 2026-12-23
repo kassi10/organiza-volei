@@ -23,6 +23,11 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
         você sair da conta nele.
       </p>
 
+      <p class="mais">
+        Se você desistir de uma partida depois do prazo, guardamos a data e o motivo, se você quiser
+        escrever. Só você e os organizadores das partidas em que pedir para entrar podem ver.
+      </p>
+
       <h2>Para quê</h2>
       <p>
         O e-mail é para você entrar. O nome e o WhatsApp são para organizar os jogos. A data de

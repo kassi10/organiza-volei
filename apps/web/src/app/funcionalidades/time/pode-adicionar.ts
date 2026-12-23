@@ -1,5 +1,6 @@
 import type { PartidaDaApi } from '@voleka/contratos';
 import { jaComecou } from '../../compartilhado/partida/horario';
+import { vagasParaNovos } from '../../compartilhado/partida/nomes';
 
 export type Papel = 'fixo' | 'co-organizador';
 
@@ -14,10 +15,15 @@ export function impedimentoPara(papel: Papel, partida: PartidaDaApi): string | n
     return 'Este jogo já começou.';
   }
   if (papel === 'fixo') {
-    return partida.vagasRestantes === 0 ? 'Não há vaga para convidar mais ninguém.' : null;
+    if (partida.vagasRestantes === 0) {
+      return 'Não há vaga para convidar mais ninguém.';
+    }
+    return vagasParaNovos(partida) === 0
+      ? 'As vagas livres são de quem está na lista de espera.'
+      : null;
   }
   if (!partida.souOrganizador) {
-    return 'Só quem criou a partida pode mudar quem organiza.';
+    return 'Só o organizador pode mudar quem organiza.';
   }
   return partida.coOrganizadores!.length >= MAXIMO_DE_CO_ORGANIZADORES
     ? `Uma partida tem até ${MAXIMO_DE_CO_ORGANIZADORES} co-organizadores.`

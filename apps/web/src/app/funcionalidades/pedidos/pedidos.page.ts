@@ -17,6 +17,7 @@ import { BotaoComponent } from '../../compartilhado/botao/botao.component';
 import { Carregamento } from '../../compartilhado/carregamento/carregamento';
 import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { Formulario } from '../../compartilhado/formulario/formulario';
+import { vagasParaNovos } from '../../compartilhado/partida/nomes';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
 import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
@@ -55,7 +56,7 @@ import { ListaDePedidosComponent } from './lista-de-pedidos.component';
         } @else if (escolhido(); as pedido) {
           <vk-detalhe-do-pedido
             [pedido]="pedido"
-            [vagas]="dados.partida.vagasRestantes"
+            [vagas]="vagasParaNovos(dados.partida)"
             [formulario]="formulario"
             (aprovar)="aprovar([pedido.pessoa])"
             (recusar)="recusar(pedido.pessoa, $event)"
@@ -106,6 +107,7 @@ export class PedidosPage implements OnInit {
   protected readonly rotaDaPartida = computed(() => `/p/${this.codigo()}`);
   protected readonly rota = computed(() => `${this.rotaDaPartida()}/pedidos`);
   protected readonly busca = new Carregamento(() => this.api.pedidos(this.codigo()));
+  protected readonly vagasParaNovos = vagasParaNovos;
   protected readonly formulario = new Formulario();
   /** Todos vêm marcados (RN-62). Guardar os outros faz um pedido novo chegar marcado também. */
   protected readonly desmarcados = signal<ReadonlySet<string>>(new Set());

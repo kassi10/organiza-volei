@@ -19,7 +19,6 @@ import { formatarPreco } from '../../compartilhado/formatos';
 import { formatarDia, formatarHorario, jaComecou } from '../../compartilhado/partida/horario';
 import { JaJogaComponent } from '../../compartilhado/partida/ja-joga.component';
 import {
-  nomeDasPosicoes,
   nomeDoJogo,
   publicoDoJogo,
   regrasDoJogo,
@@ -37,8 +36,9 @@ import { OrganizacaoComponent } from '../time/organizacao.component';
 import { impedimentoPara } from '../time/pode-adicionar';
 import { CompartilharComponent } from './compartilhar.component';
 import { ConviteComponent } from './convite.component';
+import { JogadoresComponent } from './jogadores.component';
 import { MeuLugarComponent } from './meu-lugar.component';
-import { esperaVaga, podePedir, QUERO_JOGAR } from './pode-pedir';
+import { podePedir, QUERO_JOGAR } from './pode-pedir';
 
 /** O link que vai para o grupo abre aqui, com e sem login (RN-02 e RN-14). */
 @Component({
@@ -50,6 +50,7 @@ import { esperaVaga, podePedir, QUERO_JOGAR } from './pode-pedir';
     ConviteDeAvisosComponent,
     ErroComponent,
     JaJogaComponent,
+    JogadoresComponent,
     MeuLugarComponent,
     OrganizacaoComponent,
     RouterLink,
@@ -110,13 +111,13 @@ export class PartidaPage implements OnInit {
   protected readonly recusa = signal<string | null>(null);
   protected readonly confirmouAgora = signal(false);
 
-  /** Para quem organiza e já tem vaga, só sobra a posição, se a partida pede uma. */
+  /** Na partida que acabou de nascer, só interessa a posição, se ela pede uma. */
   protected readonly temMeuLugar = computed(() => {
     const partida = this.partida()!;
     return (
       partida.minha !== null &&
       partida.situacao !== 'encerrada' &&
-      (!partida.souAdmin || esperaVaga(partida.minha) || posicoesPossiveis(partida).length > 0)
+      (!this.recemCriada || posicoesPossiveis(partida).length > 0)
     );
   });
   protected readonly convite = computed(() => {
@@ -138,7 +139,6 @@ export class PartidaPage implements OnInit {
   protected readonly podePedir = podePedir;
   protected readonly SITUACAO = SITUACAO;
   protected readonly formatarPreco = formatarPreco;
-  protected readonly nomeDasPosicoes = nomeDasPosicoes;
   protected readonly nomeDoJogo = nomeDoJogo;
   protected readonly publicoDoJogo = publicoDoJogo;
   protected readonly textoDoMinimo = textoDoMinimo;

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   BuscaDePessoas,
   ChaveDosAvisos,
+  Desistencia,
   EdicaoDoPerfil,
   FiltroDaLista,
   InscricaoDeAviso,
@@ -12,6 +13,7 @@ import type {
   NovoCoOrganizador,
   NovoPedido,
   NovosConvites,
+  OfertaDeVaga,
   Painel,
   PartidaCriada,
   PartidaDaApi,
@@ -106,6 +108,12 @@ export class ApiService {
     return esperar(this.http.delete<PartidaDaApi>(endereco(`${daPartida(codigo)}/presenca`)));
   }
 
+  /** Quem está confirmado deixa a vaga. */
+  desistir(codigo: string, justificativa: string): Promise<PartidaDaApi> {
+    const corpo: Desistencia = { justificativa };
+    return this.postar(`${daPartida(codigo)}/desistencia`, corpo);
+  }
+
   mudarPosicao(codigo: string, posicoes: Posicao[]): Promise<PartidaDaApi> {
     const rota = endereco(`${daPartida(codigo)}/posicao`);
     return esperar(this.http.put<PartidaDaApi>(rota, { posicoes }));
@@ -141,7 +149,19 @@ export class ApiService {
     return esperar(this.http.delete<PartidaDaApi>(rota));
   }
 
-  /** Só para quem criou a partida. */
+  /** Chama o primeiro da lista de espera. */
+  oferecerVaga(codigo: string, pessoa: string): Promise<PartidaDaApi> {
+    const corpo: OfertaDeVaga = { pessoa };
+    return this.postar(`${daPartida(codigo)}/oferta`, corpo);
+  }
+
+  /** Tira um confirmado ou alguém da lista de espera. Não tem volta. */
+  removerJogador(codigo: string, pessoa: string): Promise<PartidaDaApi> {
+    const rota = endereco(`${daPartida(codigo)}/jogadores/${pessoa}`);
+    return esperar(this.http.delete<PartidaDaApi>(rota));
+  }
+
+  /** Só para o organizador. */
   adicionarCoOrganizador(codigo: string, pessoa: string): Promise<PartidaDaApi> {
     const corpo: NovoCoOrganizador = { pessoa };
     return this.postar(`${daPartida(codigo)}/organizadores`, corpo);

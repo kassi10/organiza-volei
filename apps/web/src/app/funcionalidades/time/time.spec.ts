@@ -267,7 +267,7 @@ describe('Fixos e co-organizadores', () => {
     ['sem vaga', FIXOS, { vagasRestantes: 0 }, 'Não há vaga para convidar mais ninguém.'],
     ['quem não organiza', FIXOS, { souAdmin: false }, 'Só quem organiza a partida'],
     ['depois do começo', FIXOS, { inicio: '2026-12-19T22:00:00.000Z' }, 'Este jogo já começou.'],
-    ['co-organizador', ORGANIZADORES, { souOrganizador: false }, 'Só quem criou a partida'],
+    ['co-organizador', ORGANIZADORES, { souOrganizador: false }, 'Só o organizador'],
     ['com 5', ORGANIZADORES, { coOrganizadores: CINCO }, 'Uma partida tem até 5'],
   ])('a busca não abre: %s', async (_nome, rota, mudancas, mensagem) => {
     const tela = await abrir(rota);
@@ -293,11 +293,7 @@ describe('Fixos e co-organizadores', () => {
       await tela.router.navigateByUrl(PARTIDA, { state: { criada } });
       await tela.pronta();
       const links = [...tela.elemento.querySelectorAll('.criada a')].map(textoDe);
-      expect(links).toEqual([
-        'Compartilhar',
-        'Adicionar fixos',
-        'Adicionar co-organizador',
-      ]);
+      expect(links).toEqual(['Compartilhar', 'Adicionar fixos', 'Adicionar co-organizador']);
     });
 
     it('o admin vê os convites pendentes, e cancela um (RN-83)', async () => {
@@ -346,7 +342,7 @@ describe('Fixos e co-organizadores', () => {
 
     it('o organizador tira um co-organizador, depois de confirmar', async () => {
       const tela = await abrirPartida({ coOrganizadores: [naPartida()] });
-      expect(texto(tela)).toContain('Organização Ana Souza Criou a partida Bia Lima');
+      expect(texto(tela)).toContain('Organização Ana Souza Organizador Bia Lima');
       tela.botao('Remover').click();
       await tela.pronta();
       expect(texto(tela)).toContain('Remover Bia Lima da organização?');
@@ -392,7 +388,7 @@ describe('Fixos e co-organizadores', () => {
         }),
       );
       await tela.pronta();
-      expect(texto(tela)).not.toContain('Criou a partida');
+      expect(texto(tela)).not.toContain('Organizador');
       expect(texto(tela)).toContain('Sua vaga está confirmada');
     });
 
