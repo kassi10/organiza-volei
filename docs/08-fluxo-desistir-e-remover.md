@@ -1,10 +1,12 @@
 # Fluxo: Desistir e remover jogadores
 
-> Última atualização: 01/12/2026
+> Última atualização: 23/12/2026
 >
 > Legenda: **[DEFINIDO]** decidido com o dono do produto · **[PROPOSTA]** sugestão, ainda precisa de validação · **[FUTURO]** fora do MVP
 >
 > Este documento descreve o passo a passo em texto. As telas serão desenhadas depois, junto com os outros fluxos (D-29).
+
+> **Construído em 23/12/2026**, com uma diferença: a fila ainda não anda sozinha. Onde este documento diz que a vaga vai para a lista de espera, o admin é avisado e toca em **Oferecer a vaga** (RN-132 e D-122).
 
 ## 1. Para que serve
 

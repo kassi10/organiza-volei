@@ -203,6 +203,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-25 [DEFINIDO]** O admin só pode adicionar um fixo se houver vaga. O convite já ocupa a vaga.
 - **RN-123 [DEFINIDO]** Cada pessoa pode ser chamada até **3 vezes** para a mesma partida, contando os convites cancelados (D-112).
 - **RN-26 [DEFINIDO]** O fixo não passa por aprovação. Ele confirma a presença ao abrir o link da partida, que o admin compartilha no grupo do WhatsApp. O app gera uma mensagem pronta com o link para facilitar.
+  - **[DEFINIDO]** Quem é convidado também recebe um aviso por notificação e e-mail, com o prazo para responder (D-121). O admin que convida a si mesmo não recebe.
 - **RN-27 [DEFINIDO]** O convite reserva a vaga até o prazo para fechar. Se o fixo não confirmar até lá, ou recusar o convite, a vaga é liberada e oferecida à lista de espera. Recusar o convite não gera registro de desistência.
   - **[DEFINIDO]** Se o convite for feito depois do prazo para fechar, a vaga fica reservada até 2 horas antes do jogo. Se for feito nas últimas 2 horas, até o jogo começar (D-107).
 - **RN-65 [DEFINIDO]** O fixo é reconhecido pela conta que o admin adicionou. Se a pessoa entrar com outra conta, é tratada como qualquer outra e precisa pedir para participar.
@@ -282,6 +283,9 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-72 [DEFINIDO]** Quem está na lista de espera vê a **posição** dele na fila.
 - **RN-73 [DEFINIDO]** Quem está na lista de espera pode **sair a qualquer momento**, sem registro de desistência. Para voltar, precisa fazer um pedido novo, que passa por aprovação.
 - **RN-75 [DEFINIDO]** Se uma vaga abre e a lista de espera está vazia, os admins recebem um aviso com a mensagem pronta para compartilhar o link de novo no grupo (RN-42).
+- **RN-132 [DEFINIDO]** Enquanto a oferta automática (RN-38 a RN-45) não existe, **o admin oferece a vaga** ao primeiro da lista de espera (D-122).
+  - A oferta funciona como um convite: guarda a vaga, avisa a pessoa e vence no prazo da RN-27. Quem não aceita ou não responde sai da lista e pode pedir de novo (D-123).
+  - As vagas livres são primeiro de quem está na lista. Um pedido aprovado ou um fixo novo só ocupa o que sobrar.
 - **RN-76 [DEFINIDO]** O admin **não muda a ordem** da lista de espera, porque todos que estão nela já foram aprovados por ele. Ele pode remover alguém da fila (RN-68).
 - **RN-77 [DEFINIDO]** O app guarda o resultado de cada oferta: aceita, recusada ou sem resposta. Esse número mostra se os avisos gratuitos dão conta (ver o documento 03, seção 3).
 
@@ -328,7 +332,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
 - **RN-101 [DEFINIDO]** A justificativa de uma falta pode ser escrita a qualquer momento, mesmo depois das 48 horas, e pode ser editada.
 - **RN-78 [DEFINIDO]** Enquanto está confirmado, o jogador vê até quando pode desistir sem registro, por exemplo: "Pode desistir sem registro até qua 03/12 às 20h".
 - **RN-79 [DEFINIDO]** Quem desiste depois do prazo pode escrever uma **justificativa opcional**, que aparece junto da desistência tardia, como nas faltas.
-- **RN-80 [DEFINIDO]** Os admins são avisados a cada desistência, com o nome de quem recebeu a oferta da vaga.
+- **RN-80 [DEFINIDO]** Os admins são avisados a cada desistência, com o nome de quem recebeu a oferta da vaga. Enquanto é o admin quem oferece (RN-132), o e-mail diz quem é o próximo da fila. O nome não aparece na notificação (D-124).
 - **RN-81 [DEFINIDO]** Quando o organizador que joga desiste, a organização passa **automaticamente e obrigatoriamente** para outra pessoa. Antes de desistir, ele vê quem vai assumir.
   - Assume um **co-organizador**, se houver, jogando ou não.
   - **[DEFINIDO]** Se houver mais de um co-organizador, assume quem virou co-organizador primeiro.
