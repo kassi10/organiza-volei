@@ -9,3 +9,24 @@ export interface InscricaoDeAviso {
   p256dh: string;
   auth: string;
 }
+
+/** Uma linha do sino, com o texto pronto. */
+export interface NotificacaoDaApi {
+  id: string;
+  titulo: string;
+  /** 'Vôlei de quadra, qui 24/12 às 20h' */
+  jogo: string;
+  /** O caminho no site, como '/p/abcde23456'. */
+  rota: string;
+  criadaEm: string;
+  nova: boolean;
+}
+
+export interface NotificacoesNovas {
+  quantas: number;
+}
+
+/** Marca como lidas as criadas até este instante. */
+export interface NotificacoesLidas {
+  ate: string;
+}

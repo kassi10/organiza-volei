@@ -47,6 +47,11 @@
   - **[DEFINIDO]** Ao excluir a conta, os dados pessoais são apagados. As participações em partidas passadas continuam registradas, mas sem o nome da pessoa.
 - **RN-08 [FUTURO]** O jogador terá um nível (iniciante, intermediário ou avançado). Quem define esse nível ainda está em aberto.
 - **RN-102 [DEFINIDO]** Quem está logado vê três abas: **Jogos**, **Minhas partidas** e **Perfil**. O menu delas fica sempre à vista, também fora das abas, menos no login e nos textos legais (D-118). O app sempre abre em Jogos. Quando há algo pendente, aparece um aviso no topo que leva a Minhas partidas.
+- **RN-133 [DEFINIDO]** Quem está logado vê um **sino** no cabeçalho, com quantas notificações são novas (D-127). Ele abre a lista das últimas 30.
+  - Entram os mesmos avisos que vão por e-mail e pelo celular. Os pedidos entram um a um, com o nome.
+  - **Só no sino**, os admins veem quem aceitou o convite.
+  - Abrir a lista marca como lidas as que ela mostrou. Tocar numa delas abre a partida ou os pedidos.
+  - Cada notificação dura 30 dias.
 - **RN-103 [DEFINIDO]** Em Minhas partidas, a seção **Precisa de você** reúne tudo o que espera uma resposta da pessoa e tem prazo, com o prazo mais próximo primeiro:
   - para o jogador: oferta de vaga, nova confirmação e convite de fixo;
   - para o admin: pedidos para aprovar, decisão de prazo vencido sem o mínimo, local a definir com o time já fechado e a pergunta "O jogo aconteceu?".
@@ -342,7 +347,7 @@ Ter vaga ou não é uma informação separada da situação. Uma partida aberta,
   - Se não houver co-organizador nem outro confirmado, o organizador não pode desistir. Ele só pode cancelar a partida.
   - O organizador que não joga não ocupa vaga, então não tem do que desistir. Sair da organização sem jogar fica fora do MVP.
 - **RN-82 [DEFINIDO]** O co-organizador que joga e desiste deixa só a vaga e continua como co-organizador.
-- **RN-83 [DEFINIDO]** O admin pode **cancelar o convite** de um fixo que ainda não respondeu. A vaga vai para a lista de espera. Isso não fica registrado e não impede a pessoa de pedir para participar depois.
+- **RN-83 [DEFINIDO]** O admin pode **cancelar o convite** de um fixo que ainda não respondeu. A vaga vai para a lista de espera. Isso não fica registrado e não impede a pessoa de pedir para participar depois. **A pessoa não é avisada**: nem por e-mail, nem por notificação, nem no sino, de onde o convite também sai (D-128). O mesmo vale para a oferta de vaga cancelada.
   - **[DEFINIDO]** A pessoa recebe um aviso de que o convite foi cancelado.
 - **RN-84 [DEFINIDO]** Remover alguém pede **confirmação**, porque não tem volta (RN-68). A pessoa removida recebe um aviso neutro, sem motivo, com sugestões de outros jogos com vaga no mesmo dia. A remoção **não entra no histórico**.
 - **RN-51 [DEFINIDO]** No MVP **não existe punição**. Desistências tardias e faltas só ficam **registradas** no histórico do jogador, para uso futuro.

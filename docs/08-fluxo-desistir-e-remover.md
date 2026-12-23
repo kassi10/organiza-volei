@@ -161,7 +161,7 @@ Serve para corrigir um convite, por exemplo quando o admin convidou a pessoa err
 1. Na lista de confirmados, o fixo que ainda não respondeu aparece como "convite pendente", com o botão **Cancelar convite**.
 2. Ao cancelar, a vaga reservada pelo convite vai para a lista de espera (RN-27).
 3. **Não fica registrado** e **não impede** a pessoa de pedir para participar depois.
-4. **[DEFINIDO]** A pessoa recebe um aviso de que o convite foi cancelado.
+4. **[DEFINIDO]** A pessoa não é avisada, e o convite sai do sino dela (D-128).
 
 ## 7. Avisos deste fluxo
 

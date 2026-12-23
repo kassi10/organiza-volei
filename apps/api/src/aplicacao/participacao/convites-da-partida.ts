@@ -1,7 +1,6 @@
 import {
   cancelarConvite,
   convidar,
-  ehOferta,
   limiteDoConvite,
   oferecerVaga,
 } from '../../dominio/participacao/convidar.js';
@@ -62,7 +61,7 @@ export class ConvitesDaPartida {
       const oferta = oferecerVaga(partida, atual, await this.fila(partida), admin, agora);
       if (oferta !== atual) {
         await participacoes.salvar([oferta]);
-        await this.chamar(partida, [oferta], admin, agora);
+        await this.chamar(partida, [oferta], admin, agora, true);
       }
     });
   }
@@ -89,6 +88,7 @@ export class ConvitesDaPartida {
     });
   }
 
+  /** A pessoa não é avisada, e o convite sai do sino dela (RN-83). */
   cancelar(admin: string, codigo: string, pessoaId: string): Promise<PartidaVista> {
     const { avisos, participacoes } = this.deps;
     return this.mudar(admin, codigo, [pessoaId], async (partida, agora) => {
@@ -99,16 +99,7 @@ export class ConvitesDaPartida {
         return;
       }
       await participacoes.salvar([nova]);
-      if (pessoaId !== admin) {
-        await avisos.avisar(
-          [pessoaId],
-          {
-            tipo: ehOferta(atual) ? 'oferta-cancelada' : 'convite-cancelado',
-            codigo: partida.codigo,
-          },
-          agora,
-        );
-      }
+      await avisos.esquecerConvite(pessoaId, partida.codigo);
     });
   }
 
@@ -118,6 +109,7 @@ export class ConvitesDaPartida {
     novas: readonly Participacao[],
     admin: string,
     agora: Date,
+    oferta = false,
   ): Promise<void> {
     const { agenda, avisos } = this.deps;
     for (const { pessoaId } of novas) {
@@ -129,7 +121,7 @@ export class ConvitesDaPartida {
       });
     }
     const chamadas = novas.map(({ pessoaId }) => pessoaId).filter((id) => id !== admin);
-    await avisos.avisar(chamadas, { tipo: 'convidado', codigo }, agora);
+    await avisos.avisar(chamadas, { tipo: 'convidado', codigo, oferta }, agora);
   }
 
   private fila(partida: Partida): Promise<Participacao[]> {

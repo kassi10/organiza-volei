@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { AgendaPostgres } from '../../src/adaptadores/saida/postgres/agenda-postgres.js';
 import { EmailsDeAvisoPostgres } from '../../src/adaptadores/saida/postgres/emails-de-aviso-postgres.js';
+import { SinoPostgres } from '../../src/adaptadores/saida/postgres/sino-postgres.js';
 import { InscricoesPostgres } from '../../src/adaptadores/saida/postgres/inscricoes-postgres.js';
 import { ParticipacoesPostgres } from '../../src/adaptadores/saida/postgres/participacoes-postgres.js';
 import { PartidasPostgres } from '../../src/adaptadores/saida/postgres/partidas-postgres.js';
@@ -232,6 +233,7 @@ describe('Participações com o Postgres', () => {
     const avisos = new Avisos({
       agenda,
       inscricoes: new InscricoesPostgres(teste.banco),
+      sino: new SinoPostgres(teste.banco),
       comNotificacao: false,
     });
     const deps = { agenda, relogio, partidas, participacoes, pessoas, avisos };

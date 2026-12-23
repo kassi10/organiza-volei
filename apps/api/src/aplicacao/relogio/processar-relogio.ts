@@ -20,6 +20,8 @@ interface Dependencias {
   fila: FilaDeTarefas;
   executores: ExecutorDeTarefa[];
   monitor: MonitorDoRelogio;
+  /** Apaga o que venceu. Uma falha não atrapalha as tarefas. */
+  limpar?: (agora: Date) => Promise<void>;
   limite?: number;
 }
 
@@ -46,6 +48,7 @@ export class ProcessarRelogio {
       resultado[desfecho] += 1;
     }
 
+    await this.limpar(agora);
     await this.avisarMonitor();
     return resultado;
   }
@@ -93,6 +96,14 @@ export class ProcessarRelogio {
     await this.deps.transacao.executar(() =>
       this.deps.fila.registrarFalha(tarefa.id, mensagemDe(erro), proximaTentativaEm),
     );
+  }
+
+  private async limpar(agora: Date): Promise<void> {
+    try {
+      await this.deps.limpar?.(agora);
+    } catch (erro) {
+      console.error(`A limpeza do relógio falhou: ${mensagemDe(erro)}`);
+    }
   }
 
   private async avisarMonitor(): Promise<void> {

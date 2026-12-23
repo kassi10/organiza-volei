@@ -7,6 +7,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import { Avisos } from '../avisos/avisos.js';
 import { AvisosDosPedidos } from '../avisos/avisos-dos-pedidos.js';
@@ -43,7 +44,7 @@ describe('MinhaParticipacao', () => {
     minha = new MinhaParticipacao({
       ...deps,
       transacao: new TransacaoFalsa(),
-      avisos: new Avisos({ agenda, inscricoes, comNotificacao: false }),
+      avisos: new Avisos({ agenda, inscricoes, sino: new SinoEmMemoria(), comNotificacao: false }),
       avisosDosPedidos: new AvisosDosPedidos({ agenda, partidas }),
     });
     ver = new VerPartida(deps);

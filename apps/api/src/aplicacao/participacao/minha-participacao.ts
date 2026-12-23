@@ -45,6 +45,7 @@ export class MinhaParticipacao {
       if (pedido !== atual) {
         await this.contarPedido(pessoaId, partida.id, agora);
         await this.deps.avisosDosPedidos.aoPedir(partida, agora);
+        await this.deps.avisos.contarNoSino('pediu', partida, pessoaId, agora);
       }
       return pedido;
     });
@@ -57,9 +58,13 @@ export class MinhaParticipacao {
 
   /** O fixo responde ao convite (RN-26). */
   confirmar(pessoaId: string, codigo: string, posicoes: readonly Posicao[]): Promise<PartidaVista> {
-    return this.mudar(pessoaId, codigo, (partida, atual, agora) =>
-      confirmarPresenca(partida, atual, posicoes, agora),
-    );
+    return this.mudar(pessoaId, codigo, async (partida, atual, agora) => {
+      const nova = confirmarPresenca(partida, atual, posicoes, agora);
+      if (atual?.situacao === 'convidado') {
+        await this.deps.avisos.contarNoSino('aceitou', partida, pessoaId, agora);
+      }
+      return nova;
+    });
   }
 
   recusarConvite(pessoaId: string, codigo: string): Promise<PartidaVista> {

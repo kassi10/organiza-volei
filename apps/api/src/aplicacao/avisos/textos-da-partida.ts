@@ -2,6 +2,8 @@ import type { Modalidade } from '../../dominio/partida/opcoes.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { MotivoDaRecusa } from '../../dominio/participacao/participacao.js';
 
+type Jogo = Pick<Partida, 'modalidade' | 'inicio'>;
+
 const FUSO = 'America/Sao_Paulo';
 const DIA = new Intl.DateTimeFormat('pt-BR', {
   timeZone: FUSO,
@@ -28,13 +30,18 @@ export const MOTIVO: Record<MotivoDaRecusa, string> = {
   historico: 'histórico de faltas ou desistências tardias',
 };
 
-export function nomeDaModalidade({ modalidade }: Partida): string {
+export function nomeDaModalidade({ modalidade }: Pick<Partida, 'modalidade'>): string {
   return MODALIDADE[modalidade];
 }
 
 /** 'Vôlei de quadra, qui 24/12' */
-export function jogoDoDia(partida: Partida): string {
+export function jogoDoDia(partida: Jogo): string {
   return `${nomeDaModalidade(partida)}, ${dia(partida.inicio)}`;
+}
+
+/** 'Vôlei de quadra, qui 24/12 às 20h' */
+export function jogoEHora(partida: Jogo): string {
+  return `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
 }
 
 /** 'qui 24/12 às 20h' */
@@ -43,7 +50,7 @@ export function diaEHora(instante: Date): string {
 }
 
 /** 'às 20h', 'às 19h30' ou 'à 1h' */
-export function horaDoJogo({ inicio }: Partida): string {
+export function horaDoJogo({ inicio }: Pick<Partida, 'inicio'>): string {
   return horaDe(inicio);
 }
 

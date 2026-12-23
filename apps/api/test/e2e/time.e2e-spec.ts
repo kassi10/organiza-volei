@@ -82,6 +82,40 @@ describe('Fixos e co-organizadores', () => {
     ]);
   });
 
+  it('o sino mostra o que aconteceu, até a pessoa ler (RN-133)', async () => {
+    await api.chamar('get', '/notificacoes').expect(401);
+    await api.chamar('get', '/notificacoes/novas').expect(401);
+    await api.chamar('post', '/notificacoes/lidas').send({}).expect(401);
+
+    await convidar(ana, bia);
+    const doConvite = await api.chamar('get', '/notificacoes', bia).expect(200);
+    expect(doConvite.body).toMatchObject([
+      { titulo: 'Você recebeu um convite para jogar', nova: true },
+    ]);
+    await api
+      .chamar('post', `${rota}/presenca`, bia)
+      .send({ posicoes: ['central'] })
+      .expect(200);
+
+    const { body } = await api.chamar('get', '/notificacoes', ana).expect(200);
+    expect(body).toEqual([
+      {
+        id: expect.any(String),
+        titulo: 'Bia Lima aceitou o convite',
+        jogo: 'Vôlei de quadra, qui 24/12 às 20h',
+        rota: rota.replace('/partidas/', '/p/'),
+        criadaEm: expect.any(String),
+        nova: true,
+      },
+    ]);
+    const novas = async () => (await api.chamar('get', '/notificacoes/novas', ana)).body;
+    expect(await novas()).toEqual({ quantas: 1 });
+    await api.chamar('post', '/notificacoes/lidas', ana).send({ ate: 'ontem' }).expect(400);
+    const lidas = { ate: body[0].criadaEm };
+    await api.chamar('post', '/notificacoes/lidas', ana).send(lidas).expect(204);
+    expect(await novas()).toEqual({ quantas: 0 });
+  });
+
   it('não vou, e depois pede como qualquer outra pessoa (RN-65)', async () => {
     await convidar(ana, bia);
     const recusou = await api.chamar('delete', `${rota}/presenca`, bia).expect(200);
@@ -91,13 +125,13 @@ describe('Fixos e co-organizadores', () => {
     expect((await ver(bia)).minha?.situacao).toBe('pendente');
   });
 
-  it('cancelar o convite avisa a pessoa por e-mail (RN-83)', async () => {
+  it('cancelar o convite não avisa a pessoa (RN-83)', async () => {
     await convidar(ana, bia);
     await api.chamar('delete', `${rota}/convites/${bia.id}`, ana).expect(200);
     await api.passarRelogio();
-    expect(api.emails.enviados.map(({ para, assunto }) => [para, assunto])).toEqual([
-      ['bia@exemplo.com', 'Seu convite foi cancelado: Vôlei de quadra, qui 24/12 às 20h'],
-    ]);
+    expect(api.emails.enviados).toEqual([]);
+    const sino = await api.chamar('get', '/notificacoes', bia).expect(200);
+    expect(sino.body).toEqual([]);
     await api
       .chamar('post', `${rota}/presenca`, bia)
       .send({ posicoes: ['central'] })

@@ -7,6 +7,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import { SegredosDoNode } from '../../adaptadores/saida/segredos/segredos-do-node.js';
 import type { DadosDaPartida } from '../../dominio/partida/criar-partida.js';
@@ -43,6 +44,7 @@ describe('Partidas', () => {
     const avisos = new Avisos({
       agenda: new AgendaFalsa(),
       inscricoes: new InscricoesEmMemoria(),
+      sino: new SinoEmMemoria(),
       comNotificacao: false,
     });
     criar = new CriarPartida({ ...deps, transacao, segredos, avisos });

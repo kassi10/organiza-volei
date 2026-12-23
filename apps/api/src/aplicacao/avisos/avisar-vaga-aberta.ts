@@ -1,5 +1,6 @@
 import { adminsDa, type Partida } from '../../dominio/partida/partida.js';
-import type { Avisos, ComoSaiu } from './avisos.js';
+import type { Avisos } from './avisos.js';
+import type { ComoSaiu } from './tipos-de-aviso.js';
 
 /** Quem deixou a vaga, como, e quem ficou com a organização, se ela mudou. */
 export interface Saida {

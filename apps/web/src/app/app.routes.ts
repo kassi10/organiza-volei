@@ -46,6 +46,12 @@ export const routes: Routes = [
       import('./funcionalidades/criar-partida/criar-partida.page').then((m) => m.CriarPartidaPage),
   },
   {
+    path: 'notificacoes',
+    ...COM_LOGIN,
+    loadComponent: () =>
+      import('./funcionalidades/notificacoes/notificacoes.page').then((m) => m.NotificacoesPage),
+  },
+  {
     path: 'painel',
     ...COM_LOGIN,
     loadComponent: () => import('./funcionalidades/painel/painel.page').then((m) => m.PainelPage),

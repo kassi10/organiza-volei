@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { NotificacoesController } from '../adaptadores/entrada/http/notificacoes.controller.js';
 import { AvisosController } from '../adaptadores/entrada/http/avisos.controller.js';
 import { NotificacaoWebPush } from '../adaptadores/saida/push/notificacao-web-push.js';
 import { BancoPostgres } from '../adaptadores/saida/postgres/banco-postgres.js';
 import { EmailsDeAvisoPostgres } from '../adaptadores/saida/postgres/emails-de-aviso-postgres.js';
 import { InscricoesPostgres } from '../adaptadores/saida/postgres/inscricoes-postgres.js';
+import { SinoPostgres } from '../adaptadores/saida/postgres/sino-postgres.js';
 import { Aparelhos } from '../aplicacao/avisos/aparelhos.js';
 import { AvisarDosPedidos } from '../aplicacao/avisos/avisar-dos-pedidos.js';
 import { Avisos } from '../aplicacao/avisos/avisos.js';
@@ -11,6 +13,7 @@ import { AvisosDosPedidos } from '../aplicacao/avisos/avisos-dos-pedidos.js';
 import { EnviarEmailDeAviso } from '../aplicacao/avisos/enviar-email-de-aviso.js';
 import { EnviarNotificacaoDeAviso } from '../aplicacao/avisos/enviar-notificacao-de-aviso.js';
 import { LembrarDosPedidos } from '../aplicacao/avisos/lembrar-dos-pedidos.js';
+import { MeuSino } from '../aplicacao/avisos/meu-sino.js';
 import { MontarAviso } from '../aplicacao/avisos/montar-aviso.js';
 import { type Agenda, AGENDA } from '../aplicacao/portas/agenda.js';
 import { EMAILS_DE_AVISO, type EmailsDeAviso } from '../aplicacao/portas/emails-de-aviso.js';
@@ -24,6 +27,7 @@ import { type Participacoes, PARTICIPACOES } from '../aplicacao/portas/participa
 import { type Partidas, PARTIDAS } from '../aplicacao/portas/partidas.js';
 import { type Pessoas, PESSOAS } from '../aplicacao/portas/pessoas.js';
 import { type Relogio, RELOGIO } from '../aplicacao/portas/relogio.js';
+import { type Sino, SINO } from '../aplicacao/portas/sino.js';
 import { type Transacao, TRANSACAO } from '../aplicacao/portas/transacao.js';
 import { type Configuracao, CONFIGURACAO } from '../configuracao.js';
 import { ContaModule } from './conta.module.js';
@@ -32,12 +36,22 @@ import { RepositoriosDaPartidaModule } from './repositorios-da-partida.module.js
 
 @Module({
   imports: [ContaModule, EmailModule, RepositoriosDaPartidaModule],
-  controllers: [AvisosController],
+  controllers: [AvisosController, NotificacoesController],
   providers: [
     {
       provide: INSCRICOES,
       inject: [BancoPostgres],
       useFactory: (banco: BancoPostgres) => new InscricoesPostgres(banco),
+    },
+    {
+      provide: SINO,
+      inject: [BancoPostgres],
+      useFactory: (banco: BancoPostgres) => new SinoPostgres(banco),
+    },
+    {
+      provide: MeuSino,
+      inject: [RELOGIO, SINO],
+      useFactory: (relogio: Relogio, sino: Sino) => new MeuSino({ relogio, sino }),
     },
     {
       provide: Aparelhos,
@@ -59,9 +73,13 @@ import { RepositoriosDaPartidaModule } from './repositorios-da-partida.module.js
     },
     {
       provide: Avisos,
-      inject: [AGENDA, INSCRICOES, CONFIGURACAO],
-      useFactory: (agenda: Agenda, inscricoes: Inscricoes, { chavesDeNotificacao }: Configuracao) =>
-        new Avisos({ agenda, inscricoes, comNotificacao: chavesDeNotificacao !== null }),
+      inject: [AGENDA, INSCRICOES, SINO, CONFIGURACAO],
+      useFactory: (
+        agenda: Agenda,
+        inscricoes: Inscricoes,
+        sino: Sino,
+        { chavesDeNotificacao }: Configuracao,
+      ) => new Avisos({ agenda, inscricoes, sino, comNotificacao: chavesDeNotificacao !== null }),
     },
     {
       provide: AvisosDosPedidos,
@@ -111,6 +129,7 @@ import { RepositoriosDaPartidaModule } from './repositorios-da-partida.module.js
   ],
   exports: [
     Avisos,
+    MeuSino,
     AvisosDosPedidos,
     AvisarDosPedidos,
     LembrarDosPedidos,

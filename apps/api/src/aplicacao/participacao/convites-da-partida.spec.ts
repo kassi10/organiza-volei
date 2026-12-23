@@ -7,6 +7,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import { Avisos, lerAviso } from '../avisos/avisos.js';
@@ -36,11 +37,13 @@ describe('Fixos e co-organizadores', () => {
   let organizacao: OrganizacaoDaPartida;
   let vencer: VencerConvite;
   let ver: VerPartida;
+  let sino: SinoEmMemoria;
   let montar: MontarAviso;
 
   beforeEach(async () => {
     relogio = new RelogioFalso('2026-12-19T12:00:00Z');
     agenda = new AgendaFalsa();
+    sino = new SinoEmMemoria();
     partidas = new PartidasEmMemoria();
     participacoes = new ParticipacoesEmMemoria(partidas);
     pessoas = new PessoasEmMemoria();
@@ -52,6 +55,7 @@ describe('Fixos e co-organizadores', () => {
     const avisos = new Avisos({
       agenda,
       inscricoes: new InscricoesEmMemoria(),
+      sino,
       comNotificacao: false,
     });
     const deps = { relogio, agenda, partidas, participacoes, pessoas, avisos };
@@ -238,31 +242,34 @@ describe('Fixos e co-organizadores', () => {
     });
   });
 
+  it('quem aceita o convite aparece no sino dos admins, sem e-mail (RN-133)', async () => {
+    await convites.convidar(ANA, CODIGO, [BIA]);
+    agenda.tarefas = [];
+    await minha.confirmar(BIA, CODIGO, ['central']);
+    await minha.confirmar(BIA, CODIGO, ['central']);
+    // Com a Bia, a partida atinge o mínimo.
+    expect(sino.resumo().slice(1)).toEqual([
+      [ANA, 'aceitou', BIA],
+      [ANA, 'partida-confirmada', null],
+    ]);
+    expect(avisados()).toEqual([[ANA, 'partida-confirmada']]);
+  });
+
   describe('cancelar o convite (RN-83)', () => {
     beforeEach(() => convites.convidar(ANA, CODIGO, [BIA]));
 
-    it('libera a vaga e avisa a pessoa, uma vez só', async () => {
+    it('libera a vaga, não avisa a pessoa, e o convite sai do sino dela (RN-83)', async () => {
+      expect(sino.resumo()).toEqual([[BIA, 'convidado', null]]);
       const vista = await convites.cancelar(ANA, CODIGO, BIA);
-      await convites.cancelar(ANA, CODIGO, BIA);
 
       expect(vista).toMatchObject({ convidados: [], vagasRestantes: 2 });
-      expect(avisadosDepoisDoConvite()).toEqual([[BIA, 'convite-cancelado']]);
-      const aviso = { tipo: 'convite-cancelado' as const, codigo: CODIGO };
-      expect(await montar.executar(BIA, aviso, relogio.agora())).toMatchObject({
-        assunto: 'Seu convite foi cancelado: Vôlei de quadra, qui 24/12 às 20h',
-        paragrafos: ['Se quiser jogar, você ainda pode pedir para participar.'],
-        botao: { rota: `/p/${CODIGO}` },
-      });
+      expect(avisadosDepoisDoConvite()).toEqual([]);
+      expect(sino.todas).toEqual([]);
+      const convite = { tipo: 'convidado' as const, codigo: CODIGO };
+      expect(await montar.executar(BIA, convite, relogio.agora())).toBeNull();
     });
 
-    it('convidada de novo antes do envio, a pessoa não recebe o aviso', async () => {
-      await convites.cancelar(ANA, CODIGO, BIA);
-      await convites.convidar(ANA, CODIGO, [BIA]);
-      const aviso = { tipo: 'convite-cancelado' as const, codigo: CODIGO };
-      expect(await montar.executar(BIA, aviso, relogio.agora())).toBeNull();
-    });
-
-    it('chamar e cancelar sem parar não enche a pessoa de avisos (RN-123)', async () => {
+    it('chamar e cancelar sem parar tem limite (RN-123)', async () => {
       await convites.cancelar(ANA, CODIGO, BIA);
       for (let i = 0; i < 2; i++) {
         await convites.convidar(ANA, CODIGO, [BIA]);
@@ -271,7 +278,6 @@ describe('Fixos e co-organizadores', () => {
       await expect(convites.convidar(ANA, CODIGO, [CAIO, BIA])).rejects.toEqual(
         erro('MUITOS_CONVITES'),
       );
-      expect(avisadosDepoisDoConvite()).toHaveLength(3);
       expect(await situacaoDe(CAIO)).toBeUndefined();
     });
 
@@ -485,14 +491,14 @@ describe('Fixos e co-organizadores', () => {
       expect(vista.souConfirmado).toBe(true);
     });
 
-    it('cancelada, a pessoa volta para o lugar dela e é avisada', async () => {
+    it('cancelada, a pessoa volta para o lugar dela, sem aviso', async () => {
       await convites.oferecer(ANA, CODIGO, CAIO);
+      expect(sino.todas.at(-1)).toMatchObject({ pessoaId: CAIO, dados: { oferta: true } });
       agenda.tarefas = [];
       const { fila } = await convites.cancelar(ANA, CODIGO, CAIO);
       expect(fila!.map(({ pessoaId }) => pessoaId)).toEqual([CAIO, DUDA]);
-      expect(avisados()).toEqual([[CAIO, 'oferta-cancelada']]);
-      const aviso = { tipo: 'oferta-cancelada' as const, codigo: CODIGO };
-      expect(await montar.executar(CAIO, aviso, relogio.agora())).not.toBeNull();
+      expect(avisados()).toEqual([]);
+      expect(sino.resumo()).not.toContainEqual([CAIO, 'convidado', null]);
     });
 
     it('sem resposta até o prazo, sai da fila e os admins sabem', async () => {
