@@ -80,11 +80,13 @@ export class PedidosDaPartida {
       const horarios = await outrasNoHorario(participacoes, partida, ids, agora);
       const jaJoga = ({ pessoaId }: Participacao) => horarios.get(pessoaId)!.joga !== null;
 
+      const naFila = await participacoes.nasPartidas([partida.id], ['espera']);
       const respondidas = aprovar(
         partida,
         pediram.filter((pedido) => !jaJoga(pedido)),
         admin,
         agora,
+        naFila.length,
       );
       const saiuDe = new Map<string, string[]>();
       for (const { pessoaId, situacao } of respondidas) {

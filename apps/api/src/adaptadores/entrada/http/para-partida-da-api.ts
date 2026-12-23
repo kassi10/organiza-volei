@@ -1,11 +1,13 @@
 import type {
   MeuHorario,
   OutroJogo,
+  JogadorNaPartida,
   PartidaDaApi,
   PessoaNaPartida,
   ResumoDaPartida,
 } from '@voleka/contratos';
 import type {
+  Jogador,
   PartidaVista,
   PessoaNaPartida as PessoaNaPartidaVista,
 } from '../../../aplicacao/partida/partida-vista.js';
@@ -46,7 +48,16 @@ export function paraPartidaDaApi(vista: PartidaVista): PartidaDaApi {
     souOrganizador: vista.souOrganizador,
     souConfirmado: vista.souConfirmado,
     organizador: vista.organizador,
-    confirmados: vista.confirmados,
+    confirmados:
+      vista.confirmados?.map(({ pessoaId, nome, eu, podeRemover, posicoes }) => ({
+        pessoa: pessoaId,
+        nome,
+        eu,
+        podeRemover,
+        posicoes,
+      })) ?? null,
+    fila: vista.fila?.map(paraJogadorDaApi) ?? null,
+    quemAssume: vista.quemAssume,
     orientacoes: vista.orientacoes,
     minha: vista.minha && {
       ...vista.minha,
@@ -78,4 +89,8 @@ function paraOutroJogo({ partida, minha }: LugarEmPartida): OutroJogo {
 
 function paraPessoaDaApi({ pessoaId, nome, eu }: PessoaNaPartidaVista): PessoaNaPartida {
   return { pessoa: pessoaId, nome, eu };
+}
+
+function paraJogadorDaApi(jogador: Jogador): JogadorNaPartida {
+  return { ...paraPessoaDaApi(jogador), podeRemover: jogador.podeRemover };
 }

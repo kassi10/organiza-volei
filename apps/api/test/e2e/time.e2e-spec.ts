@@ -1,3 +1,4 @@
+import { desistenciasTardias } from '../../src/adaptadores/saida/postgres/esquema/desistencias-tardias.js';
 import type { NovaPartida, PartidaDaApi, PessoaAchada } from '@voleka/contratos';
 import { randomUUID } from 'node:crypto';
 import { dadosDaPartida } from '../fakes/partida-de-teste.js';
@@ -69,6 +70,18 @@ describe('Fixos e co-organizadores', () => {
     expect((await ver(ana)).convidados).toEqual([]);
   });
 
+  it('quem é convidado recebe um e-mail com o prazo para responder (RN-26)', async () => {
+    await convidar(ana, bia);
+    await api.passarRelogio();
+    expect(api.emails.enviados).toMatchObject([
+      {
+        para: 'bia@exemplo.com',
+        assunto: 'Você recebeu um convite para jogar: Vôlei de quadra, qui 24/12 às 20h',
+        texto: expect.stringContaining('Sua vaga está guardada até qua 23/12 às 20h.'),
+      },
+    ]);
+  });
+
   it('não vou, e depois pede como qualquer outra pessoa (RN-65)', async () => {
     await convidar(ana, bia);
     const recusou = await api.chamar('delete', `${rota}/presenca`, bia).expect(200);
@@ -89,6 +102,50 @@ describe('Fixos e co-organizadores', () => {
       .chamar('post', `${rota}/presenca`, bia)
       .send({ posicoes: ['central'] })
       .expect(422);
+  });
+
+  it('desiste tarde, a fila anda pela oferta, e o removido não volta (RN-47, RN-68 e D-122)', async () => {
+    rota = await criada({ vagas: 2, minimo: 2, data: '2026-12-25' });
+    const pedido = { posicoes: ['central'], mensagem: '' };
+    const aprovar = (quem: PessoaDoTeste) =>
+      api
+        .chamar('post', `${rota}/pedidos/aprovar`, ana)
+        .send({ pessoas: [quem.id] })
+        .expect(200);
+    for (const quem of [bia, caio]) {
+      await api.chamar('post', `${rota}/pedido`, quem).send(pedido).expect(200);
+      await aprovar(quem);
+    }
+    expect((await ver(caio)).minha?.situacao).toBe('espera');
+
+    api.relogio.definir('2026-12-25T12:00:00Z');
+    await api
+      .chamar('post', `${rota}/desistencia`, bia)
+      .send({ justificativa: 'torci o tornozelo' })
+      .expect(200);
+    const tardias = await api.teste.banco.atual().select().from(desistenciasTardias);
+    expect(tardias).toMatchObject([{ pessoaId: bia.id, justificativa: 'torci o tornozelo' }]);
+
+    expect((await ver(ana)).fila).toMatchObject([{ pessoa: caio.id, podeRemover: true }]);
+    await api.chamar('post', `${rota}/oferta`, bia).send({ pessoa: caio.id }).expect(403);
+    await api.chamar('post', `${rota}/oferta`, ana).send({ pessoa: caio.id }).expect(200);
+    await api
+      .chamar('post', `${rota}/presenca`, caio)
+      .send({ posicoes: ['central'] })
+      .expect(200);
+
+    await api.chamar('delete', `${rota}/jogadores/${caio.id}`, bia).expect(403);
+    const removeu = await api.chamar('delete', `${rota}/jogadores/${caio.id}`, ana).expect(200);
+    expect(removeu.body.quantosConfirmados).toBe(1);
+    await api.chamar('post', `${rota}/pedido`, caio).send(pedido).expect(422);
+  });
+
+  it('o organizador desiste, e a organização passa adiante (RN-81)', async () => {
+    await api.chamar('post', `${rota}/desistencia`, ana).send({ justificativa: '' }).expect(422);
+    await api.chamar('post', `${rota}/organizadores`, ana).send({ pessoa: bia.id }).expect(200);
+    await api.chamar('post', `${rota}/desistencia`, ana).send({ justificativa: '' }).expect(200);
+    expect(await ver(bia)).toMatchObject({ souOrganizador: true, coOrganizadores: [] });
+    expect(await ver(ana)).toMatchObject({ souAdmin: false, minha: null });
   });
 
   it('o convite vence pelo relógio, no prazo para fechar (RN-27)', async () => {

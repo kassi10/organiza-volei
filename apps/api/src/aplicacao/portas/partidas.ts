@@ -28,6 +28,8 @@ export interface Partidas {
   naoComecaram(agora: Date): Promise<Partida[]>;
   /** Troca a lista inteira. Quem muda trava a partida antes. */
   salvarCoOrganizadores(partidaId: string, lista: readonly CoOrganizador[]): Promise<void>;
+  /** O novo organizador deixa de ser co-organizador (RN-81). Quem muda trava a partida antes. */
+  passarOrganizacao(partidaId: string, pessoaId: string): Promise<void>;
   avisosDosPedidos(partidaId: string): Promise<AvisosFeitos>;
   marcarAvisosDosPedidos(partidaId: string, feitos: Partial<AvisosFeitos>): Promise<void>;
 }

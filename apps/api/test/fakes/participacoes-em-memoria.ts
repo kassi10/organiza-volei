@@ -1,4 +1,4 @@
-import type { Participacoes } from '../../src/aplicacao/portas/participacoes.js';
+import type { DesistenciaTardia, Participacoes } from '../../src/aplicacao/portas/participacoes.js';
 import type { LugarEmPartida } from '../../src/dominio/participacao/outras.js';
 import type {
   Participacao,
@@ -11,6 +11,8 @@ import type { PartidasEmMemoria } from './partidas-em-memoria.js';
 /** Como no banco: quem está confirmado na partida é quem tem uma participação confirmada. */
 export class ParticipacoesEmMemoria implements Participacoes {
   private readonly feitos: { pessoaId: string; partidaId: string; feitoEm: Date }[] = [];
+
+  readonly desistencias: DesistenciaTardia[] = [];
 
   constructor(private readonly partidas: PartidasEmMemoria) {}
 
@@ -74,6 +76,10 @@ export class ParticipacoesEmMemoria implements Participacoes {
 
   async registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void> {
     this.feitos.push({ pessoaId, partidaId, feitoEm: agora });
+  }
+
+  async registrarDesistenciaTardia(desistencia: DesistenciaTardia): Promise<void> {
+    this.desistencias.push(desistencia);
   }
 
   async companheirosDe(pessoaId: string, agora: Date): Promise<Map<string, Date | null>> {

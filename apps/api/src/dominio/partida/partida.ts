@@ -59,6 +59,11 @@ export function vagasRestantes({ vagas, confirmados, convidados }: Partida): num
   return Math.max(vagas - confirmados.length - convidados.length, 0);
 }
 
+/** As vagas livres são primeiro de quem está na lista de espera (D-122). */
+export function vagasParaNovos(partida: Partida, naFila: number): number {
+  return Math.max(vagasRestantes(partida) - naFila, 0);
+}
+
 /** Só conta quem confirmou (RN-56). */
 export function faltamParaOMinimo({ minimo, confirmados }: Partida): number {
   return Math.max(minimo - confirmados.length, 0);

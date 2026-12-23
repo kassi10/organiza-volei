@@ -1,19 +1,11 @@
-import { and, count, countDistinct, gt, inArray, lte, type SQL, sql } from 'drizzle-orm';
+import { and, count, countDistinct, gt, lte, ne, type SQL, sql } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Janela, Medicoes } from '../../../aplicacao/portas/medicoes.js';
-import type { SituacaoDaParticipacao } from '../../../dominio/participacao/participacao.js';
 import type { BancoPostgres } from './banco-postgres.js';
 import { participacoes } from './esquema/participacoes.js';
 import { partidas } from './esquema/partidas.js';
 import { pessoas } from './esquema/pessoas.js';
 import { sessoes } from './esquema/sessoes.js';
-
-/**
- * As situações de quem teve o pedido aprovado, mesmo que tenha saído depois. Recusado não conta,
- * nem o convite de quem foi recusado antes (RN-33). As situações novas das desistências e da lista
- * de espera (funcionalidades 7 e 9) precisam ser pensadas aqui.
- */
-const APROVADOS: SituacaoDaParticipacao[] = ['confirmado', 'espera', 'cancelado'];
 
 /** As contagens do painel do root (D-120). */
 export class MedicoesPostgres implements Medicoes {
@@ -62,10 +54,14 @@ export class MedicoesPostgres implements Medicoes {
     return this.contar(participacoes, na(participacoes.pedidoEm, janela));
   }
 
+  /**
+   * Todo pedido respondido que não foi recusado, mesmo que a pessoa tenha saído depois. Convidar um
+   * fixo apaga a resposta antiga, e por isso o convite de quem foi recusado não conta (RN-33).
+   */
   pedidosAprovadosNa(janela: Janela): Promise<number> {
     return this.contar(
       participacoes,
-      and(na(participacoes.respondidoEm, janela), inArray(participacoes.situacao, APROVADOS)),
+      and(na(participacoes.respondidoEm, janela), ne(participacoes.situacao, 'recusado')),
     );
   }
 

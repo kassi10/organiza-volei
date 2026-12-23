@@ -2,9 +2,12 @@ import { ErroDeRegra } from '../../dominio/comum/erro-de-regra.js';
 import { confirmarPresenca, recusarConvite } from '../../dominio/participacao/convidar.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { type DadosDoPedido, mudarPosicao, pedir, sair } from '../../dominio/participacao/pedir.js';
+import { desistir, quemAssume } from '../../dominio/participacao/sair-da-vaga.js';
+import { lerTexto } from '../../dominio/partida/textos.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { Posicao } from '../../dominio/partida/posicao.js';
 import { avisarSeFechou } from '../avisos/avisar-se-fechou.js';
+import { avisarVagaAberta } from '../avisos/avisar-vaga-aberta.js';
 import type { Avisos } from '../avisos/avisos.js';
 import type { AvisosDosPedidos } from '../avisos/avisos-dos-pedidos.js';
 import { acharPartida } from '../partida/achar-partida.js';
@@ -19,6 +22,7 @@ import { exigirHorarioLivre, outrasNoHorario, tirarDasOutras } from './tirar-das
 // RN-122
 const LIMITE = 20;
 const LIMITE_POR_PARTIDA = 3;
+const LETRAS_DA_JUSTIFICATIVA = 200; // RN-79
 const JANELA_MS = 24 * 60 * 60_000;
 
 interface Dependencias {
@@ -59,9 +63,53 @@ export class MinhaParticipacao {
   }
 
   recusarConvite(pessoaId: string, codigo: string): Promise<PartidaVista> {
-    return this.mudar(pessoaId, codigo, (partida, atual, agora) =>
-      recusarConvite(partida, atual, agora),
-    );
+    return this.mudar(pessoaId, codigo, async (partida, atual, agora) => {
+      const nova = recusarConvite(partida, atual, agora);
+      if (nova !== atual) {
+        const saida = { quem: pessoaId, como: 'recusou' } as const;
+        await avisarVagaAberta(this.deps.avisos, partida, saida, pessoaId, agora);
+      }
+      return nova;
+    });
+  }
+
+  /** Deixa a vaga. A justificativa só é guardada depois do prazo (RN-47 e RN-79). */
+  desistir(pessoaId: string, codigo: string, justificativa: string): Promise<PartidaVista> {
+    const { avisos, participacoes } = this.deps;
+    return this.mudar(pessoaId, codigo, async (partida, atual, agora) => {
+      const nova = desistir(partida, atual, agora);
+      if (nova === atual) {
+        return nova;
+      }
+      const explicacao = lerTexto(justificativa, LETRAS_DA_JUSTIFICATIVA);
+      const assumiu = await this.passarOrganizacao(partida, pessoaId);
+      if (nova.situacao === 'desistiu-tarde') {
+        await participacoes.registrarDesistenciaTardia({
+          pessoaId,
+          partidaId: partida.id,
+          desistiuEm: agora,
+          justificativa: explicacao,
+        });
+      }
+      const saida = { quem: pessoaId, como: 'desistiu', assumiu } as const;
+      await avisarVagaAberta(avisos, partida, saida, pessoaId, agora);
+      return nova;
+    });
+  }
+
+  /** A partida nunca fica sem organizador (RN-81). undefined se quem sai não é o organizador. */
+  private async passarOrganizacao(partida: Partida, quemSai: string): Promise<string | undefined> {
+    if (partida.organizadorId !== quemSai) {
+      return undefined;
+    }
+    const { partidas, participacoes } = this.deps;
+    const confirmadas = await participacoes.nasPartidas([partida.id], ['confirmado']);
+    const assumiu = quemAssume(partida, confirmadas);
+    if (!assumiu) {
+      throw new ErroDeRegra('NINGUEM_PARA_ASSUMIR');
+    }
+    await partidas.passarOrganizacao(partida.id, assumiu);
+    return assumiu;
   }
 
   mudarPosicao(

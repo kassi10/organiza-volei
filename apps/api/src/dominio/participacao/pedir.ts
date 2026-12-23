@@ -29,8 +29,8 @@ export function pedir(
     throw new ErroDeRegra('VOCE_ORGANIZA'); // D-103
   }
   exigirQueNaoComecou(partida, agora);
-  if (atual?.situacao === 'recusado') {
-    throw new ErroDeRegra('NAO_PODE_PEDIR_DE_NOVO'); // RN-33
+  if (atual?.situacao === 'recusado' || atual?.situacao === 'removido') {
+    throw new ErroDeRegra('NAO_PODE_PEDIR_DE_NOVO'); // RN-33 e RN-68
   }
   if (atual && (DENTRO.includes(atual.situacao) || conviteVale(partida, atual, agora))) {
     return atual;

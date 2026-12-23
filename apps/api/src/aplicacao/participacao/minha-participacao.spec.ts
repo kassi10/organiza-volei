@@ -141,7 +141,7 @@ describe('MinhaParticipacao', () => {
   it('mudar a posição aparece na hora (RN-110)', async () => {
     const vista = await minha.mudarPosicao(ANA, CODIGO, ['levantador']);
     expect(vista.minha?.posicoes).toEqual(['levantador']);
-    expect(vista.confirmados).toEqual([{ nome: 'Ana Souza', posicoes: ['levantador'] }]);
+    expect(vista.confirmados).toMatchObject([{ nome: 'Ana Souza', posicoes: ['levantador'] }]);
   });
 
   describe('o que cada um vê', () => {

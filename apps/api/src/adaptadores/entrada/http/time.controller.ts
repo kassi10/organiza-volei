@@ -10,7 +10,7 @@ import { paraPartidaDaApi } from './para-partida-da-api.js';
 import { QuemEstaLogado } from './pessoa-logada.decorator.js';
 import { SessaoGuard } from './sessao.guard.js';
 
-/** Os fixos e os co-organizadores. Só para quem organiza. */
+/** Quem está na partida e quem ajuda a organizar. Só para quem organiza. */
 @Controller('partidas/:codigo')
 @UseGuards(SessaoGuard)
 export class TimeController {
@@ -57,6 +57,27 @@ export class TimeController {
   ): Promise<PartidaDaApi> {
     const quem = lerUuid({ pessoa }, 'pessoa');
     return paraPartidaDaApi(await this.convites.cancelar(id, codigo, quem));
+  }
+
+  @Post('oferta')
+  @HttpCode(200)
+  async oferecerVaga(
+    @QuemEstaLogado() { id }: Pessoa,
+    @Param('codigo') codigo: string,
+    @Body() corpo: unknown,
+  ): Promise<PartidaDaApi> {
+    const quem = lerUuid(lerObjeto(corpo, 'corpo'), 'pessoa');
+    return paraPartidaDaApi(await this.convites.oferecer(id, codigo, quem));
+  }
+
+  @Delete('jogadores/:pessoa')
+  async remover(
+    @QuemEstaLogado() { id }: Pessoa,
+    @Param('codigo') codigo: string,
+    @Param('pessoa') pessoa: string,
+  ): Promise<PartidaDaApi> {
+    const quem = lerUuid({ pessoa }, 'pessoa');
+    return paraPartidaDaApi(await this.convites.remover(id, codigo, quem));
   }
 
   @Post('organizadores')

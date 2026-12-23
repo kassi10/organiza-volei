@@ -1,5 +1,5 @@
 import { ErroDeRegra } from '../comum/erro-de-regra.js';
-import { ehAdmin, type Partida, vagasRestantes } from '../partida/partida.js';
+import { ehAdmin, type Partida, vagasParaNovos } from '../partida/partida.js';
 import { exigirQueNaoComecou, type MotivoDaRecusa, type Participacao } from './participacao.js';
 
 /** O pedido sem resposta deixa de valer quando o jogo começa, sem precisar de uma tarefa (RN-31). */
@@ -19,16 +19,18 @@ export function naOrdemDoPedido(a: Participacao, b: Participacao): number {
 
 /**
  * Enquanto há vaga, confirma; depois, põe na lista de espera (RN-30 e RN-62). Devolve só quem
- * mudou: quem cancelou ou já foi respondido fica como está (RN-32 e RN-71).
+ * mudou: quem cancelou ou já foi respondido fica como está (RN-32 e RN-71). naFila é quanta gente já
+ * está na lista de espera, para ninguém passar na frente dela (D-122).
  */
 export function aprovar(
   partida: Partida,
   escolhidas: readonly Participacao[],
   quem: string,
   agora: Date,
+  naFila = 0,
 ): Participacao[] {
   exigirQuePodeResponder(partida, quem, agora);
-  const vagas = vagasRestantes(partida);
+  const vagas = vagasParaNovos(partida, naFila);
   return escolhidas
     .filter(({ situacao }) => situacao === 'pendente')
     .toSorted(naOrdemDoPedido)

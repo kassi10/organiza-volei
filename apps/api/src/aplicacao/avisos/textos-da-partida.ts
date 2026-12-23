@@ -34,13 +34,26 @@ export function nomeDaModalidade({ modalidade }: Partida): string {
 
 /** 'Vôlei de quadra, qui 24/12' */
 export function jogoDoDia(partida: Partida): string {
-  const { weekday, day, month } = partes(DIA, partida.inicio);
-  return `${nomeDaModalidade(partida)}, ${weekday.replace('.', '')} ${day}/${month}`;
+  return `${nomeDaModalidade(partida)}, ${dia(partida.inicio)}`;
+}
+
+/** 'qui 24/12 às 20h' */
+export function diaEHora(instante: Date): string {
+  return `${dia(instante)} ${horaDe(instante)}`;
 }
 
 /** 'às 20h', 'às 19h30' ou 'à 1h' */
 export function horaDoJogo({ inicio }: Partida): string {
-  const { hour, minute } = partes(HORA, inicio);
+  return horaDe(inicio);
+}
+
+function dia(instante: Date): string {
+  const { weekday, day, month } = partes(DIA, instante);
+  return `${weekday.replace('.', '')} ${day}/${month}`;
+}
+
+function horaDe(instante: Date): string {
+  const { hour, minute } = partes(HORA, instante);
   const hora = Number(hour);
   return `${hora === 1 ? 'à' : 'às'} ${hora}h${minute === '00' ? '' : minute}`;
 }

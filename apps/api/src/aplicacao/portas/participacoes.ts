@@ -4,6 +4,13 @@ import type {
   SituacaoDaParticipacao,
 } from '../../dominio/participacao/participacao.js';
 
+export interface DesistenciaTardia {
+  pessoaId: string;
+  partidaId: string;
+  desistiuEm: Date;
+  justificativa: string | null;
+}
+
 export interface Participacoes {
   da(partidaId: string, pessoaId: string): Promise<Participacao | null>;
   /** As de uma pessoa, pelo id da partida. */
@@ -23,6 +30,8 @@ export interface Participacoes {
   /** A partida de cada pedido que a pessoa fez depois deste instante, até os cancelados. */
   pedidosFeitos(pessoaId: string, desde: Date): Promise<string[]>;
   registrarPedido(pessoaId: string, partidaId: string, agora: Date): Promise<void>;
+  /** Continua guardada se a pessoa pedir para entrar de novo (D-125). */
+  registrarDesistenciaTardia(desistencia: DesistenciaTardia): Promise<void>;
   /**
    * Quantas partidas terminaram com o mínimo e com a pessoa confirmada (RN-52 e D-101). Quem não
    * tem nenhuma fica de fora do mapa.

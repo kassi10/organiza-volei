@@ -1,12 +1,13 @@
 import { and, asc, count, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import type { Participacoes } from '../../../aplicacao/portas/participacoes.js';
+import type { DesistenciaTardia, Participacoes } from '../../../aplicacao/portas/participacoes.js';
 import type { LugarEmPartida } from '../../../dominio/participacao/outras.js';
 import type {
   Participacao,
   SituacaoDaParticipacao,
 } from '../../../dominio/participacao/participacao.js';
 import type { BancoPostgres } from './banco-postgres.js';
+import { desistenciasTardias } from './esquema/desistencias-tardias.js';
 import { participacoes } from './esquema/participacoes.js';
 import { FIM_DA_PARTIDA, partidas } from './esquema/partidas.js';
 import { pedidosFeitos } from './esquema/pedidos-feitos.js';
@@ -126,6 +127,10 @@ export class ParticipacoesPostgres implements Participacoes {
       .delete(pedidosFeitos)
       .where(and(eq(pedidosFeitos.pessoaId, pessoaId), lt(pedidosFeitos.feitoEm, antigos)));
     await banco.insert(pedidosFeitos).values({ pessoaId, partidaId, feitoEm: agora });
+  }
+
+  async registrarDesistenciaTardia(desistencia: DesistenciaTardia): Promise<void> {
+    await this.banco.atual().insert(desistenciasTardias).values(desistencia);
   }
 
   async companheirosDe(pessoaId: string, agora: Date): Promise<Map<string, Date | null>> {

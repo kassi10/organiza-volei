@@ -87,9 +87,9 @@ import { RepositoriosDaPartidaModule } from './repositorios-da-partida.module.js
     },
     {
       provide: MontarAviso,
-      inject: [PARTIDAS, PARTICIPACOES],
-      useFactory: (partidas: Partidas, participacoes: Participacoes) =>
-        new MontarAviso({ partidas, participacoes }),
+      inject: [PARTIDAS, PARTICIPACOES, PESSOAS],
+      useFactory: (partidas: Partidas, participacoes: Participacoes, pessoas: Pessoas) =>
+        new MontarAviso({ partidas, participacoes, pessoas }),
     },
     {
       provide: EMAILS_DE_AVISO,
