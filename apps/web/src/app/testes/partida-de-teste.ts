@@ -1,4 +1,4 @@
-import type { MeuLugar, OutroJogo, PartidaDaApi } from '@voleka/contratos';
+import type { ConfirmadoNaPartida, MeuLugar, OutroJogo, PartidaDaApi } from '@voleka/contratos';
 
 /** Outra partida no mesmo horário: areia, uma hora antes, e a pessoa está confirmada. */
 export function outroJogoDeTeste(dados: Partial<OutroJogo> = {}): OutroJogo {
@@ -22,6 +22,18 @@ export function lugarDeTeste(dados: Partial<MeuLugar> = {}): MeuLugar {
     lugarNaEspera: null,
     convidadoPor: null,
     conviteAte: null,
+    ...dados,
+  };
+}
+
+/** A Ana, que ninguém remove, e sem posição. */
+export function confirmadoDeTeste(dados: Partial<ConfirmadoNaPartida> = {}): ConfirmadoNaPartida {
+  return {
+    pessoa: 'ana',
+    nome: 'Ana Souza',
+    eu: false,
+    podeRemover: false,
+    posicoes: [],
     ...dados,
   };
 }
@@ -55,7 +67,9 @@ export function partidaDeTeste(dados: Partial<PartidaDaApi> = {}): PartidaDaApi 
     souOrganizador: true,
     souConfirmado: true,
     organizador: 'Ana Souza',
-    confirmados: [{ nome: 'Ana Souza', posicoes: ['ponteiro', 'oposto'] }],
+    confirmados: [confirmadoDeTeste({ eu: true, posicoes: ['ponteiro', 'oposto'] })],
+    fila: [],
+    quemAssume: null,
     orientacoes: 'Levar água',
     minha: lugarDeTeste({ posicoes: ['ponteiro', 'oposto'] }),
     pedidosPendentes: 0,

@@ -157,6 +157,9 @@ describe('Medições com o Postgres', () => {
     await lugar(partida, { ...pedido, situacao: 'confirmado', respondidoEm: antes(DIA) });
     await lugar(partida, { ...pedido, situacao: 'espera', respondidoEm: antes(2 * DIA) });
     await lugar(partida, { ...pedido, situacao: 'cancelado', respondidoEm: antes(3 * DIA) });
+    await lugar(partida, { ...pedido, situacao: 'desistiu', respondidoEm: antes(DIA) });
+    await lugar(partida, { ...pedido, situacao: 'removido', respondidoEm: antes(DIA) });
+    await lugar(partida, { ...pedido, situacao: 'convidado', respondidoEm: antes(DIA) });
     await lugar(partida, { ...pedido, situacao: 'recusado', respondidoEm: antes(DIA) });
     // Recusado, convidado como fixo e confirmado (RN-33): convidar apaga o pedido e a resposta,
     // como garante o convidar.spec.ts. É por isso que ele não conta como aprovado.
@@ -164,7 +167,7 @@ describe('Medições com o Postgres', () => {
     await lugar(partida, { ...pedido, situacao: 'cancelado' });
     await lugar(partida, { ...pedido, situacao: 'confirmado', respondidoEm: antes(8 * DIA) });
 
-    expect(await medicoes.pedidosAprovadosNa(SEMANA)).toBe(3);
+    expect(await medicoes.pedidosAprovadosNa(SEMANA)).toBe(6);
     expect(await medicoes.pedidosAprovadosNa(ANTERIOR)).toBe(1);
   });
 });

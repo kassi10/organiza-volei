@@ -110,6 +110,28 @@ export interface PessoaNaPartida {
   eu: boolean;
 }
 
+/** Alguém da lista de espera, como o admin vê. */
+export interface JogadorNaPartida extends PessoaNaPartida {
+  /** Quem está vendo pode tirar a pessoa da partida (RN-22). */
+  podeRemover: boolean;
+}
+
+export interface ConfirmadoNaPartida extends Omit<JogadorNaPartida, 'pessoa'> {
+  /** null para quem não é admin. */
+  pessoa: string | null;
+  posicoes: Posicao[];
+}
+
+/** O que a pessoa manda ao desistir. Sem justificativa, vai vazia. */
+export interface Desistencia {
+  justificativa: string;
+}
+
+/** Quem o admin viu como o primeiro da lista de espera. */
+export interface OfertaDeVaga {
+  pessoa: string;
+}
+
 /** O que a pessoa manda ao pedir para participar. A mensagem opcional vai vazia. */
 export interface NovoPedido {
   posicoes: Posicao[];
@@ -119,13 +141,17 @@ export interface NovoPedido {
 /** A partida como quem pediu pode ver. */
 export interface PartidaDaApi extends ResumoDaPartida {
   souAdmin: boolean;
-  /** Quem criou a partida. Só ele muda quem organiza (RN-22). */
+  /** Quem criou a partida, ou quem assumiu depois. Só ele muda quem organiza (RN-22). */
   souOrganizador: boolean;
   souConfirmado: boolean;
   /** null sem login (RN-06). */
   organizador: string | null;
   /** null sem login (RN-06). */
-  confirmados: { nome: string; posicoes: Posicao[] }[] | null;
+  confirmados: ConfirmadoNaPartida[] | null;
+  /** A lista de espera, na ordem. null para quem não é admin. */
+  fila: JogadorNaPartida[] | null;
+  /** Quem fica com a organização se quem pediu, que organiza e joga, desistir (RN-81). */
+  quemAssume: string | null;
   /** null se não há, ou se quem pediu não é confirmado nem admin. */
   orientacoes: string | null;
   /** null sem login, ou se quem pediu não está na partida. */

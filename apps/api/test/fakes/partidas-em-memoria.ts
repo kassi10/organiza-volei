@@ -104,6 +104,12 @@ export class PartidasEmMemoria implements Partidas {
     ];
   }
 
+  async passarOrganizacao(partidaId: string, pessoaId: string): Promise<void> {
+    const { partida } = this.guardadas.find((uma) => uma.partida.id === partidaId)!;
+    partida.organizadorId = pessoaId;
+    partida.coOrganizadores = partida.coOrganizadores.filter((um) => um.pessoaId !== pessoaId);
+  }
+
   async avisosDosPedidos(partidaId: string): Promise<AvisosFeitos> {
     return this.avisos.get(partidaId) ?? { avisadosEm: null, lembradosEm: null };
   }

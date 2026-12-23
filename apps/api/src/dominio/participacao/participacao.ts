@@ -2,7 +2,7 @@ import { ErroDeRegra } from '../comum/erro-de-regra.js';
 import type { Partida } from '../partida/partida.js';
 import type { Posicao } from '../partida/posicao.js';
 
-/** As outras situações da seção 4.4 das regras entram com as funcionalidades delas. */
+/** As situações da seção 4.4 das regras. As que faltam entram com as funcionalidades delas. */
 export const SITUACOES_DA_PARTICIPACAO = [
   'pendente',
   'confirmado',
@@ -13,6 +13,9 @@ export const SITUACOES_DA_PARTICIPACAO = [
   'convite-recusado',
   'convite-expirado',
   'convite-cancelado',
+  'desistiu',
+  'desistiu-tarde',
+  'removido',
 ] as const;
 
 export type SituacaoDaParticipacao = (typeof SITUACOES_DA_PARTICIPACAO)[number];

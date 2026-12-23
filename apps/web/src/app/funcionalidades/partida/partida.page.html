@@ -79,6 +79,7 @@
     <vk-meu-lugar
       [partida]="partida"
       [chegouAgora]="confirmouAgora()"
+      [podeDesistir]="!recemCriada"
       (mudou)="receber($event)"
       (envelheceu)="buscarDeNovo($event)"
     />
@@ -143,32 +144,22 @@
       <h2>Orientações</h2>
       <p class="livre">{{ partida.orientacoes }}</p>
     </section>
-    }
-
+    } @if (partida.confirmados) {
+    <vk-jogadores
+      [partida]="partida"
+      (mudou)="receber($event)"
+      (envelheceu)="buscarDeNovo($event)"
+    />
+    } @else {
     <section>
-      @if (partida.confirmados; as confirmados) {
-      <h2>Confirmados ({{ partida.quantosConfirmados }})</h2>
-      <ul class="confirmados">
-        @for (confirmado of confirmados; track $index) {
-        <li>
-          <span>{{ confirmado.nome }}</span>
-          <span class="leve">{{ nomeDasPosicoes(confirmado.posicoes) }}</span>
-        </li>
-        } @empty {
-        <li>Ninguém confirmou ainda.</li>
-        }
-      </ul>
-      } @else {
       <h2>Confirmados</h2>
       <p>
         {{ partida.quantosConfirmados }} {{ partida.quantosConfirmados === 1 ? 'pessoa confirmada' :
         'pessoas confirmadas' }}
       </p>
       <button class="link" type="button" (click)="entrar()">Entre para ver os nomes</button>
-      }
     </section>
-
-    @if (partida.souAdmin && partida.situacao !== 'encerrada') {
+    } @if (partida.souAdmin && partida.situacao !== 'encerrada') {
     <vk-organizacao
       [partida]="partida"
       (mudou)="receber($event)"

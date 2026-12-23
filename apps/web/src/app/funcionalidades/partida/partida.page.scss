@@ -147,18 +147,6 @@ ul {
   }
 }
 
-.confirmados li {
-  border-bottom: 1px solid var(--vk-linha);
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  padding: 0.5625rem 0;
-
-  .leve {
-    text-align: right;
-  }
-}
-
 .link {
   background: none;
   border: 0;

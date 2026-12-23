@@ -71,6 +71,13 @@
       "when": 1797787909747,
       "tag": "0009_convites_por_pessoa",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798025985483,
+      "tag": "0010_desistir_e_remover",
+      "breakpoints": true
     }
   ]
 }

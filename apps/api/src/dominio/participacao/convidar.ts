@@ -1,5 +1,5 @@
 import { ErroDeRegra } from '../comum/erro-de-regra.js';
-import { type Partida, vagasRestantes } from '../partida/partida.js';
+import { type Partida, vagasParaNovos, vagasRestantes } from '../partida/partida.js';
 import { lerPosicoes, type Posicao } from '../partida/posicao.js';
 import {
   exigirQueNaoComecou,
@@ -14,7 +14,8 @@ const NA_PARTIDA: readonly SituacaoDaParticipacao[] = ['pendente', 'espera', 'co
 
 /**
  * Chama os fixos (RN-24 a RN-26). Ou há vaga para todos, ou ninguém é convidado. Devolve só os
- * convites novos: quem já foi convidado continua com o primeiro.
+ * convites novos: quem já foi convidado continua com o primeiro. naFila é quanta gente está na lista
+ * de espera, que tem a vez nas vagas livres (D-122).
  */
 export function convidar(
   partida: Partida,
@@ -22,6 +23,7 @@ export function convidar(
   pessoaIds: readonly string[],
   quem: string,
   agora: Date,
+  naFila = 0,
 ): Participacao[] {
   exigirAdmin(partida, quem);
   exigirQueNaoComecou(partida, agora);
@@ -32,6 +34,9 @@ export function convidar(
   }
   if (novas.length > vagasRestantes(partida)) {
     throw new ErroDeRegra('SEM_VAGA');
+  }
+  if (novas.length > vagasParaNovos(partida, naFila)) {
+    throw new ErroDeRegra('VAGAS_DA_FILA');
   }
   const convitesDe = (pessoaId: string) => atuais.get(pessoaId)?.convites ?? 0;
   if (novas.some((id) => convitesDe(id) >= CONVITES_POR_PESSOA)) {
@@ -52,6 +57,36 @@ export function convidar(
     convidadoEm: agora,
     convites: convitesDe(pessoaId) + 1,
   }));
+}
+
+/**
+ * Oferece a vaga ao primeiro da lista de espera. Quem oferece diz quem viu na tela: assim, dois
+ * toques não chamam duas pessoas. A oferta é um convite que guarda a hora do pedido (D-122).
+ */
+export function oferecerVaga(
+  partida: Partida,
+  atual: Participacao | null,
+  fila: readonly Participacao[],
+  quem: string,
+  agora: Date,
+): Participacao {
+  exigirAdmin(partida, quem);
+  exigirQueNaoComecou(partida, agora);
+  if (atual?.situacao === 'convidado') {
+    return atual;
+  }
+  if (!atual || fila[0]?.pessoaId !== atual.pessoaId) {
+    throw new ErroDeRegra('FILA_MUDOU');
+  }
+  if (vagasRestantes(partida) === 0) {
+    throw new ErroDeRegra('SEM_VAGA');
+  }
+  return { ...atual, situacao: 'convidado', convidadoPor: quem, convidadoEm: agora };
+}
+
+/** O convite de quem veio da lista de espera. O do fixo não tem pedido. */
+export function ehOferta({ situacao, pedidoEm }: Participacao): boolean {
+  return situacao === 'convidado' && pedidoEm !== null;
 }
 
 /** Até quando o convite segura a vaga (RN-27 e D-107). */
@@ -103,7 +138,7 @@ export function recusarConvite(
   return { ...exigirConvite(partida, atual, agora), situacao: 'convite-recusado' };
 }
 
-/** O admin se enganou de pessoa, por exemplo (RN-83). */
+/** O admin se enganou de pessoa, por exemplo (RN-83). Quem veio da fila volta para o lugar dela. */
 export function cancelarConvite(
   partida: Partida,
   atual: Participacao,
@@ -114,6 +149,9 @@ export function cancelarConvite(
   exigirQueNaoComecou(partida, agora);
   if (atual.situacao === 'confirmado') {
     throw new ErroDeRegra('JA_CONFIRMOU');
+  }
+  if (ehOferta(atual)) {
+    return { ...atual, situacao: 'espera', convidadoPor: null, convidadoEm: null };
   }
   return atual.situacao === 'convidado' ? { ...atual, situacao: 'convite-cancelado' } : atual;
 }

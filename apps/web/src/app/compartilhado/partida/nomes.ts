@@ -154,3 +154,11 @@ export function regrasDoJogo({
   }
   return regras;
 }
+
+/** As vagas livres são primeiro de quem está na lista de espera, que só o admin recebe (D-122). */
+export function vagasParaNovos({
+  vagasRestantes,
+  fila,
+}: Pick<PartidaDaApi, 'vagasRestantes' | 'fila'>): number {
+  return Math.max(vagasRestantes - (fila?.length ?? 0), 0);
+}

@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { booleanAttribute, Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CaminhoService } from '../../nucleo/navegacao/caminho.service';
+import { QuemSouComponent } from '../../nucleo/sessao/quem-sou.component';
 import { LogoComponent } from '../logo/logo.component';
 import { MenuComponent } from './menu.component';
 
@@ -11,7 +12,7 @@ import { MenuComponent } from './menu.component';
  */
 @Component({
   selector: 'vk-tela',
-  imports: [LogoComponent, MenuComponent, RouterLink],
+  imports: [LogoComponent, MenuComponent, QuemSouComponent, RouterLink],
   host: {
     '[class.com-menu]': '!semMenu()',
     // Enquanto o menu não foi medido, vale a altura de uma linha, do tela.component.scss.
@@ -43,6 +44,9 @@ import { MenuComponent } from './menu.component';
         </button>
       }
       <vk-logo />
+      @if (!semMenu()) {
+        <vk-quem-sou />
+      }
     </header>
 
     <main><ng-content /></main>

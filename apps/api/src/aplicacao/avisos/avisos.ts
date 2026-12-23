@@ -7,8 +7,16 @@ export type TipoDeAviso =
   | 'espera'
   | 'recusado'
   | 'partida-confirmada'
+  | 'convidado'
   | 'convite-cancelado'
-  | 'saiu-das-outras';
+  | 'saiu-das-outras'
+  | 'oferta-cancelada'
+  | 'removido'
+  | 'vaga-aberta'
+  | 'nova-organizacao';
+
+/** Como alguém deixou a vaga. */
+export type ComoSaiu = 'desistiu' | 'removido' | 'recusou' | 'venceu';
 
 export interface Aviso {
   tipo: TipoDeAviso;
@@ -16,14 +24,29 @@ export interface Aviso {
   codigo: string;
   /** Os códigos de onde a pessoa saiu ao ser confirmada nesta (RN-37). */
   saiuDe?: string[];
+  /** Quem deixou a vaga, e como. */
+  quem?: string;
+  como?: ComoSaiu;
+  /** Quem ficou com a organização (RN-81). */
+  assumiu?: string;
 }
 
 /** O aviso que está numa tarefa de envio. */
-export function lerAviso({ aviso, codigo, saiuDe }: Record<string, unknown>): Aviso {
+export function lerAviso({
+  aviso,
+  codigo,
+  saiuDe,
+  quem,
+  como,
+  assumiu,
+}: Record<string, unknown>): Aviso {
   return {
     tipo: aviso as TipoDeAviso,
     codigo: String(codigo),
     ...(Array.isArray(saiuDe) && { saiuDe: saiuDe.map(String) }),
+    ...(quem !== undefined && { quem: quem as string }),
+    ...(como !== undefined && { como: como as ComoSaiu }),
+    ...(assumiu !== undefined && { assumiu: assumiu as string }),
   };
 }
 
@@ -47,12 +70,20 @@ export class Avisos {
 
   async avisar(
     pessoaIds: readonly string[],
-    { tipo, codigo, saiuDe }: Aviso,
+    { tipo, codigo, saiuDe, quem, como, assumiu }: Aviso,
     agora: Date,
   ): Promise<void> {
     const { agenda, inscricoes, comNotificacao } = this.deps;
     for (const pessoaId of pessoaIds) {
-      const dados = { pessoaId, codigo, aviso: tipo, ...(saiuDe?.length && { saiuDe }) };
+      const dados = {
+        pessoaId,
+        codigo,
+        aviso: tipo,
+        ...(saiuDe?.length && { saiuDe }),
+        ...(quem && { quem }),
+        ...(como && { como }),
+        ...(assumiu && { assumiu }),
+      };
       await agenda.agendar({ tipo: ENVIAR_EMAIL_DE_AVISO, venceEm: agora, dados });
       for (const inscricaoId of comNotificacao ? await inscricoes.idsDaPessoa(pessoaId) : []) {
         await agenda.agendar({

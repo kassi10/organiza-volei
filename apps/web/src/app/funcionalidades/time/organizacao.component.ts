@@ -49,7 +49,7 @@ import { impedimentoPara } from './pode-adicionar';
       <ul>
         <li>
           <span>{{ partida().organizador }}</span>
-          <span class="leve">Criou a partida</span>
+          <span class="leve">Organizador</span>
         </li>
         @for (um of partida().coOrganizadores; track um.pessoa) {
           @if (tirando() === um.pessoa) {

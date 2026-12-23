@@ -6,7 +6,7 @@ import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { FocoDirective } from '../../compartilhado/foco/foco.directive';
 import type { Formulario } from '../../compartilhado/formulario/formulario';
 import { formatarQuando } from '../../compartilhado/partida/horario';
-import { nomeDasPosicoes } from '../../compartilhado/partida/nomes';
+import { nomeDasPosicoes, vagasParaNovos } from '../../compartilhado/partida/nomes';
 import { previsao, textoDaResposta, textoDosJogos } from './textos';
 
 /** Todos os pedidos que esperam resposta, para aprovar vários de uma vez (documento 06, 4 e 7). */
@@ -119,7 +119,7 @@ export class ListaDePedidosComponent {
   readonly aprovar = output<string[]>();
 
   protected readonly pedidos = computed(() => this.dados().pedidos);
-  protected readonly vagas = computed(() => this.dados().partida.vagasRestantes);
+  protected readonly vagas = computed(() => vagasParaNovos(this.dados().partida));
   protected readonly marcados = computed(() =>
     this.pedidos()
       .map(({ pessoa }) => pessoa)
@@ -128,7 +128,9 @@ export class ListaDePedidosComponent {
   protected readonly textoDasVagas = computed(() => {
     const vagas = this.vagas();
     if (vagas === 0) {
-      return 'A partida está lotada. Quem você aprovar vai para a lista de espera.';
+      return this.dados().partida.vagasRestantes === 0
+        ? 'A partida está lotada. Quem você aprovar vai para a lista de espera.'
+        : 'As vagas livres são de quem já está na lista de espera. Quem você aprovar entra na lista.';
     }
     return vagas === 1 ? '1 vaga livre' : `${vagas} vagas livres`;
   });

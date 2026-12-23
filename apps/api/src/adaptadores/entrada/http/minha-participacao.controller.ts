@@ -54,6 +54,17 @@ export class MinhaParticipacaoController {
     return paraPartidaDaApi(await this.minha.recusarConvite(pessoa.id, codigo));
   }
 
+  @Post('desistencia')
+  @HttpCode(200)
+  async desistir(
+    @QuemEstaLogado() pessoa: Pessoa,
+    @Param('codigo') codigo: string,
+    @Body() corpo: unknown,
+  ): Promise<PartidaDaApi> {
+    const { justificativa } = lerTextos(corpo, 'justificativa');
+    return paraPartidaDaApi(await this.minha.desistir(pessoa.id, codigo, justificativa));
+  }
+
   @Put('posicao')
   async mudarPosicao(
     @QuemEstaLogado() pessoa: Pessoa,

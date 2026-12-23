@@ -107,7 +107,17 @@ describe('Partida', () => {
         souAdmin: true,
         souConfirmado: true,
         organizador: 'Ana Souza',
-        confirmados: [{ nome: 'Ana Souza', posicoes: ['ponteiro', 'oposto'] }],
+        confirmados: [
+          {
+            pessoa: expect.any(String),
+            nome: 'Ana Souza',
+            eu: true,
+            podeRemover: false,
+            posicoes: ['ponteiro', 'oposto'],
+          },
+        ],
+        fila: [],
+        quemAssume: null,
         orientacoes: 'Levar água',
         minha: {
           situacao: 'confirmado',

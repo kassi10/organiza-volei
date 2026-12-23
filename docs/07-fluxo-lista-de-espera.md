@@ -6,6 +6,8 @@
 >
 > Este documento descreve o passo a passo em texto. As telas serão desenhadas depois, junto com os outros fluxos (D-29).
 
+> **Por enquanto (23/12/2026):** a oferta automática ainda não existe. O admin vê a lista na página da partida e oferece a vaga ao primeiro, com um toque (RN-132 e D-122).
+
 ## 1. Para que serve
 
 Quando alguém sai da partida, a vaga precisa ser preenchida sem que o organizador tenha de correr atrás de substituto. A lista de espera faz isso sozinha: oferece a vaga para quem já foi aprovado, na ordem da fila (RN-38).

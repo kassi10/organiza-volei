@@ -45,7 +45,7 @@ export const participacoes = pgTable(
     index('participacoes_pessoa_id').on(tabela.pessoaId),
     check(
       'participacoes_situacao_valida',
-      sql`situacao IN ('pendente', 'confirmado', 'espera', 'recusado', 'cancelado', 'convidado', 'convite-recusado', 'convite-expirado', 'convite-cancelado')`,
+      sql`situacao IN ('pendente', 'confirmado', 'espera', 'recusado', 'cancelado', 'convidado', 'convite-recusado', 'convite-expirado', 'convite-cancelado', 'desistiu', 'desistiu-tarde', 'removido')`,
     ),
     check('participacoes_confirmado_tem_data', sql`situacao <> 'confirmado' OR desde IS NOT NULL`),
     check(

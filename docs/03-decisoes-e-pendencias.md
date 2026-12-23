@@ -117,7 +117,7 @@
 | D-109 | **[ESCOLHA DO CLAUDE]** **O co-organizador pode sair da organização sozinho** | Ele é adicionado sem confirmar, e sem isso receberia avisos sem ter como parar |
 | D-110 | **[ESCOLHA DO CLAUDE]** **Um admin que não joga pode se adicionar como fixo** | É o caminho para o admin entrar no jogo até a edição existir (funcionalidade 11) |
 | D-111 | **[ESCOLHA DO CLAUDE]** **Cada partida tem até 5 co-organizadores** | Todos recebem os avisos de pedidos, e os e-mails de aviso são 100 por dia para o app inteiro (D-100) |
-| D-112 | **[ESCOLHA DO CLAUDE]** **Cada pessoa pode ser chamada até 3 vezes para a mesma partida** | Cada convite cancelado manda um aviso. Chamar e cancelar sem parar encheria a pessoa de e-mails e gastaria os 100 do dia |
+| D-112 | **[ESCOLHA DO CLAUDE]** **Cada pessoa pode ser chamada até 3 vezes para a mesma partida** | Cada convite manda um aviso, e cada convite cancelado manda outro. Chamar e cancelar sem parar encheria a pessoa de e-mails e gastaria os 100 do dia |
 | D-113 | **[ESCOLHA DO CLAUDE]** **Duas partidas coladas não são no mesmo horário:** uma que termina às 20h e outra que começa às 20h podem ser jogadas pela mesma pessoa | A regra fala em horários que se sobrepõem. O tempo de deslocamento é decisão da pessoa |
 | D-114 | **[ESCOLHA DO CLAUDE]** **Organizar sem jogar não ocupa o horário da pessoa** | A RN-35 fala de quem está confirmado. Um organizador pode ter dois jogos na mesma quadra |
 | D-115 | **[ESCOLHA DO CLAUDE]** **O organizador pode convidar quem já joga em outra partida naquele horário, e o app não conta isso a ele.** A pessoa vê o bloqueio e só pode tocar em **Não vou** | Mostrar isso ao organizador revelaria onde a pessoa vai jogar |
@@ -126,6 +126,12 @@
 | D-118 | **O menu de baixo fica sempre à vista**, também na página da partida, em Criar partida, nos pedidos, nos fixos e nos co-organizadores. Só fica de fora no login e nos textos legais. Criar partida tem o botão **Cancelar**, que joga fora a partida pela metade | Pedido do dono do produto: sem o menu, a pessoa ficava presa nessas telas, só com a seta de voltar |
 | D-119 | **[ESCOLHA DO CLAUDE]** **As horas da partida e dos prazos saem de duas listas:** horas e minutos de 5 em 5 | O relógio do Android corta os próprios botões quando o celular está com a fonte grande, e o site não consegue mudar isso |
 | D-120 | **O root vê um painel só com números**: cadastros, pessoas ativas, jogos agora, jogos criados, organizadores recorrentes e pedidos, com a semana comparada com a anterior. Nenhum nome, e-mail ou telefone (RN-119) | Pedido do dono do produto em 21/12/2026, para acompanhar o engajamento. Só números, para a política de privacidade continuar valendo |
+| D-121 | **Quem é convidado recebe um aviso por notificação e e-mail** (RN-26). Antes, só ficava sabendo pelo link no grupo | Pedido do dono do produto em 23/12/2026. O convite segura a vaga até o prazo, e quem não via o link travava a vaga sem saber |
+| D-122 | **Enquanto a fila não anda sozinha, o admin oferece a vaga ao primeiro dela, com um toque.** As vagas livres são primeiro da fila: um pedido aprovado ou um fixo novo só ocupa o que sobrar (RN-132) | Escolha do dono do produto em 23/12/2026. Reaproveita o convite e não deixa ninguém passar na frente. A funcionalidade 7 troca o toque pela oferta automática |
+| D-123 | **[ESCOLHA DO CLAUDE]** **Quem não responde à oferta do admin até o prazo do convite sai da fila**, e pode pedir de novo. Se o admin cancela a oferta, a pessoa volta para o mesmo lugar. A oferta não conta nos 3 convites da RN-123 | O prazo do convite é longo, e a pessoa teve tempo. Com as ofertas curtas da funcionalidade 7, volta a valer a RN-40 |
+| D-124 | **[ESCOLHA DO CLAUDE]** **O nome de quem saiu e de quem é o próximo vai só no e-mail.** A notificação diz "Um jogador desistiu" (RN-80) | A notificação aparece na tela bloqueada do celular |
+| D-125 | **[ESCOLHA DO CLAUDE]** **A desistência tardia fica guardada à parte do lugar na partida** (RN-47) | Um pedido novo substitui o lugar, e o registro sumiria se a pessoa pedisse de novo |
+| D-126 | **O primeiro nome de quem está logado aparece no cabeçalho**, com link para o perfil. Na partida, a pessoa se vê em destaque na lista, com "Você" | Pedido do dono do produto em 23/12/2026 |
 
 ## 2. Login
 
@@ -149,7 +155,7 @@ O app mede quantas pessoas **começam o login por e-mail e desistem** antes de d
 
 | Aviso | Canal no MVP |
 |---|---|
-| Convite para o fixo confirmar | O admin compartilha o link da partida no grupo, com a **mensagem pronta** gerada pelo app. O fixo confirma ao abrir o link |
+| Convite para o fixo confirmar | Notificação push do site + e-mail, com o prazo para responder (RN-26). Além disso, o admin compartilha o link da partida no grupo, com a **mensagem pronta** gerada pelo app. O fixo confirma ao abrir o link |
 | Pedido aprovado ou recusado | Notificação push do site + e-mail. Na recusa, vai a mensagem padrão ou o motivo escolhido pelo admin, com sugestões de outros jogos (RN-69) |
 | Oferta de vaga da lista de espera | Notificação push do site + e-mail |
 | Vaga aberta com a lista de espera vazia (para o admin) | Notificação push do site + e-mail, com a mensagem pronta para repassar no grupo (RN-75) |

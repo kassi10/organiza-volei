@@ -96,10 +96,12 @@ describe('Uma partida por horário (RN-35 a RN-37)', () => {
     ]);
   const situacaoEm = async (codigo: string, pessoaId = BIA) =>
     (await participacoes.da(codigo, pessoaId))?.situacao;
+  /** Menos o do convite, que a Bia recebe na preparação dos testes. */
   const avisosPara = (pessoaId: string) =>
     agenda.tarefas
       .filter(({ tipo, dados }) => tipo === 'enviar-email-de-aviso' && dados!.pessoaId === pessoaId)
-      .map(({ dados }) => lerAviso(dados!));
+      .map(({ dados }) => lerAviso(dados!))
+      .filter(({ tipo }) => tipo !== 'convidado');
   const codigoDe = (lugar: LugarEmPartida | null) => lugar?.partida.codigo;
   const ocupada = erro('JA_JOGA_NO_HORARIO');
 

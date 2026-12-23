@@ -11,7 +11,7 @@ import { ErroComponent } from '../../compartilhado/erro/erro.component';
 import { Formulario } from '../../compartilhado/formulario/formulario';
 import { formatarDia } from '../../compartilhado/partida/horario';
 import { copiarLinkDa } from '../../compartilhado/partida/link';
-import { textoDasVagas } from '../../compartilhado/partida/nomes';
+import { textoDasVagas, vagasParaNovos } from '../../compartilhado/partida/nomes';
 import { VoltaParaAPartida } from '../../compartilhado/partida/volta-para-a-partida';
 import { TelaComponent } from '../../compartilhado/tela/tela.component';
 import { ApiService } from '../../nucleo/api/api.service';
@@ -50,8 +50,9 @@ const LUGAR: Record<NonNullable<PessoaAchada['lugar']>, string> = {
       } @else if (partida.dados(); as jogo) {
         <p class="apoio">
           @if (deFixos()) {
-            Cada convite já guarda uma vaga. A pessoa confirma pelo link da partida.
-            <strong>Há {{ textoDasVagas(jogo.vagasRestantes) }}.</strong>
+            Cada convite já guarda uma vaga. A pessoa recebe um aviso e responde na página da
+            partida.
+            <strong>Há {{ textoDasVagas(vagasParaNovos(jogo)) }}.</strong>
           } @else {
             Quem organiza com você responde os pedidos e chama os fixos, mesmo sem jogar.
           }
@@ -208,7 +209,7 @@ export class AdicionarPage implements OnInit {
     return partida && impedimentoPara(this.papel(), partida);
   });
   protected readonly lotou = computed(
-    () => this.marcadas().size >= this.partida.dados()!.vagasRestantes,
+    () => this.marcadas().size >= vagasParaNovos(this.partida.dados()!),
   );
   protected readonly marcadasDeAntes = computed(() => {
     const naLista = new Set(this.busca.dados()?.achadas.map(({ pessoa }) => pessoa));
@@ -227,6 +228,7 @@ export class AdicionarPage implements OnInit {
   protected readonly link = computed(() => [copiarLinkDa(this.codigo())]);
 
   protected readonly textoDasVagas = textoDasVagas;
+  protected readonly vagasParaNovos = vagasParaNovos;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.espera));

@@ -162,6 +162,14 @@ export class PartidasPostgres implements Partidas {
     }
   }
 
+  async passarOrganizacao(partidaId: string, pessoaId: string): Promise<void> {
+    const banco = this.banco.atual();
+    await banco.update(partidas).set({ organizadorId: pessoaId }).where(eq(partidas.id, partidaId));
+    await banco
+      .delete(coOrganizadores)
+      .where(and(eq(coOrganizadores.partidaId, partidaId), eq(coOrganizadores.pessoaId, pessoaId)));
+  }
+
   private organizaOuJoga(pessoaId: string): SQL | undefined {
     const queAjuda = this.banco
       .atual()
