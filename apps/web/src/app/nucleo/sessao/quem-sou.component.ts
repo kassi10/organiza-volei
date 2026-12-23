@@ -1,13 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SessaoService } from './sessao.service';
+import { SinoComponent } from './sino.component';
 
-/** Quem está logado neste aparelho, no canto do cabeçalho. Sem login, o caminho para entrar. */
+/** O sino e quem está logado neste aparelho, no canto do cabeçalho. Sem login, o caminho para entrar. */
 @Component({
   selector: 'vk-quem-sou',
-  imports: [RouterLink],
+  imports: [RouterLink, SinoComponent],
   template: `
     @if (sessao.pessoa(); as pessoa) {
+      <vk-sino />
       <a routerLink="/perfil" [attr.aria-label]="'Seu perfil: ' + pessoa.nome">
         <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
         <span class="nome">{{ primeiroNome() }}</span>
@@ -18,6 +20,9 @@ import { SessaoService } from './sessao.service';
   `,
   styles: `
     :host {
+      align-items: center;
+      display: flex;
+      gap: 0.25rem;
       margin-left: auto;
       min-width: 0;
     }
@@ -29,6 +34,7 @@ import { SessaoService } from './sessao.service';
       font-weight: 500;
       gap: 0.5rem;
       min-height: 2.75rem;
+      min-width: 0;
       text-decoration: none;
 
       &:focus-visible {

@@ -17,7 +17,9 @@ describe('Quem está logado, no cabeçalho', () => {
     void TestBed.inject(SessaoService).iniciar();
     tela.chamada('/eu').flush(pessoaDeTeste());
     await tela.pronta();
-    const link = tela.elemento.querySelector<HTMLAnchorElement>('header vk-quem-sou a')!;
+    const link = tela.elemento.querySelector<HTMLAnchorElement>(
+      'header vk-quem-sou a[href="/perfil"]',
+    )!;
     expect(link.getAttribute('href')).toBe('/perfil');
     expect(link.getAttribute('aria-label')).toBe('Seu perfil: Ana Souza');
     expect(link.querySelector('.nome')!.textContent).toBe('Ana');

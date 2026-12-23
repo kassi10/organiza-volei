@@ -9,6 +9,9 @@ import type {
   InscricaoDeAviso,
   MeuHorario,
   MinhasPartidas,
+  NotificacaoDaApi,
+  NotificacoesLidas,
+  NotificacoesNovas,
   NovaPartida,
   NovoCoOrganizador,
   NovoPedido,
@@ -66,6 +69,20 @@ export class ApiService {
 
   cadastrar(pedido: PedidoDeCadastro): Promise<RespostaDeLogin> {
     return this.postar('/cadastro', pedido);
+  }
+
+  /** As últimas do sino, da mais nova para a mais antiga. */
+  notificacoes(): Promise<NotificacaoDaApi[]> {
+    return this.buscar('/notificacoes');
+  }
+
+  notificacoesNovas(): Promise<NotificacoesNovas> {
+    return this.buscar('/notificacoes/novas');
+  }
+
+  marcarNotificacoesLidas(ate: string): Promise<void> {
+    const corpo: NotificacoesLidas = { ate };
+    return this.postar('/notificacoes/lidas', corpo);
   }
 
   criarPartida(nova: NovaPartida): Promise<PartidaCriada> {

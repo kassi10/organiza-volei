@@ -28,6 +28,11 @@ import { TelaComponent } from '../../compartilhado/tela/tela.component';
         escrever. Só você e os organizadores das partidas em que pedir para entrar podem ver.
       </p>
 
+      <p class="mais">
+        As notificações do sino, como um pedido aprovado ou um convite aceito, ficam guardadas por
+        30 dias.
+      </p>
+
       <h2>Para quê</h2>
       <p>
         O e-mail é para você entrar. O nome e o WhatsApp são para organizar os jogos. A data de
