@@ -7,6 +7,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import { SegredosDoNode } from '../../adaptadores/saida/segredos/segredos-do-node.js';
 import type { LugarEmPartida } from '../../dominio/participacao/outras.js';
@@ -64,6 +65,7 @@ describe('Uma partida por horário (RN-35 a RN-37)', () => {
     const avisos = new Avisos({
       agenda,
       inscricoes: new InscricoesEmMemoria(),
+      sino: new SinoEmMemoria(),
       comNotificacao: false,
     });
     const deps = { relogio, agenda, partidas, participacoes, pessoas, avisos };

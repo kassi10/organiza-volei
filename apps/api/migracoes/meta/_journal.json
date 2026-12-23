@@ -78,6 +78,13 @@
       "when": 1798025985483,
       "tag": "0010_desistir_e_remover",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798036947192,
+      "tag": "0011_sino_de_notificacoes",
+      "breakpoints": true
     }
   ]
 }

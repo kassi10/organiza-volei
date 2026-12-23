@@ -9,12 +9,14 @@ import { quemEspera } from '../participacao/quem-espera.js';
 import type { Participacoes } from '../portas/participacoes.js';
 import type { Partidas } from '../portas/partidas.js';
 import type { Pessoas } from '../portas/pessoas.js';
-import type { Aviso, ComoSaiu, TipoDeAviso } from './avisos.js';
+import type { Aviso } from './avisos.js';
+import type { ComoSaiu, TipoDeAviso } from './tipos-de-aviso.js';
 import {
   contar,
   diaEHora,
   horaDoJogo,
   jogoDoDia,
+  jogoEHora,
   MOTIVO,
   nomeDaModalidade,
 } from './textos-da-partida.js';
@@ -162,18 +164,10 @@ export class MontarAviso {
           valeAte: limite,
         });
       }
-      case 'oferta-cancelada':
-        return montar('A oferta da vaga foi cancelada', {
-          paragrafos: ['Você continua na lista de espera, no mesmo lugar.'],
-        });
       case 'removido':
         return montar('Você não está mais na partida', {
           jogos: await this.outrosJogos(pessoaId, partida, agora),
           botao: { texto: 'Ver jogos', rota: '/jogos' },
-        });
-      case 'convite-cancelado':
-        return montar('Seu convite foi cancelado', {
-          paragrafos: ['Se quiser jogar, você ainda pode pedir para participar.'],
         });
       case 'recusado':
         return montar('Seu pedido não foi aceito', {
@@ -271,16 +265,9 @@ function esperadaPara(
     case 'partida-confirmada':
     case 'saiu-das-outras':
       return 'confirmado';
-    case 'oferta-cancelada':
-      return 'espera';
     default:
       return tipo;
   }
-}
-
-/** 'Vôlei de quadra, qui 24/12 às 20h' */
-function jogoEHora(partida: Partida): string {
-  return `${jogoDoDia(partida)} ${horaDoJogo(partida)}`;
 }
 
 function localDa({ local }: Partida): string {

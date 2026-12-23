@@ -7,6 +7,7 @@ import { AvisarDosPedidos } from '../aplicacao/avisos/avisar-dos-pedidos.js';
 import { EnviarEmailDeAviso } from '../aplicacao/avisos/enviar-email-de-aviso.js';
 import { EnviarNotificacaoDeAviso } from '../aplicacao/avisos/enviar-notificacao-de-aviso.js';
 import { LembrarDosPedidos } from '../aplicacao/avisos/lembrar-dos-pedidos.js';
+import { MeuSino } from '../aplicacao/avisos/meu-sino.js';
 import { EsquecerCodigo } from '../aplicacao/login/esquecer-codigo.js';
 import { VencerConvite } from '../aplicacao/participacao/vencer-convite.js';
 import {
@@ -56,14 +57,30 @@ import { PartidaModule } from './partida.module.js';
     },
     {
       provide: ProcessarRelogio,
-      inject: [RELOGIO, TRANSACAO, FILA_DE_TAREFAS, EXECUTORES_DE_TAREFA, MONITOR_DO_RELOGIO],
+      inject: [
+        RELOGIO,
+        TRANSACAO,
+        FILA_DE_TAREFAS,
+        EXECUTORES_DE_TAREFA,
+        MONITOR_DO_RELOGIO,
+        MeuSino,
+      ],
       useFactory: (
         relogio: Relogio,
         transacao: Transacao,
         fila: FilaDeTarefas,
         executores: ExecutorDeTarefa[],
         monitor: MonitorDoRelogio,
-      ) => new ProcessarRelogio({ relogio, transacao, fila, executores, monitor }),
+        sino: MeuSino,
+      ) =>
+        new ProcessarRelogio({
+          relogio,
+          transacao,
+          fila,
+          executores,
+          monitor,
+          limpar: (agora) => sino.apagarVencidas(agora),
+        }),
     },
   ],
 })

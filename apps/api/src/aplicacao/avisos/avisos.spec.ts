@@ -11,6 +11,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import type { Partida } from '../../dominio/partida/partida.js';
 import type { ExecutorDeTarefa } from '../portas/executor-de-tarefa.js';
@@ -38,6 +39,7 @@ describe('Avisos', () => {
   let emails: EmailsDeAvisoEmMemoria;
   let inscricoes: InscricoesEmMemoria;
   let notificacoes: NotificacoesFalsas;
+  let sino: SinoEmMemoria;
   let minha: MinhaParticipacao;
   let pedidos: PedidosDaPartida;
   let executores: ExecutorDeTarefa[];
@@ -58,7 +60,8 @@ describe('Avisos', () => {
 
     inscricoes = new InscricoesEmMemoria();
     notificacoes = new NotificacoesFalsas();
-    const avisos = new Avisos({ agenda, inscricoes, comNotificacao: true });
+    sino = new SinoEmMemoria();
+    const avisos = new Avisos({ agenda, inscricoes, sino, comNotificacao: true });
     const deps = { agenda, partidas, participacoes, pessoas, avisos, relogio };
     const avisosDosPedidos = new AvisosDosPedidos(deps);
     const transacao = new TransacaoFalsa();
@@ -103,6 +106,18 @@ describe('Avisos', () => {
     }
   }
   const recebidos = () => envio.enviados.map(({ para, assunto }) => [para.split('@')[0], assunto]);
+
+  it('no sino, cada pedido entra na hora, com o nome, e a resposta também (RN-133)', async () => {
+    await minha.pedir(BIA, CODIGO, PEDIDO);
+    await minha.pedir(CAIO, CODIGO, PEDIDO);
+    await passarAte();
+    await pedidos.aprovar(ANA, CODIGO, [BIA]);
+    expect(sino.resumo()).toEqual([
+      [ANA, 'pediu', BIA],
+      [ANA, 'pediu', CAIO],
+      [BIA, 'confirmado', null],
+    ]);
+  });
 
   describe('novos pedidos (RN-63)', () => {
     it('os pedidos feitos antes de o relógio passar chegam num aviso só', async () => {
@@ -441,7 +456,7 @@ describe('Avisos', () => {
 
     it('sem as chaves no servidor, só o e-mail é agendado', async () => {
       await inscrever(BIA, 'celular');
-      const avisos = new Avisos({ agenda, inscricoes, comNotificacao: false });
+      const avisos = new Avisos({ agenda, inscricoes, sino, comNotificacao: false });
       await avisos.avisar([BIA], { tipo: 'confirmado', codigo: CODIGO }, relogio.agora());
       expect(agenda.tarefas.map(({ tipo }) => tipo)).toEqual(['enviar-email-de-aviso']);
     });

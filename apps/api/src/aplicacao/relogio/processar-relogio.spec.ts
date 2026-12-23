@@ -62,6 +62,23 @@ function montar(
 }
 
 describe('ProcessarRelogio', () => {
+  it('limpa o que venceu, e uma falha na limpeza não atrapalha as tarefas', async () => {
+    const fila = new FilaEmMemoria([]);
+    const limpar = vi.fn().mockRejectedValue(new Error('banco fora'));
+    const erro = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const processar = new ProcessarRelogio({
+      relogio: new RelogioFalso(AGORA),
+      transacao: new TransacaoFalsa(),
+      fila,
+      executores: [],
+      monitor: new MonitorDeTeste(),
+      limpar,
+    });
+    expect(await processar.executar()).toEqual({ processadas: 0, falhas: 0 });
+    expect(limpar).toHaveBeenCalledOnce();
+    erro.mockRestore();
+  });
+
   it('executa só as tarefas vencidas, da mais antiga para a mais nova', async () => {
     const executor = new ExecutorDeTeste();
     const { processar } = montar([tarefa('10:05'), tarefa('10:00'), tarefa('10:10')], { executor });

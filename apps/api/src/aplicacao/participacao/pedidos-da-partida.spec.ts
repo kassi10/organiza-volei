@@ -7,6 +7,7 @@ import { PartidasEmMemoria } from '../../../test/fakes/partidas-em-memoria.js';
 import { pessoaDeTeste } from '../../../test/fakes/pessoa-de-teste.js';
 import { PessoasEmMemoria } from '../../../test/fakes/pessoas-em-memoria.js';
 import { RelogioFalso } from '../../../test/fakes/relogio-falso.js';
+import { SinoEmMemoria } from '../../../test/fakes/sino-em-memoria.js';
 import { TransacaoFalsa } from '../../../test/fakes/transacao-falsa.js';
 import type { Participacao } from '../../dominio/participacao/participacao.js';
 import { Avisos } from '../avisos/avisos.js';
@@ -48,6 +49,7 @@ describe('PedidosDaPartida', () => {
       avisos: new Avisos({
         agenda: new AgendaFalsa(),
         inscricoes: new InscricoesEmMemoria(),
+        sino: new SinoEmMemoria(),
         comNotificacao: true,
       }),
     });
