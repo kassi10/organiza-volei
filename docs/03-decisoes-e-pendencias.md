@@ -132,6 +132,8 @@
 | D-124 | **[ESCOLHA DO CLAUDE]** **O nome de quem saiu e de quem é o próximo vai só no e-mail.** A notificação diz "Um jogador desistiu" (RN-80) | A notificação aparece na tela bloqueada do celular |
 | D-125 | **[ESCOLHA DO CLAUDE]** **A desistência tardia fica guardada à parte do lugar na partida** (RN-47) | Um pedido novo substitui o lugar, e o registro sumiria se a pessoa pedisse de novo |
 | D-126 | **O primeiro nome de quem está logado aparece no cabeçalho**, com link para o perfil. Na partida, a pessoa se vê em destaque na lista, com "Você" | Pedido do dono do produto em 23/12/2026 |
+| D-127 | **O sino fica no topo, ao lado do nome, e o nome das pessoas aparece nele** (RN-133). "Aceitou o convite" aparece só ali, sem e-mail | Pedido do dono do produto em 23/12/2026. O menu de baixo já tem as três abas. Quem vê o sino já está dentro do app, ao contrário da tela bloqueada (D-124). O limite é de 100 e-mails de aviso por dia (D-100) |
+| D-128 | **Quem tem o convite cancelado não recebe nada**, nem no sino (RN-83) | Escolha do dono do produto em 23/12/2026 |
 
 ## 2. Login
 
@@ -168,7 +170,7 @@ O app mede quantas pessoas **começam o login por e-mail e desistem** antes de d
 | Desistência (para os admins) | Notificação push do site + e-mail, com o nome de quem recebeu a oferta da vaga (RN-80) |
 | Nova organização (para quem assumiu) | Notificação push do site + e-mail (RN-81) |
 | Remoção (para quem foi removido) | Notificação push do site + e-mail, com sugestões de outros jogos (RN-84) |
-| Convite cancelado (para o fixo) | Notificação push do site + e-mail (RN-83) |
+| Convite cancelado (para o fixo) | Nenhum aviso (RN-83 e D-128) |
 | Novo pedido para aprovar (para o admin) | Notificação push do site + e-mail, com os pedidos agrupados (RN-63) |
 | Lembrete de pedidos esperando resposta (para o admin) | Notificação push do site + e-mail (RN-70) |
 | Prazo vencido sem o mínimo (para os admins) | Notificação push do site + e-mail, com as três opções (RN-16) |

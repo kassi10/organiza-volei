@@ -59,7 +59,7 @@ Toda funcionalidade passa pelos mesmos passos, nesta ordem:
 | 13 | **Minhas partidas e perfil** | Doc. 12, RN-102 a RN-106, D-63 a D-67 | "Precisa de você", próximos jogos, histórico com justificativas e exclusão da conta |
 | 14 | **Preparação para os primeiros grupos** | D-73, P-05 a P-07, documento 14 (seções 5.9 a 5.11) | Domínio comprado, e-mail autenticado, termos e política publicados, cópia do banco restaurada com sucesso e as medições conferidas |
 
-Fora da ordem: **Painel do root** (RN-119 e D-120), pedido em 21/12/2026, e **Desistir e remover** (9), pedida em 23/12/2026, antes da lista de espera (7). Até a 7 existir, o admin oferece a vaga à mão (RN-132).
+Fora da ordem: **Painel do root** (RN-119 e D-120), pedido em 21/12/2026, e **Desistir e remover** (9), pedida em 23/12/2026, antes da lista de espera (7). Até a 7 existir, o admin oferece a vaga à mão (RN-132). Também fora da ordem: o **sino de notificações** (RN-133), pedido em 23/12/2026.
 
 ### Por que esta ordem
 
